@@ -62,5 +62,5 @@ docker compose exec notes cat /data/.token
 To update: `git pull`, then `docker compose build --pull && docker compose up -d`.
 
 - Notes are stored in the `notes-data` volume (or `./data` if you switch the volume in `docker-compose.yml`).
-- The web view at `http://<host>:8787/` lists and shows every note **without a password**. Keep the server on your home network or behind a VPN such as Tailscale, and never expose port 8787 to the internet. Set `WEB_UI=off` to turn the web view off; the API and MCP always need the token.
+- The web view at `http://<host>:8787/` asks for `WEB_PASSWORD`, or the token if it isn't set. Reach it from outside the home network through a VPN such as Tailscale or an HTTPS proxy. Set `WEB_UI=off` to turn it off; the API and MCP always need the token.
 - Don't put work or company data in a self-hosted library; keep that in company-managed tools.

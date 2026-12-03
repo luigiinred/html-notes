@@ -1,7 +1,6 @@
 # docker compose up -d
 # The token to enter in the app: docker compose exec notes cat /data/.token (or set NOTES_TOKEN below).
-# The web view at http://<host>:8787/ is read-only and has no password: keep the port on your
-# home network or a VPN like Tailscale, or set WEB_UI: "off".
+# The web view at http://<host>:8787/ asks for WEB_PASSWORD, or the token if it isn't set.
 services:
   notes:
     build: .
@@ -11,7 +10,8 @@ services:
       - "8787:8787"
     environment:
       WEB_UI: "on"
-      # NOTES_TOKEN: "choose-a-long-random-token"
+      # NOTES_TOKEN: ${NOTES_TOKEN}     # from your shell or an uncommitted .env
+      # WEB_PASSWORD: ${WEB_PASSWORD}
     volumes:
       - notes-data:/data
       # Or keep notes in a folder you can see: - ./data:/data

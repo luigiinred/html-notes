@@ -29,20 +29,22 @@ In the app, open **Settings › Sync Server**, enter `http://<your-mac-or-nas>:8
 | `HOST` | `0.0.0.0` | |
 | `DATA_DIR` | `./data` | Where notes live. Deleted files go to `DATA_DIR/.trash`. |
 | `NOTES_TOKEN` | generated | Saved to `DATA_DIR/.token` when generated. |
+| `WEB_PASSWORD` | the token | Password for the web view. |
 | `WEB_UI` | `on` | Set to `off` to turn off the web view. |
 
 ## Web view
 
 Open `http://<host>:8787/` in a browser to browse the whole library: a folder tree with subpages under their page, search, and each note rendered as it looks in the app. It is read-only and checks for changes every 10 seconds.
 
-The web view has **no password**. Anyone who can reach the port can read every note, so keep the server on your home network or behind a VPN like Tailscale, never forward port 8787 to the internet, and don't keep work or company data in it. Set `WEB_UI=off` to turn it off. The API and MCP always need the token, and files starting with `.` (like `.token`) are never served.
+The web view asks for a password: `WEB_PASSWORD` if set, otherwise the token. A sign-in lasts 30 days, and changing the password signs everyone out. After 10 wrong tries from one address, sign-in is blocked for 15 minutes. The server speaks plain HTTP, so reach it from outside your network through a VPN like Tailscale or an HTTPS reverse proxy. Set `WEB_UI=off` to turn the web view off. The API and MCP always need the token, and files starting with `.` (like `.token`) are never served.
 
 | Route | |
 |---|---|
-| `GET /` | The web view |
+| `GET /` | The web view, or the sign-in page |
+| `POST /login`, `POST /logout` | Sign in with `password`, or sign out |
 | `GET /web/notes.json` | Notes with titles, tags and folders |
 | `GET /web/search.json?q=` | Search |
-| `GET /view/<path>` | A note or attachment. HTML is sent with a sandboxing Content-Security-Policy. |
+| `GET /view/<key>/<path>` | A note or attachment. `<key>` is the sign-in key, so sandboxed notes can load their attachments. HTML is sent with a sandboxing Content-Security-Policy. |
 
 ## API
 

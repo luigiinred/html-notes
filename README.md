@@ -54,7 +54,7 @@ A notes app for Mac, iPhone and iPad where every note is a file you own: **HTML*
 
 - **Agent panel** (⌥⌘A): chat about the open note or the whole library, and ask it to change notes. Pick the agent: Apple Intelligence on device; Claude Code, Hermes or the Codex CLI on Mac with your own login; the Claude API with your key; or any OpenAI-compatible server (OpenAI, Ollama, LM Studio, OpenRouter).
 - **Agent memory**: the agent saves short notes about what you like (Settings › Memory) and uses them later. You can edit or forget any of them.
-- **MCP server**: the sync server serves `/mcp`, so agents can search, read and write the library. It also has a read-only web view and runs with `docker compose up`. See [server/README.md](server/README.md).
+- **MCP server**: the sync server serves `/mcp`, so agents can search, read and write the library. It also has a read-only web view with a password and runs with `docker compose up`. See [server/README.md](server/README.md).
 - **Agent skills** in `.claude/skills/`: `html-notes-templates`, `html-notes-restructure` and `html-notes-mcp`.
 
 ### Import
@@ -70,7 +70,7 @@ docker compose up -d
 docker compose exec notes cat /data/.token
 ```
 
-Then in the app, open Settings › Sync Server and enter `http://<host>:8787` and the token. The web view at `http://<host>:8787/` has no password, so keep it on your home network or behind a VPN. The [website](https://luigiinred.github.io/html-notes/) has the full guide.
+Then in the app, open Settings › Sync Server and enter `http://<host>:8787` and the token. The web view at `http://<host>:8787/` asks for `WEB_PASSWORD`, or the token if you didn't set one. The [website](https://luigiinred.github.io/html-notes/) has the full guide.
 
 ## Specs
 

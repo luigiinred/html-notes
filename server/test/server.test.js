@@ -88,24 +88,52 @@ test("a generated token is reused", async () => {
   assert.equal((await loadToken(directory, "env")).token, "env");
 });
 
-test("web view lists and shows notes without a token, and never serves dotfiles", async () => {
+const signIn = async (password, url = base) => {
+  const response = await fetch(`${url}/login`, { method: "POST", body: new URLSearchParams({ password }), redirect: "manual" });
+  return { status: response.status, cookie: response.headers.get("set-cookie")?.split(";")[0] };
+};
+
+test("web view needs the password, then lists and shows notes, and never serves dotfiles", async () => {
   await put("Plans/Wedding.html", "<title>Wedding</title><p>Plan</p>");
   await put("Plans/Wedding/Vendors.md", "# Vendors\n- [ ] Florist");
-  const page = await fetch(`${base}/`);
-  assert.equal(page.status, 200);
-  assert.match(await page.text(), /HTML Notes/);
-  const { notes } = await (await fetch(`${base}/web/notes.json`)).json();
+  const login = await fetch(`${base}/`);
+  assert.match(await login.text(), /type="password"/);
+  assert.equal((await fetch(`${base}/web/notes.json`)).status, 401);
+  assert.equal((await fetch(`${base}/view/Plans/Wedding.html`)).status, 401);
+  assert.equal((await signIn("wrong")).status, 401);
+
+  const { status, cookie } = await signIn(token);
+  assert.equal(status, 303);
+  const headers = { cookie };
+  const page = await (await fetch(`${base}/`, { headers })).text();
+  const key = page.match(/const KEY = "([^"]+)"/)[1];
+  assert.equal(cookie, `hn_web=${key}`);
+  const { notes } = await (await fetch(`${base}/web/notes.json`, { headers })).json();
   assert.ok(notes.some((n) => n.path === "Plans/Wedding/Vendors.md" && n.title === "Vendors"));
   assert.ok(notes.every((n) => !("text" in n)));
-  const view = await fetch(`${base}/view/Plans/Wedding.html`);
+  const view = await fetch(`${base}/view/${key}/Plans/Wedding.html`);
   assert.equal(view.status, 200);
   assert.match(view.headers.get("content-security-policy"), /sandbox/);
-  const { results } = await (await fetch(`${base}/web/search.json?q=florist`)).json();
+  assert.equal(view.headers.get("referrer-policy"), "no-referrer");
+  assert.equal((await fetch(`${base}/view/nope/Plans/Wedding.html`)).status, 401);
+  const { results } = await (await fetch(`${base}/web/search.json?q=florist`, { headers })).json();
   assert.equal(results[0].path, "Plans/Wedding/Vendors.md");
   for (const secret of [".token", ".trash/x", ".htmlnotes/library.json", "Plans/../.token", "%2e%2e/etc/passwd"]) {
-    assert.ok([400, 401, 404].includes((await fetch(`${base}/view/${secret}`)).status), secret);
+    assert.ok([400, 401, 404].includes((await fetch(`${base}/view/${key}/${secret}`)).status), secret);
   }
-  assert.equal((await fetch(`${base}/api/manifest`)).status, 401);
+  assert.equal((await fetch(`${base}/api/manifest`, { headers })).status, 401);
+});
+
+test("WEB_PASSWORD replaces the token for the web view, and repeated wrong tries are blocked", async () => {
+  const store = new Store(dataDir);
+  const app = createApp({ store, token, webPassword: "open sesame" });
+  await new Promise((resolve) => app.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${app.address().port}`;
+  assert.equal((await signIn(token, url)).status, 401);
+  assert.equal((await signIn("open sesame", url)).status, 303);
+  for (let i = 0; i < 10; i++) await signIn("guess", url);
+  assert.equal((await signIn("open sesame", url)).status, 429);
+  app.close();
 });
 
 test("the web view can be turned off", async () => {

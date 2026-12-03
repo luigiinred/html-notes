@@ -1,4 +1,5 @@
 /** A read-only web view of the library: a page tree, search, and each note rendered as the app shows it. */
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { noteType } from "./notes.js";
 import { PathError, cleanPath } from "./store.js";
 
@@ -16,12 +17,90 @@ function viewPath(raw) {
   return relative;
 }
 
-export async function handleWeb(request, response, url, { store, index, send }) {
+const COOKIE = "hn_web";
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
+const MAX_FAILURES = 10;
+const FAILURE_WINDOW_MS = 15 * 60 * 1000;
+
+const same = (a, b) => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+
+const cookieValue = (request) => {
+  for (const part of (request.headers.cookie ?? "").split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === COOKIE) return rest.join("=");
+  }
+  return "";
+};
+
+/** Signs in the web view with a password; the session key is derived from it, so changing it signs everyone out. */
+export function webAuth(password) {
+  const key = createHmac("sha256", password).update("html-notes-web-session").digest("base64url");
+  const failures = new Map();
+
+  const blocked = (address) => {
+    const entry = failures.get(address);
+    if (entry && Date.now() - entry.first > FAILURE_WINDOW_MS) failures.delete(address);
+    return (failures.get(address)?.count ?? 0) >= MAX_FAILURES;
+  };
+  const failed = (address) => {
+    if (failures.size > 10000) failures.clear();
+    const entry = failures.get(address) ?? { count: 0, first: Date.now() };
+    entry.count += 1;
+    failures.set(address, entry);
+  };
+
+  return {
+    key,
+    signedIn: (request) => same(cookieValue(request), key),
+    checkKey: (given) => same(given, key),
+    async login(request, response, readBody) {
+      const address = request.socket.remoteAddress ?? "";
+      if (blocked(address)) return loginPage(response, 429, "Too many tries. Wait 15 minutes and try again.");
+      const form = new URLSearchParams((await readBody(request)).toString("utf8"));
+      if (!same(form.get("password") ?? "", password)) {
+        failed(address);
+        return loginPage(response, 401, "That password isn't right.");
+      }
+      failures.delete(address);
+      const secure = request.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+      response.writeHead(303, { location: "/", "cache-control": "no-store", "set-cookie": `${COOKIE}=${key}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_SECONDS}${secure}` });
+      response.end();
+    },
+    logout(response) {
+      response.writeHead(303, { location: "/", "cache-control": "no-store", "set-cookie": `${COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0` });
+      response.end();
+    },
+  };
+}
+
+export async function handleWeb(request, response, url, { store, index, send, auth, readBody }) {
+  if (url.pathname === "/login" && request.method === "POST") {
+    await auth.login(request, response, readBody);
+    return true;
+  }
+  if (url.pathname === "/logout" && request.method === "POST") {
+    auth.logout(response);
+    return true;
+  }
   if (request.method !== "GET" && request.method !== "HEAD") return false;
 
   if (url.pathname === "/" || url.pathname === "/index.html") {
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-    response.end(PAGE);
+    if (!auth.signedIn(request)) {
+      loginPage(response, 200);
+      return true;
+    }
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" });
+    response.end(PAGE.replace("__HN_KEY__", auth.key));
+    return true;
+  }
+
+  // Notes load in sandboxed frames that don't send cookies, so their URLs carry the session key instead.
+  const isView = url.pathname.startsWith("/view/");
+  if (isView ? !auth.checkKey(url.pathname.split("/")[2] ?? "") : url.pathname.startsWith("/web/") && !auth.signedIn(request)) {
+    send(response, 401, { error: "Sign in to the web view" });
     return true;
   }
 
@@ -38,15 +117,15 @@ export async function handleWeb(request, response, url, { store, index, send }) 
     return true;
   }
 
-  if (url.pathname.startsWith("/view/")) {
-    const relative = viewPath(decodeURIComponent(url.pathname.slice("/view/".length)));
+  if (isView) {
+    const relative = viewPath(decodeURIComponent(url.pathname.split("/").slice(3).join("/")));
     const current = await store.current(relative);
     if (!current) {
       send(response, 404, { error: "Not found" });
       return true;
     }
     const ext = relative.split(".").pop()?.toLowerCase() ?? "";
-    const headers = { "content-type": TYPES[ext] ?? "application/octet-stream", "cache-control": "no-cache", etag: `"${current.hash}"` };
+    const headers = { "content-type": TYPES[ext] ?? "application/octet-stream", "cache-control": "private, no-cache", "referrer-policy": "no-referrer", etag: `"${current.hash}"` };
     // Notes run their own scripts, so they get an opaque origin and can't read the web view's data.
     if (noteType(relative) === "html") headers["content-security-policy"] = "sandbox allow-scripts allow-popups allow-forms allow-modals";
     if (request.headers["if-none-match"] === `"${current.hash}"`) {
@@ -60,6 +139,42 @@ export async function handleWeb(request, response, url, { store, index, send }) 
   }
   return false;
 }
+
+function loginPage(response, status, message = "") {
+  response.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" });
+  response.end(LOGIN.replace("__HN_ERROR__", message ? `<p class="error" role="alert">${message}</p>` : ""));
+}
+
+const LOGIN = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · HTML Notes</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f5f5f7; --surface: #fff; --ink: #1d1d1f; --muted: #6e6e73; --line: rgb(0 0 0 / .12); --accent: #0a7cff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161618; --surface: #1c1c1e; --ink: #f2f2f4; --muted: #98989d; --line: rgb(255 255 255 / .12); --accent: #3b9cff; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; }
+  form { width: min(340px, calc(100vw - 40px)); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+  .brand i { width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, #ff7a59, #ffb547); }
+  p { margin: 0 0 18px; color: var(--muted); }
+  input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: inherit; font: inherit; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { width: 100%; margin-top: 12px; padding: 10px; border: 0; border-radius: 9px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .error { color: #e0352b; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<form method="post" action="/login">
+  <div class="brand"><i></i>HTML Notes</div>
+  <p>Enter the web view password.</p>
+  <input type="password" name="password" aria-label="Password" autocomplete="current-password" autofocus required>
+  <button>Sign in</button>
+  __HN_ERROR__
+</form>
+</body>
+</html>`;
 
 const PAGE = String.raw`<!doctype html>
 <html lang="en">
@@ -99,13 +214,16 @@ const PAGE = String.raw`<!doctype html>
   .result small { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--surface); min-height: 50px; }
-  header .crumbs { display: flex; gap: 6px; flex-wrap: wrap; color: var(--muted); min-width: 0; }
+  header .crumbs { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; color: var(--muted); min-width: 0; }
   header .crumbs a { color: inherit; text-decoration: none; cursor: pointer; }
   header .crumbs a:hover { color: var(--ink); }
   header .crumbs span:last-child { color: var(--ink); font-weight: 600; }
   header .crumbs > * + *::before { content: "›"; margin-right: 6px; color: var(--muted); }
-  header .actions { margin-left: auto; display: flex; gap: 8px; white-space: nowrap; }
+  header form { margin: 0; }
+  header .actions { display: flex; gap: 8px; white-space: nowrap; }
   header .actions a { color: var(--accent); text-decoration: none; font-size: 13px; }
+  .signout { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 0; }
+  .signout:hover { color: var(--ink); }
   .menu { display: none; border: 0; background: none; color: inherit; font-size: 20px; cursor: pointer; }
   iframe { flex: 1; width: 100%; border: 0; background: #fff; }
   .empty { margin: auto; text-align: center; color: var(--muted); padding: 40px; }
@@ -125,7 +243,7 @@ const PAGE = String.raw`<!doctype html>
   <nav aria-label="Notes"></nav>
 </aside>
 <main>
-  <header><button class="menu" aria-label="Show notes">☰</button><div class="crumbs"></div><div class="actions"></div></header>
+  <header><button class="menu" aria-label="Show notes">☰</button><div class="crumbs"></div><div class="actions"></div><form method="post" action="/logout"><button class="signout">Sign out</button></form></header>
   <div class="empty"><b>Pick a note</b>Your library, read-only. Edit notes in the app.</div>
 </main>
 <script>
@@ -133,7 +251,8 @@ const nav = document.querySelector("nav"), crumbs = document.querySelector(".cru
 const mainEl = document.querySelector("main"), search = document.querySelector(".search input");
 let notes = [], byPath = new Map(), open = new Set(JSON.parse(localStorage.getItem("hn-web-open") || "[]"));
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const viewURL = (path) => "/view/" + path.split("/").map(encodeURIComponent).join("/");
+const KEY = "__HN_KEY__";
+const viewURL = (path) => "/view/" + KEY + "/" + path.split("/").map(encodeURIComponent).join("/");
 const stem = (path) => path.replace(/\.[^./]+$/, "");
 const pageFor = (folder) => ["html", "htm", "md", "markdown", "txt"].map((e) => byPath.get(folder + "." + e)).find(Boolean);
 const ago = (iso) => { const d = Math.round((Date.now() - Date.parse(iso)) / 864e5); return d <= 0 ? "today" : d === 1 ? "1d" : d < 30 ? d + "d" : new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
@@ -333,6 +452,7 @@ function markdown(source) {
 
 async function load() {
   const response = await fetch("/web/notes.json");
+  if (response.status === 401) return location.reload();
   if (!response.ok) { nav.innerHTML = '<p style="padding:8px;color:var(--muted)">The web view is turned off on this server.</p>'; return; }
   notes = (await response.json()).notes;
   byPath = new Map(notes.map((n) => [n.path, n]));
@@ -343,7 +463,9 @@ async function load() {
 window.addEventListener("hashchange", show);
 load();
 setInterval(async () => {
-  const fresh = (await (await fetch("/web/notes.json")).json()).notes;
+  const response = await fetch("/web/notes.json");
+  if (response.status === 401) return location.reload();
+  const fresh = (await response.json()).notes;
   const changed = fresh.length !== notes.length || fresh.some((n) => byPath.get(n.path)?.modified !== n.modified);
   if (!changed) return;
   const current = decodeURIComponent(location.hash.slice(2));

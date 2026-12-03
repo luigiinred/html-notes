@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleMessage } from "./mcp.js";
-import { handleWeb } from "./web.js";
+import { handleWeb, webAuth } from "./web.js";
 import { NoteIndex } from "./notes.js";
 import { MAX_FILE_BYTES, PathError, Store, cleanPath } from "./store.js";
 
@@ -27,8 +27,9 @@ export async function loadToken(dataDir, fromEnv) {
   return { token, generated: true };
 }
 
-export function createApp({ store, token, web = true }) {
+export function createApp({ store, token, web = true, webPassword }) {
   const expected = Buffer.from(token);
+  const auth = webAuth(webPassword || token);
   const index = new NoteIndex(store);
 
   const authorized = (request) => {
@@ -69,8 +70,7 @@ export function createApp({ store, token, web = true }) {
     try {
       const url = new URL(request.url ?? "/", "http://localhost");
       if (url.pathname === "/api/health") return send(response, 200, { ok: true, app: "html-notes-server", version: 1 });
-      // The web view is read-only and open to anyone who can reach the server; WEB_UI=off turns it off.
-      if (web && !url.pathname.startsWith("/api/") && url.pathname !== "/mcp" && await handleWeb(request, response, url, { store, index, send })) return;
+      if (web && !url.pathname.startsWith("/api/") && url.pathname !== "/mcp" && await handleWeb(request, response, url, { store, index, send, auth, readBody })) return;
       if (!authorized(request)) return send(response, 401, { error: "Missing or wrong token" }, { "www-authenticate": "Bearer" });
 
       if (url.pathname === "/mcp") {
@@ -137,9 +137,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const port = Number(process.env.PORT ?? 8787);
   const host = process.env.HOST ?? "0.0.0.0";
   const web = process.env.WEB_UI !== "off";
-  createApp({ store, token, web }).listen(port, host, () => {
+  const webPassword = process.env.WEB_PASSWORD;
+  createApp({ store, token, web, webPassword }).listen(port, host, () => {
     console.log(`HTML Notes server on http://${host}:${port}, storing notes in ${dataDir}`);
-    if (web) console.log(`Web view (read-only, no password) at http://localhost:${port}/`);
+    if (web) console.log(`Web view at http://localhost:${port}/ (sign in with ${webPassword ? "WEB_PASSWORD" : "the token"})`);
     console.log(generated ? `Generated a token. Enter it in the app: ${token}` : `Token loaded from ${process.env.NOTES_TOKEN ? "NOTES_TOKEN" : path.join(dataDir, ".token")}`);
   });
 }

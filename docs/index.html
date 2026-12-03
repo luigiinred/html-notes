@@ -25,8 +25,6 @@
   --code-bg: #1d1a17;
   --code-ink: #f4ede1;
   --code-dim: #9b9183;
-  --warn-bg: #fff1e8;
-  --warn-line: #f2542d;
   --shadow: 0 1px 0 rgba(28,25,21,.04), 0 12px 32px -12px rgba(28,25,21,.18);
   --radius: 18px;
   --serif: "Iowan Old Style", "New York", "Palatino Linotype", Palatino, Charter, "Bitstream Charter", Georgia, ui-serif, serif;
@@ -51,7 +49,6 @@
     --code-bg: #0e0c0a;
     --code-ink: #f1e9dc;
     --code-dim: #8a8072;
-    --warn-bg: #2a1a13;
     --shadow: 0 1px 0 rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.7);
   }
 }
@@ -221,16 +218,11 @@ details > div p { margin: 0 0 8px; }
 
 /* security */
 .sec { padding: 96px 0; }
-.alarm { position: relative; border: 2px solid var(--warn-line); background: var(--warn-bg); border-radius: 26px; padding: 44px; overflow: hidden; }
-.alarm::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; background: repeating-linear-gradient(-45deg, var(--tomato) 0 14px, var(--sun) 14px 28px); }
-.alarm h2 { font-size: clamp(30px, 4.4vw, 46px); margin-top: 6px; }
-.alarm .eyebrow { margin-top: 6px; }
 .rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 30px; }
 .rule { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
 .rule h3 { font-size: 20px; display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
 .rule h3 span { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--tomato); color: #fff; font: 700 14px/1 var(--mono); }
 .rule p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
-.rule.big { grid-column: 1 / -1; border-color: var(--warn-line); }
 
 /* faq */
 .faq .wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: start; }
@@ -274,8 +266,7 @@ footer a:hover { color: var(--ink); }
   .steps > li::before { width: 44px; height: 44px; font-size: 16px; border-radius: 12px; }
   .prereq { grid-template-columns: 1fr; }
   .rules { grid-template-columns: 1fr; }
-  .alarm { padding: 36px 20px 24px; border-radius: 20px; }
-  .code pre { font-size: 13px; padding: 14px; }
+    .code pre { font-size: 13px; padding: 14px; }
   .env thead { display: none; }
   .env tr { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .env tr:last-child { border-bottom: 0; }
@@ -513,7 +504,7 @@ footer a:hover { color: var(--ink); }
         <p>On first start the server generates a token, prints it, and saves it to <code>/data/.token</code>.</p>
         <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>docker compose logs notes</code></pre></div>
         <div class="code"><div class="lbl">Output</div><pre><code><span class="c">HTML Notes server on http://0.0.0.0:8787, storing notes in /data
-Web view (read-only, no password) at http://localhost:8787/
+Web view at http://localhost:8787/ (sign in with WEB_PASSWORD or the token)
 Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt;</span></code></pre></div>
         <p>After a rebuild or restart the log only says <em>Token loaded from /data/.token</em>. Read it from the file instead:</p>
         <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>docker compose exec notes cat /data/.token</code></pre></div>
@@ -548,6 +539,7 @@ Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt
             <tr><td><code>HOST</code></td><td><code>0.0.0.0</code></td><td>Address to bind to.</td></tr>
             <tr><td><code>DATA_DIR</code></td><td><code>/data</code> in Docker</td><td>Where notes live. Deleted files go to <code>DATA_DIR/.trash</code>.</td></tr>
             <tr><td><code>NOTES_TOKEN</code></td><td>generated</td><td>The token for the API and MCP. Saved to <code>DATA_DIR/.token</code> when generated.</td></tr>
+            <tr><td><code>WEB_PASSWORD</code></td><td>the token</td><td>Password for the web view.</td></tr>
             <tr><td><code>WEB_UI</code></td><td><code>on</code></td><td>Set to <code>off</code> to turn off the web view.</td></tr>
           </tbody>
         </table></div>
@@ -559,9 +551,9 @@ Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt
 
       <li><div class="body">
         <h3>Open the web view</h3>
-        <p>Browse the whole library from any browser on your network: a folder tree with subpages under their page, search, and each note rendered as it looks in the app. It is read-only and checks for changes every 10 seconds.</p>
+        <p>Browse the whole library from any browser: a folder tree with subpages under their page, search, and each note rendered as it looks in the app. It is read-only and checks for changes every 10 seconds.</p>
         <div class="code"><div class="lbl">Browser<button class="copy" type="button">Copy</button></div><pre><code>http://localhost:8787/</code></pre></div>
-        <p>The web view has no password. Read the <a href="#security">security note</a> before you leave it on.</p>
+        <p>Sign in with <code>WEB_PASSWORD</code> if you set one, otherwise with the token.</p>
       </div></li>
 
       <li><div class="body">
@@ -622,31 +614,25 @@ Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt
 
 <section class="sec" id="security">
   <div class="wrap">
-    <div class="alarm">
-      <p class="eyebrow">Security note: read this</p>
-      <h2>The web view has no password.</h2>
-      <p class="lede">Anyone who can reach port 8787 can read every note in the library. Treat the server like a printer on your home network, not like a website.</p>
-      <div class="rules">
-        <div class="rule big">
-          <h3><span>!</span>Never port-forward 8787 to the internet</h3>
-          <p>Keep the server on your home network, or reach it from outside through a VPN like Tailscale. Do not open the port on your router, and don't put it on a public host. If you need HTTPS, use something like Tailscale Serve or a reverse proxy that stays private.</p>
-        </div>
-        <div class="rule">
-          <h3><span>1</span>Turn the web view off if you don't need it</h3>
-          <p>Set <code>WEB_UI=off</code> (<code>WEB_UI: "off"</code> in <code>docker-compose.yml</code>). Sync and MCP keep working.</p>
-        </div>
-        <div class="rule">
-          <h3><span>2</span>The token guards the API and MCP</h3>
-          <p>Every <code>/api/*</code> route except health, and <code>/mcp</code>, need the bearer token. Never commit it: keep it in your shell, a password manager or an uncommitted <code>.env</code>.</p>
-        </div>
-        <div class="rule">
-          <h3><span>3</span>No work or company data</h3>
-          <p>A self-hosted library is for personal notes. Keep work and company data in your company's managed tools, not here.</p>
-        </div>
-        <div class="rule">
-          <h3><span>4</span>Dotfiles are never served</h3>
-          <p>Files starting with <code>.</code>, like <code>.token</code>, are not served by the web view, and notes are sent with a sandboxing Content-Security-Policy.</p>
-        </div>
+    <p class="eyebrow">Security</p>
+    <h2>Private by default.</h2>
+    <p class="lede">The web view asks for a password, and the API and MCP need the token. Keep the server on your home network or a VPN like Tailscale.</p>
+    <div class="rules">
+      <div class="rule">
+        <h3><span>1</span>The web view has a password</h3>
+        <p>Set <code>WEB_PASSWORD</code>, or sign in with the token. A sign-in lasts 30 days, and changing the password signs everyone out.</p>
+      </div>
+      <div class="rule">
+        <h3><span>2</span>The token guards the API and MCP</h3>
+        <p>Every <code>/api/*</code> route except health, and <code>/mcp</code>, need the bearer token. Keep it in your shell, a password manager or an uncommitted <code>.env</code>.</p>
+      </div>
+      <div class="rule">
+        <h3><span>3</span>Use HTTPS outside your network</h3>
+        <p>The server speaks plain HTTP. To reach it from outside, use Tailscale or a reverse proxy with HTTPS rather than opening the port on your router.</p>
+      </div>
+      <div class="rule">
+        <h3><span>4</span>Dotfiles are never served</h3>
+        <p>Files starting with <code>.</code>, like <code>.token</code>, are not served, and notes are sent with a sandboxing Content-Security-Policy. Set <code>WEB_UI=off</code> if you don't need the web view.</p>
       </div>
     </div>
   </div>

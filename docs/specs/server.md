@@ -10,6 +10,7 @@
 | `HOST` | `0.0.0.0` | |
 | `DATA_DIR` | `./data` (`/data` in Docker) | |
 | `NOTES_TOKEN` | generated | Saved to `DATA_DIR/.token`; printed only when first generated |
+| `WEB_PASSWORD` | the token | Password for the web view |
 | `WEB_UI` | `on` | `off` turns off the web view |
 
 ## HTTP API
@@ -50,12 +51,13 @@ A read-only browser view of the whole library at `/`: folder tree with subpages,
 
 | Route | |
 |---|---|
-| `GET /` | The web view |
+| `GET /` | The web view, or the sign-in page |
+| `POST /login`, `POST /logout` | Sign in with `password`, or sign out |
 | `GET /web/notes.json` | Notes with titles, tags and folders |
 | `GET /web/search.json?q=` | Search |
-| `GET /view/<path>` | A note or attachment; HTML is sent with a sandboxing Content-Security-Policy |
+| `GET /view/<key>/<path>` | A note or attachment; `<key>` is the sign-in key. HTML is sent with a sandboxing Content-Security-Policy |
 
-The web view has **no password**. Keep the server on a home network or behind a VPN, never forward its port to the internet, or set `WEB_UI=off`. Dot paths (like `.token`) are never served.
+The web view asks for a password: `WEB_PASSWORD` if set, otherwise the token. A sign-in lasts 30 days, and changing the password signs everyone out. After 10 wrong tries from one address, sign-in is blocked for 15 minutes. Dot paths (like `.token`) are never served.
 
 ## Docker
 
