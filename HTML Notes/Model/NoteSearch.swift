@@ -61,6 +61,21 @@ enum NoteSearch {
             .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.modified > $1.0.modified }
             .map(\.0)
     }
+
+    /// Notes holding any of the query's longer words, most matches first.
+    static func searchAnyWord(_ raw: String, in notes: [Note]) -> [Note] {
+        let skip: Set<String> = ["what", "with", "that", "this", "from", "your", "have", "about", "make", "page", "notes", "note"]
+        let words = Set(raw.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count >= 4 && !skip.contains($0) })
+        guard !words.isEmpty else { return [] }
+        return notes
+            .map { note -> (Note, Int) in
+                let text = (note.title + " " + note.file.searchText).lowercased()
+                return (note, words.filter { text.contains($0) }.count)
+            }
+            .filter { $0.1 > 0 }
+            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.modified > $1.0.modified }
+            .map(\.0)
+    }
 }
 
 enum NoteGrouping: String, CaseIterable, Identifiable {

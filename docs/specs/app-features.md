@@ -39,7 +39,7 @@ Every change is kept on the device (see [Library and note format](library-format
 
 | Agent | Where |
 |---|---|
-| Apple Intelligence | On device |
+| Apple Intelligence | On device. For pages it creates the page first and adds each finding as a section, so a long task survives running out of context |
 | Claude Code, Hermes, Codex CLI | Mac, run in the library folder with your own login |
 | Claude API | Your API key |
 | OpenAI-compatible servers | OpenAI, Ollama, LM Studio, OpenRouter, a Hermes gateway |
@@ -61,7 +61,7 @@ Siri and Shortcuts can run the whole library:
 |---|---|
 | Create Note (an HTML page by default, or Markdown), Create Subpage, Get Note Contents, Replace Note Contents, Add to Note, Rename, Move, Pin, Delete, Open, Search, List Notes | List Folders, Create Folder (creates each missing level), Rename Folder, Delete Folder |
 
-Deleting asks to confirm. Notes are indexed in Spotlight.
+Add Section to Page adds or replaces a section by heading. Agents get the same abilities as tools, except deleting and opening; a test keeps the two lists matched. Deleting asks to confirm. Notes are indexed in Spotlight.
 
 ## Import
 

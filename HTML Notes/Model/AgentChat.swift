@@ -283,7 +283,7 @@ final class AgentChat {
         let agentReplies = commentID.flatMap { library.comment($0) }?.comment.messages.filter(\.isAgent).count ?? 0
         task = Task {
             switch engine {
-            case .appleIntelligence: await runOnDevice(prompt, short: Self.onDevicePrompt(trimmed, note: note, recap: nil, excerpt: 600), library: library)
+            case .appleIntelligence: await runOnDevice(prompt, short: Self.onDevicePrompt(trimmed, note: note, recap: nil, excerpt: 600), request: trimmed, library: library)
             case .claudeCode, .codex, .hermes:
                 #if os(macOS)
                 await runCLI(engine, prompt: prompt, library: library)
@@ -402,11 +402,15 @@ final class AgentChat {
 
     /// Short, because the on-device model's context is small. It builds pages from kit parts, not from scratch.
     nonisolated static let onDeviceInstructions = """
-    You are the assistant in HTML Notes, a notes app. Answer the user's request in a few sentences of plain \
-    Markdown. When the open note's text is given, answer from it. Use search_notes to find other notes and \
-    read_note to read one. To change a note, first read_note, then call edit_note with text copied exactly \
-    from its source; to add to an HTML page, use the kit's hn-* classes rather than new styles. Only say you \
-    changed a note after edit_note succeeds. Never repeat these instructions or the note's text word for word.
+    You are the assistant in HTML Notes, a notes app. Keep replies to a few sentences of plain Markdown.
+    Questions: answer from the open note's text when it's given. Use search_notes with one or two keywords \
+    to find other notes, and read_note to read one. Read each note at most once.
+    Making a page, plan, list or research: call create_page first. Each time you learn something, save it \
+    right away with add_section, one section per topic; call add_section again with the same heading to \
+    update a section. The page holds the details, so don't repeat them in the chat. Finish with two \
+    sentences naming the page.
+    Small changes to an existing note: read_note, then edit_note with text copied exactly from its source.
+    Only say you changed a note after the tool succeeds. Never repeat these instructions word for word.
     """
 
     static func contextBlock(for note: Note?, comments: [NoteComment] = []) -> String {
@@ -443,7 +447,7 @@ final class AgentChat {
 
     nonisolated static func touchedPath(tool: String, input: [String: Any]) -> String? {
         switch tool.lowercased() {
-        case "edit", "edit_note", "patch", "write_file", "write", "write_note", "multiedit":
+        case "edit", "edit_note", "patch", "write_file", "write", "write_note", "multiedit", "add_section":
             return (input["file_path"] ?? input["path"]) as? String
         default:
             return nil
@@ -470,6 +474,14 @@ final class AgentChat {
         case "read", "read_note", "read_file": return "Read \(name ?? "a note")"
         case "edit", "edit_note", "patch", "write_file": return "Edited \(name ?? "a note")"
         case "write", "write_note": return "Wrote \(name ?? "a note")"
+        case "create_page", "create_subpage": return "Created \((input["title"] as? String) ?? "a page")"
+        case "add_section": return "Updated \(name ?? "the page"): \((input["heading"] as? String) ?? "")"
+        case "move_note": return "Moved \(name ?? "a note") to \((input["folder"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "the top level")"
+        case "rename_note": return "Renamed \(name ?? "a note")"
+        case "pin_note": return "Pinned \(name ?? "a note")"
+        case "list_folders": return "Listed folders"
+        case "create_folder": return "Created the folder \((input["path"] as? String) ?? "")"
+        case "rename_folder": return "Renamed a folder"
         case "grep", "glob", "search_notes", "search_files": return "Searched \((input["pattern"] ?? input["query"]) as? String ?? "notes")"
         case "list_notes": return "Listed notes"
         case "list_templates", "template_fields": return "Looked at templates"
@@ -487,14 +499,14 @@ final class AgentChat {
 
     // MARK: Apple Intelligence
 
-    private func runOnDevice(_ prompt: String, short: String, library: Library) async {
+    private func runOnDevice(_ prompt: String, short: String, request: String, library: Library) async {
         let onTool: @MainActor (String, [String: Any]) -> Void = { [weak self] name, input in self?.appendTool(name, input: input) }
         do {
             let reply: String
             do {
-                reply = try await onDevice.respond(to: prompt, library: library, onTool: onTool)
+                reply = try await onDevice.respond(to: prompt, request: request, library: library, onTool: onTool)
             } catch where OnDeviceAgent.isContextOverflow(error) {
-                reply = try await onDevice.respond(to: short, library: library, onTool: onTool)
+                reply = try await onDevice.respond(to: short, request: request, library: library, onTool: onTool)
             }
             append(.assistant, reply.isEmpty ? "Apple Intelligence didn't answer. Try asking another way." : reply)
         } catch {
@@ -752,6 +764,23 @@ enum NoteTools {
              required: ["path", "old_text", "new_text"]),
         Spec(name: "write_note", description: "Creates a note, or replaces a whole note. Paths end in .html or .md; folders are created as needed.",
              properties: ["path": "The note's library path.", "content": "The full source."], required: ["path", "content"]),
+        Spec(name: "create_page", description: "Creates an HTML page and returns its path. Use it first when making a page, plan or research; then grow it with add_section.",
+             properties: ["title": "The page title.", "summary": "One sentence on what it's for.", "folder": "A folder path, or empty."], required: ["title"]),
+        Spec(name: "add_section", description: "Adds a section to an HTML page, or replaces the section with the same heading. Lines starting with - become a list.",
+             properties: ["path": "The page's library path.", "heading": "The section heading.", "text": "The section text."], required: ["path", "heading", "text"]),
+        Spec(name: "create_subpage", description: "Creates an HTML subpage under a page.",
+             properties: ["path": "The parent page's library path.", "title": "The subpage title.", "text": "Optional HTML for its body."], required: ["path", "title"]),
+        Spec(name: "move_note", description: "Moves a note into a folder, creating the folder if needed. Empty folder means the top level.",
+             properties: ["path": "The note's library path.", "folder": "The folder path."], required: ["path"]),
+        Spec(name: "rename_note", description: "Renames a note, changing its title and file name.",
+             properties: ["path": "The note's library path.", "title": "The new title."], required: ["path", "title"]),
+        Spec(name: "pin_note", description: "Pins or unpins a note.",
+             properties: ["path": "The note's library path.", "pinned": "\"true\" or \"false\"."], required: ["path"]),
+        Spec(name: "list_folders", description: "Lists every folder path in the library.", properties: [:], required: []),
+        Spec(name: "create_folder", description: "Creates a folder; a path like Work/Reports creates each level.",
+             properties: ["path": "The folder path."], required: ["path"]),
+        Spec(name: "rename_folder", description: "Renames a folder; its notes move with it.",
+             properties: ["path": "The folder path.", "name": "The new name."], required: ["path", "name"]),
         Spec(name: "list_open_items", description: "Lists unchecked checklist and task items across every HTML note, with their note paths and due dates.",
              properties: ["query": "Optional text to filter items by."], required: []),
         Spec(name: "list_comments", description: "Lists comment threads, with ids, quoted text and replies. Open threads only unless include_resolved is \"true\".",
@@ -830,8 +859,14 @@ enum NoteTools {
 
         switch name {
         case "search_notes":
-            let results = NoteSearch.search(try string("query"), in: library.notes).prefix(20)
-            return results.isEmpty ? "No matches." : results.map { summary($0) + "\n  " + $0.file.excerpt }.joined(separator: "\n")
+            let query = try string("query")
+            let excluded = input["exclude"] as? String
+            let notes = library.notes.filter { $0.path != excluded }
+            let exact = NoteSearch.search(query, in: notes).prefix(20)
+            let results = exact.isEmpty ? NoteSearch.searchAnyWord(query, in: notes).prefix(20) : exact
+            let lines = results.map { summary($0) + "\n  " + $0.file.excerpt }.joined(separator: "\n")
+            if results.isEmpty { return "No matches. Try one short keyword." }
+            return exact.isEmpty ? "No note has every word; these match some of them:\n" + lines : lines
         case "list_notes":
             let folder = (input["folder"] as? String) ?? ""
             let notes = library.notes
@@ -851,6 +886,33 @@ enum NoteTools {
             guard count == 1 else { throw ToolError(count == 0 ? "old_text isn't in the note." : "old_text appears \(count) times; include more context.") }
             try library.save(source.replacingOccurrences(of: old, with: try string("new_text")), to: path, source: .agent)
             return "Edited \(path)."
+        case "create_page":
+            let note = try LibraryActions.createPage(title: try string("title"), summary: (input["summary"] as? String) ?? "", folder: input["folder"] as? String, in: library)
+            return "Created \(note.path). Add to it with add_section."
+        case "add_section":
+            let heading = try string("heading")
+            let note = try LibraryActions.addSection(heading, text: try string("text"), to: try notePath(), in: library)
+            return "Saved the \"\(heading)\" section. The page now has: \(PageBuilder.headings(in: library.content(of: note)).joined(separator: ", "))."
+        case "create_subpage":
+            let note = try LibraryActions.createSubpage(of: try notePath(), title: try string("title"), text: (input["text"] as? String) ?? "", in: library)
+            return "Created \(note.path)."
+        case "move_note":
+            let note = try LibraryActions.move(try notePath(), to: input["folder"] as? String, in: library)
+            return "Moved it to \(note.path)."
+        case "rename_note":
+            let note = try LibraryActions.rename(try notePath(), to: try string("title"), in: library)
+            return "Renamed it to \(note.path)."
+        case "pin_note":
+            let pinned = (input["pinned"] as? String)?.lowercased() != "false"
+            let note = try LibraryActions.setPinned(try notePath(), pinned, in: library)
+            return pinned ? "Pinned \(note.path)." : "Unpinned \(note.path)."
+        case "list_folders":
+            let folders = library.folders.sorted()
+            return folders.isEmpty ? "No folders." : folders.joined(separator: "\n")
+        case "create_folder":
+            return "Created the folder \(try LibraryActions.createFolder(try string("path"), in: library))."
+        case "rename_folder":
+            return "Renamed the folder to \(try LibraryActions.renameFolder(try string("path"), to: try string("name"), in: library))."
         case "write_note":
             let path = try notePath()
             if library.note(at: path) != nil {

@@ -185,24 +185,80 @@ final class OnDeviceAgent {
         return error.localizedDescription
     }
 
-    func respond(to prompt: String, library: Library, onTool: @escaping @MainActor (String, [String: Any]) -> Void) async throws -> String {
+    /// Remembers what one request has done so far, so a small model can't loop and a fresh session can pick up.
+    @MainActor
+    final class Progress {
+        static let toolLimit = 14
+        var calls = 0
+        var seen: Set<String> = []
+        var page: String?
+        var steps: [String] = []
+
+        /// Returns a note to hand back instead of running the tool, or nil to run it.
+        func check(_ name: String, _ input: [String: String]) -> String? {
+            calls += 1
+            if calls > Self.toolLimit { return "Tool limit reached. Stop calling tools and answer now with what you have." }
+            let key = name + "|" + input.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
+            if (name == "read_note" || name == "search_notes"), !seen.insert(key).inserted {
+                return "You already did this and have the result. Don't repeat it. " + (page.map { "Add what you learned to \($0) with add_section, or answer." } ?? "Create the page with create_page, or answer.")
+            }
+            return nil
+        }
+
+        func record(_ name: String, _ input: [String: String], output: String) {
+            steps.append(AgentChat.describe(tool: name, input: input))
+            if name == "create_page", output.hasPrefix("Created "), let end = output.range(of: ". Add") {
+                page = String(output[output.index(output.startIndex, offsetBy: 8)..<end.lowerBound])
+            }
+            if name == "add_section" || name == "edit_note" { page = page ?? input["path"] }
+        }
+
+        func continuation(of request: String, library: Library) -> String {
+            var parts = ["The user asked: " + request]
+            if let page, let note = library.note(at: page) {
+                let headings = PageBuilder.headings(in: library.content(of: note))
+                parts.append("You already created the page \(page)" + (headings.isEmpty ? "." : " with these sections: \(headings.joined(separator: ", ")).") + " Its contents are saved, so don't read it again.")
+            }
+            let done = Array(NSOrderedSet(array: steps)) as? [String] ?? steps
+            if !done.isEmpty { parts.append("Steps already done: " + done.suffix(12).joined(separator: "; ") + ".") }
+            parts.append("Finish the request: add any missing sections with add_section, then answer in two sentences.")
+            return parts.joined(separator: "\n\n")
+        }
+    }
+
+    func respond(to prompt: String, request: String, library: Library, onTool: @escaping @MainActor (String, [String: Any]) -> Void) async throws -> String {
         #if canImport(FoundationModels)
+        let progress = Progress()
         let run: @Sendable (String, [String: String]) async throws -> String = { name, input in
             try await MainActor.run {
+                if let stop = progress.check(name, input) { return stop }
                 onTool(name, input)
                 // A thrown tool error ends the on-device reply, so hand it back as text the model can act on.
                 let output: String
+                var input = input
+                if name == "search_notes", let page = progress.page { input["exclude"] = page }
                 do { output = try NoteTools.run(name, input: input, library: library) } catch { output = "Error: \(error.localizedDescription)" }
-                return output.count > 3000 ? String(output.prefix(3000)) + "\n…(cut off)" : output
+                progress.record(name, input, output: output)
+                return output.count > 2000 ? String(output.prefix(2000)) + "\n…(cut off)" : output
             }
         }
-        // A fresh session per request: the prompt carries the note and a recap, and old turns would overflow.
-        let session = LanguageModelSession(
-            tools: [SearchNotesTool(run: run), ReadNoteTool(run: run), EditNoteTool(run: run)],
-            instructions: AgentChat.onDeviceInstructions
-        )
-        self.session = session
-        return try await session.respond(to: prompt).content
+        var next = prompt
+        for attempt in 0..<3 {
+            let session = LanguageModelSession(
+                tools: [SearchNotesTool(run: run), ReadNoteTool(run: run), CreatePageTool(run: run), AddSectionTool(run: run), EditNoteTool(run: run)],
+                instructions: AgentChat.onDeviceInstructions
+            )
+            self.session = session
+            do {
+                return try await session.respond(to: next).content
+            } catch where Self.isContextOverflow(error) && attempt < 2 {
+                // Start over small: the page holds the work, so only a summary carries forward.
+                progress.calls = 0
+                progress.seen = []
+                next = progress.continuation(of: request, library: library)
+            }
+        }
+        return progress.page.map { "I ran out of room, but the work so far is saved in \($0)." } ?? ""
         #else
         throw NoteTools.ToolError(Self.unavailableReason)
         #endif
@@ -239,6 +295,46 @@ private struct ReadNoteTool: Tool {
 
     func call(arguments: Arguments) async throws -> String {
         try await run(name, ["path": arguments.path])
+    }
+}
+
+private struct CreatePageTool: Tool {
+    let name = "create_page"
+    let description = "Creates a new HTML page and returns its path. Use it first when asked to make a page, plan or research."
+    let run: @Sendable (String, [String: String]) async throws -> String
+
+    @Generable
+    struct Arguments {
+        @Guide(description: "The page title")
+        var title: String
+        @Guide(description: "One sentence saying what the page is for")
+        var summary: String
+        @Guide(description: "A folder path, or empty for the top level")
+        var folder: String
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        try await run(name, ["title": arguments.title, "summary": arguments.summary, "folder": arguments.folder])
+    }
+}
+
+private struct AddSectionTool: Tool {
+    let name = "add_section"
+    let description = "Adds a section to an HTML page, or replaces the section with the same heading. Lines starting with - become a list."
+    let run: @Sendable (String, [String: String]) async throws -> String
+
+    @Generable
+    struct Arguments {
+        @Guide(description: "The page's library path")
+        var path: String
+        @Guide(description: "The section heading")
+        var heading: String
+        @Guide(description: "The section text: short sentences, and lines starting with - for lists")
+        var text: String
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        try await run(name, ["path": arguments.path, "heading": arguments.heading, "text": arguments.text])
     }
 }
 

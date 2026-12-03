@@ -174,14 +174,13 @@ struct CreateNoteIntent: AppIntent {
     @MainActor
     static func create(title: String, text: String?, format: NoteFormat, folder: String?, in library: Library) throws -> Note {
         let body = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let folderPath = try cleanFolder(folder)
-        try ensureFolder(folderPath, in: library)
         switch format {
         case .markdown:
-            let content = "# \(title)\n\n" + (body.isEmpty ? "" : body + "\n")
-            return try library.createNote(kind: .markdown, title: title, in: folderPath, content: content)
+            let folderPath = try LibraryActions.cleanFolder(folder)
+            try LibraryActions.ensureFolder(folderPath, in: library)
+            return try library.createNote(kind: .markdown, title: title, in: folderPath, content: "# \(title)\n\n" + (body.isEmpty ? "" : body + "\n"))
         case .html:
-            return try library.createNote(kind: .html, title: title, in: folderPath, content: page(title: title, body: body))
+            return try LibraryActions.createPage(title: title, body: body, folder: folder, in: library)
         }
     }
 
