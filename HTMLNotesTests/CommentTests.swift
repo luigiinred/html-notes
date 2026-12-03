@@ -104,11 +104,20 @@ struct CommentTests {
         const range = document.createRange(); range.setStart(node, 12); range.setEnd(node, 15);
         getSelection().removeAllRanges(); getSelection().addRange(range);
         """)
-        let event = try await page.nextEvent()
-        guard case .select(let anchor) = event else { Issue.record("Expected a selection, got \(String(describing: event))"); return }
+        let selected = try await page.run("window.__htmlNotes.contextAnchor()")
+        guard case .select(let anchor) = CommentBridge.event(from: selected as Any) else { Issue.record("Expected a selection"); return }
         #expect(anchor.quote == "new")
         #expect(anchor.prefix == "Hello brave ")
         #expect(anchor.suffix == " world")
+
+        try await page.run("""
+        getSelection().removeAllRanges();
+        document.querySelector('img').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
+        """)
+        let pictured = try await page.run("window.__htmlNotes.contextAnchor()")
+        guard case .select(let imageAnchor) = CommentBridge.event(from: pictured as Any) else { Issue.record("Expected an image"); return }
+        #expect(imageAnchor.target == .image)
+        #expect(imageAnchor.source == "chart.png")
     }
 }
 

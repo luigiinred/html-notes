@@ -54,6 +54,10 @@ struct NoteListView: View {
                 }
             }
         }
+        #if os(macOS)
+        .listStyle(.inset)
+        .alternatingRowBackgrounds(.disabled)
+        #endif
         .overlay {
             if sections.isEmpty {
                 if !query.isEmpty {
@@ -131,12 +135,12 @@ struct NoteRow: View {
     var showsFolder = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(note.title)
                     .font(.headline)
                     .lineLimit(1)
-                Spacer(minLength: 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if note.pinned {
                     Image(systemName: "pin.fill")
                         .font(.caption2)
@@ -170,7 +174,10 @@ struct NoteRow: View {
             .font(.caption)
             .foregroundStyle(.secondary)
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
     }
 }
 

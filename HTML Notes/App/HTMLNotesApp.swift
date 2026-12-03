@@ -33,6 +33,7 @@ struct HTMLNotesApp: App {
                 Button("Refresh Library") { Task { await model.library.refresh() } }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
                 #if os(macOS)
+                Button("Show Library in Finder") { Platform.reveal(model.location.url) }
                 Divider()
                 Button("Import from Apple Notes…") { model.showAppleNotesImport = true }
                 #endif

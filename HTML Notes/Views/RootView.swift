@@ -88,6 +88,10 @@ struct RootView: View {
                 model.selectedNotePath = path
             }
         }
+        .onOpenURL { url in
+            guard let path = WidgetShared.path(from: url), model.library.note(at: path) != nil else { return }
+            model.openNote(path)
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { model.startWatching() } else if phase == .background { model.stopWatching() }
         }

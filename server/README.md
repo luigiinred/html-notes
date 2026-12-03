@@ -8,8 +8,12 @@ It has no dependencies beyond Node 22 or later. Notes are stored as plain files 
 
 ```bash
 docker compose up -d
-docker compose logs notes        # shows the generated token
+docker compose exec notes cat /data/.token   # the token to enter in the app
 ```
+
+To update after pulling new code: `docker compose build --pull && docker compose up -d`.
+
+Notes are kept in the `notes-data` Docker volume. To keep them in a folder you can see instead, switch the volume in `docker-compose.yml` to `./data:/data`.
 
 Or without Docker:
 
@@ -25,6 +29,20 @@ In the app, open **Settings › Sync Server**, enter `http://<your-mac-or-nas>:8
 | `HOST` | `0.0.0.0` | |
 | `DATA_DIR` | `./data` | Where notes live. Deleted files go to `DATA_DIR/.trash`. |
 | `NOTES_TOKEN` | generated | Saved to `DATA_DIR/.token` when generated. |
+| `WEB_UI` | `on` | Set to `off` to turn off the web view. |
+
+## Web view
+
+Open `http://<host>:8787/` in a browser to browse the whole library: a folder tree with subpages under their page, search, and each note rendered as it looks in the app. It is read-only and checks for changes every 10 seconds.
+
+The web view has **no password**. Anyone who can reach the port can read every note, so keep the server on your home network or behind a VPN like Tailscale, never forward port 8787 to the internet, and don't keep work or company data in it. Set `WEB_UI=off` to turn it off. The API and MCP always need the token, and files starting with `.` (like `.token`) are never served.
+
+| Route | |
+|---|---|
+| `GET /` | The web view |
+| `GET /web/notes.json` | Notes with titles, tags and folders |
+| `GET /web/search.json?q=` | Search |
+| `GET /view/<path>` | A note or attachment. HTML is sent with a sandboxing Content-Security-Policy. |
 
 ## API
 

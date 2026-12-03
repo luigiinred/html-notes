@@ -29,6 +29,10 @@ enum CommentBridge {
         case open(UUID, CGRect)
         case state(id: String, json: String)
         case newSubpage
+        /// The user asked to comment on what they right-clicked or selected.
+        case compose(CommentAnchor)
+        case editText(PageEdit.Target, html: String)
+        case dropFiles([PageEditor.DroppedFile], near: PageEdit.Target?, after: Bool)
     }
 
     static func event(from body: Any) -> Event? {
@@ -51,6 +55,12 @@ enum CommentBridge {
             ))
         case "newSubpage":
             return .newSubpage
+        case "editText":
+            guard let target = PageEditor.target(from: message["target"]), let html = message["html"] as? String else { return nil }
+            return .editText(target, html: html)
+        case "dropFiles":
+            let files = PageEditor.files(from: message["files"])
+            return files.isEmpty ? nil : .dropFiles(files, near: PageEditor.target(from: message["target"]), after: message["after"] as? Bool ?? true)
         case "widgetState":
             guard let id = message["id"] as? String, let json = message["state"] as? String else { return nil }
             return .state(id: id, json: json)
@@ -168,14 +178,9 @@ enum CommentBridge {
       const observer = new MutationObserver(() => { if (!applying) scheduleApply(); });
       const startObserving = () => document.body && observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 
-      let lastMediaClick = 0;
-      let selectionTimer;
-      function reportSelection() {
+      function selectionPayload() {
         const selection = getSelection();
-        if (!selection || selection.isCollapsed || !selection.rangeCount) {
-          if (Date.now() - lastMediaClick > 700) post({ type: 'clear' });
-          return;
-        }
+        if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
         const range = selection.getRangeAt(0);
         const index = textIndex();
         const start = offsetOf(index, range.startContainer, range.startOffset);
@@ -192,10 +197,25 @@ enum CommentBridge {
         } else {
           quote = quote.trim();
         }
-        if (!quote) return;
-        post({ type: 'select', target: 'text', quote, prefix, suffix, rect: rectOf(range.getBoundingClientRect()) });
+        if (!quote) return null;
+        return { type: 'select', target: 'text', quote, prefix, suffix, rect: rectOf(range.getBoundingClientRect()) };
       }
-      document.addEventListener('selectionchange', () => { clearTimeout(selectionTimer); selectionTimer = setTimeout(reportSelection, 350); });
+
+      function mediaPayload(target) {
+        let media = target && target.closest && target.closest('img, canvas, svg, video, picture');
+        if (media && media.tagName.toLowerCase() === 'picture') media = media.querySelector('img') || media;
+        if (!media) return null;
+        const tag = media.tagName.toLowerCase();
+        const sameTag = mediaElements().filter((el) => el.tagName.toLowerCase() === tag);
+        return { type: 'select', target: 'image', quote: mediaName(media), prefix: String(sameTag.indexOf(media)), suffix: tag,
+                 source: mediaSource(media), rect: rectOf(media.getBoundingClientRect()) };
+      }
+
+      // Comments start from the context menu, so the page's own clicks are left alone.
+      let contextPayload = null;
+      document.addEventListener('contextmenu', (event) => {
+        contextPayload = selectionPayload() || mediaPayload(event.target);
+      }, true);
 
       document.addEventListener('click', (event) => {
         const marked = event.target.closest && event.target.closest('[data-htmlnotes-comment]');
@@ -209,21 +229,11 @@ enum CommentBridge {
             }
           }
         }
-        let media = event.target.closest && event.target.closest('img, canvas, svg, video, picture');
-        if (media && media.tagName.toLowerCase() === 'picture') media = media.querySelector('img') || media;
-        if (media && !event.target.closest('a')) {
-          lastMediaClick = Date.now();
-          const tag = media.tagName.toLowerCase();
-          const sameTag = mediaElements().filter((el) => el.tagName.toLowerCase() === tag);
-          post({ type: 'select', target: 'image', quote: mediaName(media), prefix: String(sameTag.indexOf(media)), suffix: tag,
-                 source: mediaSource(media), rect: rectOf(media.getBoundingClientRect()) });
-        }
       }, true);
-
-      window.addEventListener('scroll', () => { if (getSelection().isCollapsed) post({ type: 'clear' }); }, { passive: true });
 
       window.__htmlNotes = {
         setComments(list) { comments = list || []; apply(); },
+        contextAnchor() { const payload = selectionPayload() || contextPayload; contextPayload = null; return payload; },
         focus(id) {
           const anchor = anchors.get(id);
           if (!anchor) return false;

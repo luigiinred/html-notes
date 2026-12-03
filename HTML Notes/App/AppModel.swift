@@ -7,6 +7,7 @@ final class AppModel {
     let location: LibraryLocation
     let sync = SyncService()
     let agent = AgentChat()
+    private let widgets = WidgetPublisher()
     var showAgent = false
     private(set) var library: Library
     var sidebarSelection: SidebarItem? = .all
@@ -54,6 +55,7 @@ final class AppModel {
             while !Task.isCancelled {
                 guard let self else { return }
                 await library.refresh()
+                widgets.schedule(from: library)
                 await sync.sync(library)
                 await indexer.update(from: library)
                 try? await Task.sleep(for: .seconds(3))

@@ -87,3 +87,32 @@ test("a generated token is reused", async () => {
   assert.equal(second.token, first.token);
   assert.equal((await loadToken(directory, "env")).token, "env");
 });
+
+test("web view lists and shows notes without a token, and never serves dotfiles", async () => {
+  await put("Plans/Wedding.html", "<title>Wedding</title><p>Plan</p>");
+  await put("Plans/Wedding/Vendors.md", "# Vendors\n- [ ] Florist");
+  const page = await fetch(`${base}/`);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /HTML Notes/);
+  const { notes } = await (await fetch(`${base}/web/notes.json`)).json();
+  assert.ok(notes.some((n) => n.path === "Plans/Wedding/Vendors.md" && n.title === "Vendors"));
+  assert.ok(notes.every((n) => !("text" in n)));
+  const view = await fetch(`${base}/view/Plans/Wedding.html`);
+  assert.equal(view.status, 200);
+  assert.match(view.headers.get("content-security-policy"), /sandbox/);
+  const { results } = await (await fetch(`${base}/web/search.json?q=florist`)).json();
+  assert.equal(results[0].path, "Plans/Wedding/Vendors.md");
+  for (const secret of [".token", ".trash/x", ".htmlnotes/library.json", "Plans/../.token", "%2e%2e/etc/passwd"]) {
+    assert.ok([400, 401, 404].includes((await fetch(`${base}/view/${secret}`)).status), secret);
+  }
+  assert.equal((await fetch(`${base}/api/manifest`)).status, 401);
+});
+
+test("the web view can be turned off", async () => {
+  const store = new Store(dataDir);
+  const closed = createApp({ store, token, web: false });
+  await new Promise((resolve) => closed.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${closed.address().port}`;
+  assert.equal((await fetch(`${url}/web/notes.json`)).status, 401);
+  closed.close();
+});

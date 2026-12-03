@@ -155,6 +155,9 @@ private struct LibrarySettings: View {
                     .textSelection(.enabled)
                     .multilineTextAlignment(.trailing)
             }
+            #if os(macOS)
+            Button("Show in Finder", systemImage: "folder") { Platform.reveal(location.url) }
+            #endif
             Button("Choose Folder…", systemImage: "folder.badge.gearshape") { choosingFolder = true }
             if location.isCustom {
                 Button("Use On-Device Folder", systemImage: "iphone") { model.useDefaultFolder() }

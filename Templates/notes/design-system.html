@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="design system, design">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "design-system",
+  "title": "Design System",
+  "category": "Design",
+  "symbol": "swatchpalette",
+  "theme": "white",
+  "description": "One page for an app's design system: colors with contrast checks, type scale, fonts, spacing, corner radii, shadows, components and principles, each shown in its real values.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "System name", "hint": "Like Harbor Design System" },
+    { "name": "version", "type": "string", "label": "Version", "hint": "Like 2.4" },
+    { "name": "summary", "type": "string", "label": "Summary", "hint": "One or two sentences on what it's for" },
+    { "name": "owner", "type": "string", "label": "Owner", "hint": "Team or person" },
+    { "name": "updated", "type": "string", "label": "Last updated", "hint": "Like December 3, 2026" },
+    { "name": "brand_hex", "type": "string", "label": "Primary color", "hint": "Hex, like #1E6BFF; used for the component previews" },
+    { "name": "brand_ink_hex", "type": "string", "label": "Text on primary", "hint": "Hex, like #FFFFFF" },
+    { "name": "accent_hex", "type": "string", "label": "Accent color", "hint": "Hex" },
+    { "name": "ink_hex", "type": "string", "label": "Text color", "hint": "Hex" },
+    { "name": "border_hex", "type": "string", "label": "Border color", "hint": "Hex" },
+    { "name": "surface_hex", "type": "string", "label": "Card background", "hint": "Hex" },
+    { "name": "display_font", "type": "string", "label": "Display font", "hint": "A CSS font stack" },
+    { "name": "body_font", "type": "string", "label": "Body font", "hint": "A CSS font stack" },
+    { "name": "control_radius", "type": "string", "label": "Control corner radius", "hint": "Like 10px" },
+    { "name": "brand_colors", "type": "items", "label": "Brand colors", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Like Harbor Blue" },
+      { "name": "token", "type": "string", "label": "Token", "hint": "Like color.brand.primary" },
+      { "name": "hex", "type": "string", "label": "Hex", "hint": "Like #1E6BFF" },
+      { "name": "usage", "type": "string", "label": "Use for", "hint": "Short" }
+    ] },
+    { "name": "neutral_colors", "type": "items", "label": "Neutrals", "fields": [
+      { "name": "name", "type": "string", "label": "Name" },
+      { "name": "token", "type": "string", "label": "Token" },
+      { "name": "hex", "type": "string", "label": "Hex" },
+      { "name": "usage", "type": "string", "label": "Use for" }
+    ] },
+    { "name": "semantic_colors", "type": "items", "label": "Status colors", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Like Success" },
+      { "name": "token", "type": "string", "label": "Token" },
+      { "name": "hex", "type": "string", "label": "Hex" },
+      { "name": "usage", "type": "string", "label": "Use for" }
+    ] },
+    { "name": "type_scale", "type": "items", "label": "Type scale", "fields": [
+      { "name": "role", "type": "string", "label": "Style", "hint": "Like Large Title or Body" },
+      { "name": "token", "type": "string", "label": "Token", "hint": "Like type.title.large" },
+      { "name": "family", "type": "string", "label": "Font stack", "hint": "CSS font-family" },
+      { "name": "size", "type": "string", "label": "Size", "hint": "Like 34px" },
+      { "name": "weight", "type": "string", "label": "Weight", "hint": "Like 700" },
+      { "name": "line", "type": "string", "label": "Line height", "hint": "Like 1.15" },
+      { "name": "sample", "type": "string", "label": "Sample text" }
+    ] },
+    { "name": "fonts", "type": "items", "label": "Font families", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Like New York" },
+      { "name": "stack", "type": "string", "label": "CSS stack" },
+      { "name": "use", "type": "string", "label": "Used for" }
+    ] },
+    { "name": "spacing", "type": "items", "label": "Spacing scale", "fields": [
+      { "name": "token", "type": "string", "label": "Token", "hint": "Like space.md" },
+      { "name": "px", "type": "string", "label": "Pixels", "hint": "Number only" }
+    ] },
+    { "name": "radii", "type": "items", "label": "Corner radii", "fields": [
+      { "name": "token", "type": "string", "label": "Token", "hint": "Like radius.lg" },
+      { "name": "px", "type": "string", "label": "Pixels", "hint": "Number only" },
+      { "name": "use", "type": "string", "label": "Used for" }
+    ] },
+    { "name": "shadows", "type": "items", "label": "Shadows", "fields": [
+      { "name": "token", "type": "string", "label": "Token", "hint": "Like shadow.card" },
+      { "name": "value", "type": "string", "label": "CSS box-shadow" },
+      { "name": "use", "type": "string", "label": "Used for" }
+    ] },
+    { "name": "components", "type": "items", "label": "Components", "fields": [
+      { "name": "name", "type": "string", "label": "Component", "hint": "Like Button" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Ready, In progress, Draft or Deprecated" },
+      { "name": "notes", "type": "string", "label": "Notes" }
+    ] },
+    { "name": "principles", "type": "items", "label": "Principles", "fields": [
+      { "name": "title", "type": "string", "label": "Principle" },
+      { "name": "text", "type": "string", "label": "What it means" }
+    ] },
+    { "name": "dos", "type": "list", "label": "Do", "hint": "Short" },
+    { "name": "donts", "type": "list", "label": "Don't", "hint": "Short" },
+    { "name": "changelog", "type": "items", "label": "Changelog", "fields": [
+      { "name": "version", "type": "string", "label": "Version" },
+      { "name": "date", "type": "string", "label": "Date" },
+      { "name": "change", "type": "string", "label": "What changed" }
+    ] }
+  ],
+  "sample": {
+    "title": "Harbor Design System",
+    "version": "2.4",
+    "summary": "The colors, type and components behind the Harbor apps on iPhone, iPad and the web. Use these tokens instead of raw values.",
+    "owner": "Product Design",
+    "updated": "December 3, 2026",
+    "brand_hex": "#1E6BFF",
+    "brand_ink_hex": "#FFFFFF",
+    "accent_hex": "#FF6A3D",
+    "ink_hex": "#14161A",
+    "border_hex": "#E3E6EB",
+    "surface_hex": "#FFFFFF",
+    "display_font": "ui-serif, 'New York', Georgia, serif",
+    "body_font": "-apple-system, system-ui, 'Helvetica Neue', sans-serif",
+    "control_radius": "10px",
+    "brand_colors": [
+      { "name": "Harbor Blue", "token": "color.brand.primary", "hex": "#1E6BFF", "usage": "Primary actions, links, selection" },
+      { "name": "Deep Harbor", "token": "color.brand.strong", "hex": "#0B3D91", "usage": "Pressed states, headers on light" },
+      { "name": "Buoy", "token": "color.brand.accent", "hex": "#FF6A3D", "usage": "Highlights and badges, sparingly" },
+      { "name": "Seafoam", "token": "color.brand.soft", "hex": "#DCE8FF", "usage": "Selected rows, soft fills" }
+    ],
+    "neutral_colors": [
+      { "name": "Ink", "token": "color.text.primary", "hex": "#14161A", "usage": "Body text and icons" },
+      { "name": "Slate", "token": "color.text.secondary", "hex": "#5B6270", "usage": "Secondary text, captions" },
+      { "name": "Fog", "token": "color.border", "hex": "#E3E6EB", "usage": "Dividers and input borders" },
+      { "name": "Mist", "token": "color.background.secondary", "hex": "#F4F6F9", "usage": "Grouped backgrounds" },
+      { "name": "White", "token": "color.background", "hex": "#FFFFFF", "usage": "Page and card backgrounds" }
+    ],
+    "semantic_colors": [
+      { "name": "Success", "token": "color.status.success", "hex": "#1F9D55", "usage": "Saved, paid, complete" },
+      { "name": "Warning", "token": "color.status.warning", "hex": "#E8A317", "usage": "Needs attention soon" },
+      { "name": "Danger", "token": "color.status.danger", "hex": "#D93A2B", "usage": "Errors and destructive actions" },
+      { "name": "Info", "token": "color.status.info", "hex": "#2F80ED", "usage": "Tips and neutral notices" }
+    ],
+    "type_scale": [
+      { "role": "Display", "token": "type.display", "family": "ui-serif, 'New York', Georgia, serif", "size": "44px", "weight": "700", "line": "1.05", "sample": "Plan the whole trip" },
+      { "role": "Large Title", "token": "type.title.large", "family": "-apple-system, system-ui, sans-serif", "size": "34px", "weight": "700", "line": "1.15", "sample": "Your week" },
+      { "role": "Title", "token": "type.title", "family": "-apple-system, system-ui, sans-serif", "size": "22px", "weight": "650", "line": "1.25", "sample": "Upcoming payments" },
+      { "role": "Headline", "token": "type.headline", "family": "-apple-system, system-ui, sans-serif", "size": "17px", "weight": "600", "line": "1.3", "sample": "Book the ferry" },
+      { "role": "Body", "token": "type.body", "family": "-apple-system, system-ui, sans-serif", "size": "17px", "weight": "400", "line": "1.45", "sample": "Ferries leave every 40 minutes from the north pier. Arrive 15 minutes early with your ticket ready." },
+      { "role": "Caption", "token": "type.caption", "family": "-apple-system, system-ui, sans-serif", "size": "12px", "weight": "500", "line": "1.3", "sample": "Updated 5 minutes ago" },
+      { "role": "Code", "token": "type.code", "family": "ui-monospace, 'SF Mono', Menlo, monospace", "size": "13px", "weight": "500", "line": "1.4", "sample": "color.brand.primary" }
+    ],
+    "fonts": [
+      { "name": "New York", "stack": "ui-serif, 'New York', Georgia, serif", "use": "Display headlines and editorial moments" },
+      { "name": "SF Pro", "stack": "-apple-system, system-ui, sans-serif", "use": "Everything else: UI, body, numbers" },
+      { "name": "SF Mono", "stack": "ui-monospace, 'SF Mono', Menlo, monospace", "use": "Tokens, codes and tabular data" }
+    ],
+    "spacing": [
+      { "token": "space.xxs", "px": "2" },
+      { "token": "space.xs", "px": "4" },
+      { "token": "space.sm", "px": "8" },
+      { "token": "space.md", "px": "12" },
+      { "token": "space.lg", "px": "16" },
+      { "token": "space.xl", "px": "24" },
+      { "token": "space.xxl", "px": "32" },
+      { "token": "space.jumbo", "px": "48" }
+    ],
+    "radii": [
+      { "token": "radius.sm", "px": "6", "use": "Tags, small chips" },
+      { "token": "radius.md", "px": "10", "use": "Buttons and inputs" },
+      { "token": "radius.lg", "px": "16", "use": "Cards" },
+      { "token": "radius.xl", "px": "24", "use": "Sheets and large panels" },
+      { "token": "radius.full", "px": "999", "use": "Pills and avatars" }
+    ],
+    "shadows": [
+      { "token": "shadow.subtle", "value": "0 1px 2px rgb(20 22 26 / .06)", "use": "Resting cards" },
+      { "token": "shadow.card", "value": "0 4px 14px -4px rgb(20 22 26 / .12)", "use": "Raised cards, menus" },
+      { "token": "shadow.overlay", "value": "0 18px 40px -12px rgb(20 22 26 / .28)", "use": "Sheets, popovers, dialogs" }
+    ],
+    "components": [
+      { "name": "Button", "status": "Ready", "notes": "Primary, secondary and plain. One primary per screen." },
+      { "name": "Text field", "status": "Ready", "notes": "Label above, help text below, error replaces help." },
+      { "name": "Tag", "status": "Ready", "notes": "Status colors only, never brand colors." },
+      { "name": "Card", "status": "Ready", "notes": "radius.lg with shadow.subtle; 16px padding." },
+      { "name": "Segmented control", "status": "In progress", "notes": "Adding icon-only variant." },
+      { "name": "Date picker", "status": "Draft", "notes": "Exploring inline vs. sheet." },
+      { "name": "Legacy banner", "status": "Deprecated", "notes": "Use the inline callout instead." }
+    ],
+    "principles": [
+      { "title": "Calm by default", "text": "One accent color per screen. Let content, not chrome, carry the color." },
+      { "title": "Readable first", "text": "Body text meets 4.5:1 contrast. Never set body below 15px." },
+      { "title": "Tokens, not values", "text": "If a value isn't a token, it's a question for the design system channel." }
+    ],
+    "dos": ["Use color.brand.primary for the one main action", "Pair status colors with an icon or label", "Use the type scale; don't make up sizes"],
+    "donts": ["Put Buoy orange on body text", "Stack more than two shadows", "Round buttons and cards differently on the same screen"],
+    "changelog": [
+      { "version": "2.4", "date": "Dec 2026", "change": "New Seafoam soft fill; deprecated the legacy banner." },
+      { "version": "2.3", "date": "Oct 2026", "change": "Type scale moved to New York for display." },
+      { "version": "2.2", "date": "Aug 2026", "change": "Added shadow.overlay and radius.xl for sheets." }
+    ]
+  }
+}
+</script>
+<style>
+  .ds-hero { padding: calc(var(--s) * 10) 0 calc(var(--s) * 5); border-bottom: 1px solid var(--hn-line); }
+  .ds-hero h1 { margin: 0 0 12px; font-size: clamp(2.2em, 6vw, 3.4em); line-height: 1.05; letter-spacing: -0.03em; }
+  .ds-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; font-size: 13.5px; color: var(--hn-muted); }
+  .ds-meta b { color: var(--hn-ink); font-weight: 600; }
+  .ds-colors { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); }
+  .ds-color { border: 1px solid var(--hn-line); border-radius: 14px; overflow: hidden; background: var(--hn-surface); cursor: copy; text-align: left; padding: 0; font: inherit; color: inherit; transition: transform .15s, box-shadow .15s; }
+  .ds-color:hover { transform: translateY(-2px); box-shadow: 0 8px 22px -10px rgb(0 0 0 / .25); }
+  .ds-chip { height: 96px; display: flex; align-items: flex-end; justify-content: space-between; padding: 10px 12px; font: 600 12px var(--hn-font-body); }
+  .ds-chip .aa { padding: 2px 7px; border-radius: 999px; background: rgb(255 255 255 / .85); color: #14161a; }
+  .ds-color .info { padding: 10px 12px 12px; display: grid; gap: 2px; }
+  .ds-color .info b { font-size: 14.5px; }
+  .ds-color code, .ds-token { font: 500 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--hn-muted); }
+  .ds-color .usage { font-size: 12.5px; color: var(--hn-muted); margin-top: 4px; }
+  .ds-copied { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; padding: 8px 14px; border-radius: 999px; background: var(--hn-ink); color: var(--hn-surface); font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .ds-copied.show { opacity: 1; }
+  .ds-type { display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 6px 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--hn-line); }
+  .ds-type:last-child { border-bottom: 0; }
+  .ds-type .spec { display: grid; gap: 2px; font-size: 13px; color: var(--hn-muted); }
+  .ds-type .spec b { color: var(--hn-ink); font-size: 14px; }
+  .ds-type .sample { min-width: 0; overflow-wrap: anywhere; color: var(--hn-ink); }
+  @media (max-width: 640px) { .ds-type { grid-template-columns: 1fr; } }
+  .ds-font { padding: 18px; border: 1px solid var(--hn-line); border-radius: 14px; }
+  .ds-font .aa { font-size: 52px; line-height: 1; margin-bottom: 10px; }
+  .ds-space { display: grid; grid-template-columns: 110px 46px 1fr; align-items: center; gap: 12px; padding: 6px 0; }
+  .ds-space i { display: block; height: 14px; border-radius: 3px; background: var(--hn-accent); min-width: 2px; }
+  .ds-radii, .ds-shadows { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+  .ds-radius .box { height: 88px; border: 2px solid var(--hn-accent); background: var(--hn-accent-soft); margin-bottom: 10px; }
+  .ds-shadow .box { height: 88px; border-radius: 14px; background: #fff; margin: 8px 4px 16px; }
+  .ds-preview { display: grid; gap: 18px; padding: 24px; border: 1px solid var(--hn-line); border-radius: 16px; background: var(--hn-surface-2); }
+  .ds-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .ds-btn { border: 0; padding: 11px 18px; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .ds-field { display: grid; gap: 6px; max-width: 360px; font-size: 13px; font-weight: 600; }
+  .ds-field input { font: 400 15px inherit; padding: 10px 12px; outline: none; }
+  .ds-status[data-status] { white-space: nowrap; }
+  .ds-dodont { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+  .ds-dodont ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+  .ds-dodont .do { border-top: 4px solid var(--hn-good); }
+  .ds-dodont .dont { border-top: 4px solid var(--hn-bad); }
+</style>
+</head>
+<body style="--hn-accent: {{brand_hex}}; --hn-accent-soft: color-mix(in srgb, {{brand_hex}} 14%, white)">
+<main class="hn-page">
+  <header class="ds-hero">
+    <p class="hn-eyebrow">Design system{{#version}} · v{{version}}{{/version}}</p>
+    <h1 style="font-family: {{display_font}}">{{title}}</h1>
+    {{#summary}}<p class="hn-lede" style="max-width: 46em">{{summary}}</p>{{/summary}}
+    <div class="ds-meta">{{#owner}}<span>Owner <b>{{owner}}</b></span>{{/owner}}{{#updated}}<span>Updated <b>{{updated}}</b></span>{{/updated}}<span>Click any color to copy it</span></div>
+  </header>
+
+  {{?brand_colors}}
+  <section class="hn-section" data-nav="Color">
+    <h2 class="hn-h2">Brand colors</h2>
+    <div class="ds-colors">{{#brand_colors}}<button type="button" class="ds-color" data-hex="{{hex}}"><div class="ds-chip" style="background: {{hex}}"><span class="aa"></span></div><div class="info"><b>{{name}}</b><code>{{hex}}</code><code>{{token}}</code><span class="usage">{{usage}}</span></div></button>{{/brand_colors}}</div>
+  </section>
+  {{/brand_colors}}
+
+  {{?neutral_colors}}
+  <section class="hn-section">
+    <h2 class="hn-h2">Neutrals</h2>
+    <div class="ds-colors">{{#neutral_colors}}<button type="button" class="ds-color" data-hex="{{hex}}"><div class="ds-chip" style="background: {{hex}}"><span class="aa"></span></div><div class="info"><b>{{name}}</b><code>{{hex}}</code><code>{{token}}</code><span class="usage">{{usage}}</span></div></button>{{/neutral_colors}}</div>
+  </section>
+  {{/neutral_colors}}
+
+  {{?semantic_colors}}
+  <section class="hn-section">
+    <h2 class="hn-h2">Status colors</h2>
+    <div class="ds-colors">{{#semantic_colors}}<button type="button" class="ds-color" data-hex="{{hex}}"><div class="ds-chip" style="background: {{hex}}"><span class="aa"></span></div><div class="info"><b>{{name}}</b><code>{{hex}}</code><code>{{token}}</code><span class="usage">{{usage}}</span></div></button>{{/semantic_colors}}</div>
+  </section>
+  {{/semantic_colors}}
+
+  {{?type_scale}}
+  <section class="hn-section" data-nav="Type">
+    <h2 class="hn-h2">Type scale</h2>
+    <div class="hn-card" style="padding: 4px 22px">
+      {{#type_scale}}<div class="ds-type"><div class="spec"><b>{{role}}</b><span class="ds-token">{{token}}</span><span>{{size}} · {{weight}} · {{line}}</span></div><div class="sample" style="font-family: {{family}}; font-size: {{size}}; font-weight: {{weight}}; line-height: {{line}}">{{sample}}</div></div>{{/type_scale}}
+    </div>
+  </section>
+  {{/type_scale}}
+
+  {{?fonts}}
+  <section class="hn-section">
+    <h2 class="hn-h2">Font families</h2>
+    <div class="hn-grid three">{{#fonts}}<div class="ds-font"><div class="aa" style="font-family: {{stack}}">Aa</div><b>{{name}}</b><div class="ds-token" style="margin: 4px 0 8px">{{stack}}</div><div class="hn-muted" style="font-size: 13.5px">{{use}}</div></div>{{/fonts}}</div>
+  </section>
+  {{/fonts}}
+
+  {{?spacing}}
+  <section class="hn-section" data-nav="Layout">
+    <h2 class="hn-h2">Spacing</h2>
+    <div class="hn-card">{{#spacing}}<div class="ds-space"><span class="ds-token">{{token}}</span><b style="font-variant-numeric: tabular-nums">{{px}}</b><i style="width: {{px}}px"></i></div>{{/spacing}}</div>
+  </section>
+  {{/spacing}}
+
+  {{?radii}}
+  <section class="hn-section">
+    <h2 class="hn-h2">Corner radii</h2>
+    <div class="ds-radii">{{#radii}}<div class="ds-radius"><div class="box" style="border-radius: {{px}}px"></div><b>{{px}}px</b><div class="ds-token">{{token}}</div><div class="hn-muted" style="font-size: 13px">{{use}}</div></div>{{/radii}}</div>
+  </section>
+  {{/radii}}
+
+  {{?shadows}}
+  <section class="hn-section">
+    <h2 class="hn-h2">Shadows</h2>
+    <div class="ds-shadows" style="background: var(--hn-surface-2); padding: 22px; border-radius: 16px">{{#shadows}}<div class="ds-shadow"><div class="box" style="box-shadow: {{value}}"></div><div class="ds-token">{{token}}</div><div class="hn-muted" style="font-size: 13px">{{use}}</div></div>{{/shadows}}</div>
+  </section>
+  {{/shadows}}
+
+  <section class="hn-section" data-nav="Components">
+    <h2 class="hn-h2">Components</h2>
+    <div class="ds-preview" style="font-family: {{body_font}}; color: {{ink_hex}}">
+      <div class="ds-row">
+        <button type="button" class="ds-btn" style="background: {{brand_hex}}; color: {{brand_ink_hex}}; border-radius: {{control_radius}}">Primary action</button>
+        <button type="button" class="ds-btn" style="background: {{surface_hex}}; color: {{brand_hex}}; border: 1px solid {{border_hex}}; border-radius: {{control_radius}}">Secondary</button>
+        <button type="button" class="ds-btn" style="background: transparent; color: {{brand_hex}}; border-radius: {{control_radius}}">Plain</button>
+        <span style="padding: 3px 10px; border-radius: 999px; background: {{accent_hex}}; color: #fff; font-size: 12px; font-weight: 700">New</span>
+      </div>
+      <label class="ds-field" data-hn-ignore>Email<input type="email" placeholder="you@example.com" style="border: 1px solid {{border_hex}}; border-radius: {{control_radius}}; background: {{surface_hex}}; color: {{ink_hex}}"><span style="font-weight: 400; opacity: .65">We'll only use it for receipts.</span></label>
+      <div style="max-width: 360px; padding: 16px; border-radius: 16px; background: {{surface_hex}}; border: 1px solid {{border_hex}}; box-shadow: 0 1px 2px rgb(0 0 0 / .06)">
+        <div style="font-family: {{display_font}}; font-size: 20px; font-weight: 700; margin-bottom: 4px">Card title</div>
+        <div style="opacity: .7; font-size: 14px">Cards use the large radius and the subtle shadow.</div>
+      </div>
+    </div>
+    {{?components}}
+    <div class="hn-table-wrap" style="margin-top: 18px">
+      <table class="hn-table">
+        <thead><tr><th>Component</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>{{#components}}<tr><td><strong>{{name}}</strong></td><td><span class="hn-tag ds-status" data-status="{{status}}">{{status}}</span></td><td class="hn-muted">{{notes}}</td></tr>{{/components}}</tbody>
+      </table>
+    </div>
+    {{/components}}
+  </section>
+
+  {{?principles}}
+  <section class="hn-section" data-nav="Principles">
+    <h2 class="hn-h2">Principles</h2>
+    <div class="hn-grid three">{{#principles}}<div class="hn-card"><h3 style="margin: 0 0 6px; font-size: 1.05em">{{title}}</h3><p class="hn-muted" style="margin: 0">{{text}}</p></div>{{/principles}}</div>
+  </section>
+  {{/principles}}
+
+  <section class="hn-section">
+    <div class="ds-dodont">
+      {{?dos}}<div class="hn-card do"><h3 style="margin: 0 0 10px">Do</h3><ul>{{#dos}}<li>{{.}}</li>{{/dos}}</ul></div>{{/dos}}
+      {{?donts}}<div class="hn-card dont"><h3 style="margin: 0 0 10px">Don't</h3><ul>{{#donts}}<li>{{.}}</li>{{/donts}}</ul></div>{{/donts}}
+    </div>
+  </section>
+
+  {{?changelog}}
+  <section class="hn-section" data-nav="Changelog">
+    <h2 class="hn-h2">Changelog</h2>
+    <ol class="hn-timeline">{{#changelog}}<li><strong>v{{version}}</strong> <span class="hn-muted">· {{date}}</span><div>{{change}}</div></li>{{/changelog}}</ol>
+  </section>
+  {{/changelog}}
+
+  <section class="hn-section">
+    <h2 class="hn-h2">Notes</h2>
+    <div class="hn-notes" id="notes" data-placeholder="Decisions, open questions, links to design files…"></div>
+  </section>
+  <div class="ds-copied" role="status" aria-live="polite"></div>
+</main>
+<script>
+(() => {
+  const toast = document.querySelector(".ds-copied");
+  const luminance = (hex) => {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return null;
+    const full = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  document.querySelectorAll(".ds-color").forEach((button) => {
+    const hex = button.dataset.hex;
+    const l = luminance(hex);
+    const badge = button.querySelector(".aa");
+    if (l != null) {
+      const onWhite = contrast(l, 1), onBlack = contrast(l, 0);
+      const best = onWhite >= onBlack ? ["white", onWhite] : ["black", onBlack];
+      badge.textContent = `${best[1] >= 4.5 ? "AA" : best[1] >= 3 ? "AA large" : "Low"} · ${best[1].toFixed(1)}:1 ${best[0]}`;
+      badge.title = `Contrast with white ${onWhite.toFixed(2)}:1, with black ${onBlack.toFixed(2)}:1`;
+    } else {
+      badge.remove();
+    }
+    button.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(hex); } catch (e) {
+        const field = Object.assign(document.createElement("textarea"), { value: hex });
+        document.body.appendChild(field); field.select(); document.execCommand("copy"); field.remove();
+      }
+      toast.textContent = `Copied ${hex}`;
+      toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => toast.classList.remove("show"), 1400);
+    });
+  });
+})();
+</script>
+</body>
+</html>

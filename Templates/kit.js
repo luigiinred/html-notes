@@ -353,7 +353,7 @@
   // Fields: typed text, choices and editable areas keep their values in the note.
   {
     const state = Object.assign({}, window.__hnState.get("fields") || {});
-    const skip = ".hn-checklist, .hn-check-add, .hn-toggles, [data-live], [data-hn-ignore]";
+    const skip = ".hn-checklist, .hn-check-add, .hn-toggles, [data-live], [data-hn-ignore], [data-hn-edit]";
     const fields = [...document.querySelectorAll("input, textarea, select, [contenteditable]:not([contenteditable=false]), .hn-notes")]
       .filter((el) => !el.closest(skip) && !["button", "submit", "reset", "file", "hidden", "password"].includes(el.type));
     const timers = new Map();
@@ -391,10 +391,11 @@
       if (!nav) return;
       document.querySelectorAll(".hn-breadcrumb[data-auto]").forEach((el) => {
         el.hidden = !nav.trail?.length;
-        el.innerHTML = (nav.trail || []).map((p) => `<a href="${esc(p.href)}">${esc(p.title)}</a>`).join("") + `<span aria-current="page">${esc(nav.title)}</span>`;
+        const target = nav.target ? ` target="${esc(nav.target)}"` : "";
+        el.innerHTML = (nav.trail || []).map((p) => `<a href="${esc(p.href)}"${target}>${esc(p.title)}</a>`).join("") + `<span aria-current="page">${esc(nav.title)}</span>`;
       });
       document.querySelectorAll(".hn-subpages[data-auto]").forEach((el) => {
-        const cards = (nav.subpages || []).map((p) => `<a class="hn-subpage" href="${esc(p.href)}"><b>${esc(p.title)}</b>${p.excerpt ? `<span>${esc(p.excerpt)}</span>` : ""}<small>${ago(p.modified)}${p.subpages ? ` · ${p.subpages} subpage${p.subpages === 1 ? "" : "s"}` : ""}</small></a>`);
+        const cards = (nav.subpages || []).map((p) => `<a class="hn-subpage" href="${esc(p.href)}"${nav.target ? ` target="${esc(nav.target)}"` : ""}><b>${esc(p.title)}</b>${p.excerpt ? `<span>${esc(p.excerpt)}</span>` : ""}<small>${ago(p.modified)}${p.subpages ? ` · ${p.subpages} subpage${p.subpages === 1 ? "" : "s"}` : ""}</small></a>`);
         if (nav.canAdd) cards.push('<button type="button" class="hn-subpage add"><b>+ New subpage</b><small>A page inside this one</small></button>');
         el.innerHTML = cards.join("") || '<p class="hn-muted">No subpages yet.</p>';
         el.querySelector(".add")?.addEventListener("click", () => {
@@ -404,6 +405,8 @@
     };
     window.__hnSetNav = render;
     render(window.__hnNav);
+    // The server's web view sends the same data to notes it shows in a frame.
+    window.addEventListener("message", (event) => { if (event.data?.type === "hn-nav") render(event.data.nav); });
   }
 
   // Progress bars: <div class="fill" data-value="62"> or data-value="3/8".

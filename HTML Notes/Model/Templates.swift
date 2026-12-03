@@ -155,7 +155,7 @@ final class TemplateCatalog: Sendable {
     let kitCSS: String
     let kitJS: String
 
-    static let categoryOrder = ["Plan", "Travel & Events", "Food & Home", "Work", "Personal", "Health", "Money", "Learning", "Creative"]
+    static let categoryOrder = ["Plan", "Travel & Events", "Food & Home", "Work", "Design", "Personal", "Health", "Money", "Learning", "Creative"]
 
     init(folder: URL?) {
         func read(_ path: String) -> String {

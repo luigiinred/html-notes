@@ -20,6 +20,8 @@ struct HTMLWebView {
     var focusComment: UUID?
     /// JSON the kit's breadcrumb and subpage components read, as `window.__hnNav`.
     var pageContext: String?
+    /// Text can be typed into and files dropped onto the page.
+    var editable = false
     var onOpenFile: ((URL) -> Void)?
     var onComment: ((CommentBridge.Event) -> Void)?
 
@@ -31,6 +33,7 @@ struct HTMLWebView {
         var onComment: ((CommentBridge.Event) -> Void)?
         var onOpenFile: ((URL) -> Void)?
         private var context: String?
+        var editable = false
 
         func update(context: String?, in webView: WKWebView) {
             guard context != self.context else { return }
@@ -62,6 +65,7 @@ struct HTMLWebView {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             pushComments(to: webView)
             pushContext(to: webView)
+            if editable { webView.evaluateJavaScript(PageEditor.enableScript) }
             if let restoreScroll {
                 self.restoreScroll = nil
                 webView.evaluateJavaScript(restoreScroll)
@@ -73,6 +77,13 @@ struct HTMLWebView {
         }
 
         private var restoreScroll: String?
+
+        func composeComment(in webView: WKWebView) {
+            webView.evaluateJavaScript("window.__htmlNotes && window.__htmlNotes.contextAnchor()") { [weak self] result, _ in
+                guard let result, case .select(let anchor) = CommentBridge.event(from: result) else { return }
+                self?.onComment?(.compose(anchor))
+            }
+        }
 
         func load(_ content: Content, into webView: WKWebView) {
             guard content != loaded else { return }
@@ -147,11 +158,16 @@ struct HTMLWebView {
         let configuration = WKWebViewConfiguration()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         configuration.userContentController.addUserScript(CommentBridge.userScript)
+        configuration.userContentController.addUserScript(PageEditor.userScript)
         configuration.userContentController.add(WeakScriptHandler(coordinator), name: CommentBridge.handlerName)
         #if !os(macOS)
         configuration.allowsInlineMediaPlayback = true
         #endif
-        let webView = WKWebView(frame: .zero, configuration: configuration)
+        let webView = NoteWebView(frame: .zero, configuration: configuration)
+        webView.onAddComment = { [weak coordinator, weak webView] in
+            guard let coordinator, let webView else { return }
+            coordinator.composeComment(in: webView)
+        }
         webView.navigationDelegate = coordinator
         webView.uiDelegate = coordinator
         webView.isInspectable = true
@@ -169,6 +185,7 @@ extension HTMLWebView: NSViewRepresentable {
     func updateNSView(_ webView: WKWebView, context: Context) {
         context.coordinator.onComment = onComment
         context.coordinator.onOpenFile = onOpenFile
+        context.coordinator.editable = editable
         context.coordinator.load(content, into: webView)
         context.coordinator.update(comments: comments, focus: focusComment, in: webView)
         context.coordinator.update(context: pageContext, in: webView)
@@ -183,9 +200,36 @@ extension HTMLWebView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.onComment = onComment
         context.coordinator.onOpenFile = onOpenFile
+        context.coordinator.editable = editable
         context.coordinator.load(content, into: webView)
         context.coordinator.update(comments: comments, focus: focusComment, in: webView)
         context.coordinator.update(context: pageContext, in: webView)
     }
 }
 #endif
+
+/// Adds "Add Comment" to the page's right-click menu on Mac and to the selection menu on iOS.
+final class NoteWebView: WKWebView {
+    var onAddComment: (() -> Void)?
+
+    #if os(macOS)
+    override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {
+        super.willOpenMenu(menu, with: event)
+        guard onAddComment != nil, menu.items.contains(where: { $0.identifier?.rawValue.contains("Copy") == true }) else { return }
+        let item = NSMenuItem(title: "Add Comment", action: #selector(addComment), keyEquivalent: "")
+        item.target = self
+        item.image = NSImage(systemSymbolName: "text.bubble", accessibilityDescription: nil)
+        menu.insertItem(.separator(), at: 0)
+        menu.insertItem(item, at: 0)
+    }
+    #else
+    override func buildMenu(with builder: any UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard onAddComment != nil else { return }
+        let action = UIAction(title: "Comment", image: UIImage(systemName: "text.bubble")) { [weak self] _ in self?.onAddComment?() }
+        builder.insertChild(UIMenu(options: .displayInline, children: [action]), atStartOfMenu: .standardEdit)
+    }
+    #endif
+
+    @objc private func addComment() { onAddComment?() }
+}

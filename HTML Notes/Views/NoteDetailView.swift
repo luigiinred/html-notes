@@ -13,7 +13,13 @@ struct NoteDetailView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case preview, edit, split
         var id: String { rawValue }
-        var title: String { rawValue.capitalized }
+        var title: String {
+            switch self {
+            case .preview: "Page"
+            case .edit: "Source"
+            case .split: "Source and Page"
+            }
+        }
         var symbol: String {
             switch self {
             case .preview: "eye"
@@ -36,7 +42,6 @@ struct NoteDetailView: View {
     @State private var selection: TextSelection?
     @State private var slashRange: NSRange?
     @State private var attaching = false
-    @State private var pendingAnchor: CommentAnchor?
     @State private var commentPopover: CommentPopover?
     @State private var focusedComment: UUID?
     @State private var showComments = false
@@ -46,6 +51,7 @@ struct NoteDetailView: View {
     @State private var pendingState: [String: String] = [:]
     @State private var stateTask: Task<Void, Never>?
     @State private var ownStateSave: Date?
+    @State private var pageText: String?
     @State private var quickLookURL: URL?
 
     var body: some View {
@@ -214,13 +220,15 @@ struct NoteDetailView: View {
 
     private var webPreview: some View {
         HTMLWebView(content: webContent, comments: model.library.comments(for: note.path), focusComment: focusedComment,
-                    pageContext: model.library.pageContext(for: note.path), onOpenFile: openFile) { event in
+                    pageContext: model.library.pageContext(for: note.path), editable: note.kind == .html, onOpenFile: openFile) { event in
             switch event {
-            case .select(let anchor): pendingAnchor = anchor
-            case .clear: pendingAnchor = nil
+            case .select, .clear: break
+            case .compose(let anchor): commentPopover = CommentPopover(kind: .new(anchor), rect: anchor.rect)
             case .open(let id, let rect): commentPopover = CommentPopover(kind: .thread(id), rect: rect)
             case .state(let id, let json): saveWidgetState(id: id, json: json)
             case .newSubpage: newSubpage()
+            case .editText(let target, let html): applyPageEdit { PageEdit.replacingInner(of: target, with: html, in: $0) }
+            case .dropFiles(let files, let target, let after): dropFiles(files, near: target, after: after)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -243,27 +251,6 @@ struct NoteDetailView: View {
             .padding(.leading, anchor.minX)
             .padding(.top, anchor.minY)
             .allowsHitTesting(false)
-        if let pending = pendingAnchor, commentPopover == nil {
-            Button("Comment", systemImage: "text.bubble") {
-                commentPopover = CommentPopover(kind: .new(pending), rect: pending.rect)
-                pendingAnchor = nil
-            }
-            .buttonStyle(.glass)
-            .fixedSize()
-            .position(Self.buttonPosition(for: pending.rect, in: bounds))
-            .transition(.scale(scale: 0.85).combined(with: .opacity))
-        }
-    }
-
-    private static func buttonPosition(for rect: CGRect, in bounds: CGRect) -> CGPoint {
-        let x = min(max(rect.midX, bounds.minX + 70), bounds.maxX - 70)
-        #if os(macOS)
-        let above = rect.minY - 22
-        let y = above > bounds.minY + 22 ? above : rect.maxY + 22
-        #else
-        let y = rect.maxY + 30 < bounds.maxY - 30 ? rect.maxY + 30 : max(rect.minY - 30, bounds.minY + 30)
-        #endif
-        return CGPoint(x: x, y: min(max(y, bounds.minY + 22), bounds.maxY - 22))
     }
 
     private func focus(_ id: UUID) {
@@ -327,15 +314,11 @@ struct NoteDetailView: View {
                 .help("Back to the note you came from")
             }
         }
-        ToolbarItem(placement: .principal) {
-            Picker("Mode", selection: $mode) {
-                ForEach(availableModes) { mode in
-                    Label(mode.title, systemImage: mode.symbol).tag(mode)
-                }
+        if mode != .preview {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Done") { mode = .preview }
+                    .help("Back to the page")
             }
-            .pickerStyle(.segmented)
-            .labelStyle(.iconOnly)
-            .fixedSize()
         }
         ToolbarItem(placement: .primaryAction) {
             Button {
@@ -387,6 +370,13 @@ struct NoteDetailView: View {
             }
             ShareLink(item: note.url)
             Menu("More", systemImage: "ellipsis") {
+                Picker("View", selection: $mode) {
+                    ForEach(availableModes) { mode in
+                        Label(mode.title, systemImage: mode.symbol).tag(mode)
+                    }
+                }
+                .pickerStyle(.inline)
+                Divider()
                 Button("Rename…", systemImage: "pencil") {
                     renameText = note.title
                     renaming = true
@@ -513,6 +503,40 @@ struct NoteDetailView: View {
             try model.library.save(snapshot, to: note.path)
             savedText = snapshot
             rendered = snapshot
+        }
+        if snapshot == pageText { ownStateSave = model.library.note(at: note.path)?.modified }
+    }
+
+    /// An edit typed on the page: the page already shows it, so the save must not reload it.
+    private func applyPageEdit(_ change: (String) -> String?) {
+        guard note.kind == .html else { return }
+        if pageVersion == nil { pageVersion = note.file.modified }
+        guard let updated = change(text) else {
+            // The element couldn't be found in the source; reload to show the file as it is.
+            pageVersion = .now
+            return
+        }
+        pageText = updated
+        text = updated
+    }
+
+    private func dropFiles(_ files: [PageEditor.DroppedFile], near target: PageEdit.Target?, after: Bool) {
+        model.perform {
+            let fm = FileManager.default
+            let staging = fm.temporaryDirectory.appending(path: "dropped-\(UUID().uuidString)", directoryHint: .isDirectory)
+            try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+            defer { try? fm.removeItem(at: staging) }
+            var blocks: [String] = []
+            for file in files {
+                let url = staging.appending(path: file.name)
+                try file.data.write(to: url)
+                let path = try model.library.addAttachment(from: url, for: note)
+                blocks.append(Embed.html(path: path, name: url.deletingPathExtension().lastPathComponent, size: file.data.count))
+            }
+            let block = blocks.joined(separator: "\n")
+            text = target.flatMap { PageEdit.inserting(block, near: $0, after: after, in: text) } ?? Embed.insert(block, into: text, at: nil)
+            saveNow()
+            pageVersion = nil
         }
     }
 

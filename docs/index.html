@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>HTML Notes: notes that are just files</title>
+<meta name="description" content="HTML Notes is a Mac and iOS app whose notes are plain HTML and Markdown files in a folder, with a self-hosted sync server, a read-only web view and an MCP server for agents.">
+<style>
+:root {
+  --bg: #fbf7f0;
+  --bg-2: #f4ede1;
+  --card: #ffffff;
+  --ink: #1c1915;
+  --ink-2: #4d463d;
+  --ink-3: #82786b;
+  --line: #e6dccd;
+  --tomato: #f2542d;
+  --cobalt: #2d5bff;
+  --sun: #ffbf1f;
+  --mint: #12a874;
+  --plum: #8a4fff;
+  --code-bg: #1d1a17;
+  --code-ink: #f4ede1;
+  --code-dim: #9b9183;
+  --warn-bg: #fff1e8;
+  --warn-line: #f2542d;
+  --shadow: 0 1px 0 rgba(28,25,21,.04), 0 12px 32px -12px rgba(28,25,21,.18);
+  --radius: 18px;
+  --serif: "Iowan Old Style", "New York", "Palatino Linotype", Palatino, Charter, "Bitstream Charter", Georgia, ui-serif, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --wrap: 1140px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16130f;
+    --bg-2: #1e1a15;
+    --card: #221e18;
+    --ink: #f5eee3;
+    --ink-2: #cfc5b6;
+    --ink-3: #998f80;
+    --line: #3a332a;
+    --tomato: #ff6c47;
+    --cobalt: #6f8dff;
+    --sun: #ffc93d;
+    --mint: #2fcf95;
+    --plum: #a67dff;
+    --code-bg: #0e0c0a;
+    --code-ink: #f1e9dc;
+    --code-dim: #8a8072;
+    --warn-bg: #2a1a13;
+    --shadow: 0 1px 0 rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.7);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cobalt); text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: .88em; background: var(--bg-2); border: 1px solid var(--line); padding: .08em .4em; border-radius: 6px; overflow-wrap: anywhere; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.015em; line-height: 1.1; margin: 0; }
+h2 { font-size: clamp(34px, 5vw, 54px); }
+h3 { font-size: 22px; }
+.eyebrow { font: 700 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--tomato); margin: 0 0 14px; }
+.lede { font-size: 19px; color: var(--ink-2); max-width: 640px; margin: 18px 0 0; }
+section { padding: 96px 0; }
+
+/* nav */
+.nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 18px/1 var(--serif); color: var(--ink); text-decoration: none; flex: none; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--tomato); display: grid; place-items: center; color: #fff; font: 700 13px/1 var(--mono); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.nav ul { display: flex; gap: 4px; list-style: none; margin: 0 0 0 auto; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.nav ul::-webkit-scrollbar { display: none; }
+.nav li a { display: block; padding: 8px 12px; border-radius: 999px; color: var(--ink-2); text-decoration: none; font-size: 15px; white-space: nowrap; }
+.nav li a:hover { background: var(--bg-2); color: var(--ink); }
+.nav li a.cta { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+/* hero */
+.hero { padding: 72px 0 96px; position: relative; overflow: hidden; }
+.hero .wrap { display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; }
+.hero h1 { font-size: clamp(44px, 7vw, 84px); line-height: 1; letter-spacing: -.03em; }
+.hero h1 .pop { color: var(--tomato); font-style: italic; }
+.hero h1 .ul { background: linear-gradient(transparent 68%, color-mix(in srgb, var(--sun) 70%, transparent) 68%); }
+.hero .lede { font-size: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
+.chips li { font: 600 13px/1 var(--mono); padding: 8px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); }
+.chips li b { color: var(--tomato); font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 14px; font-weight: 650; text-decoration: none; font-size: 16px; border: 2px solid var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); box-shadow: 4px 4px 0 var(--tomato); }
+.btn.primary:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--tomato); }
+.btn.ghost { color: var(--ink); }
+.btn.ghost:hover { background: var(--bg-2); }
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .32; pointer-events: none; z-index: -1; }
+.blob.a { width: 420px; height: 420px; background: var(--sun); right: -80px; top: -60px; }
+.blob.b { width: 360px; height: 360px; background: var(--tomato); right: 22%; bottom: -160px; opacity: .18; }
+
+/* mockup */
+.mock { position: relative; }
+.win { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow), 0 40px 80px -40px rgba(242,84,45,.35); overflow: hidden; transform: rotate(-1.2deg); }
+.win-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.win-bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+.win-bar i:nth-child(2) { background: #febc2e; }
+.win-bar i:nth-child(3) { background: #28c840; }
+.win-bar span { margin-left: 10px; font: 600 12px/1 var(--sans); color: var(--ink-3); }
+.win-body { display: grid; grid-template-columns: 150px 1fr; min-height: 360px; }
+.side { border-right: 1px solid var(--line); padding: 12px 8px; font-size: 12.5px; background: color-mix(in srgb, var(--bg-2) 55%, var(--card)); }
+.side p { margin: 10px 8px 4px; font: 700 10px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.side div { padding: 5px 8px; border-radius: 7px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side div.on { background: var(--cobalt); color: #fff; }
+.side div.sub { padding-left: 22px; }
+.side .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+.page { padding: 18px 20px; position: relative; }
+.crumb { font-size: 11px; color: var(--ink-3); }
+.page h4 { font: 700 22px/1.15 var(--serif); margin: 4px 0 12px; }
+.tagrow { display: flex; gap: 5px; margin-bottom: 12px; }
+.tagrow span { font: 600 10px/1 var(--mono); padding: 4px 7px; border-radius: 99px; background: color-mix(in srgb, var(--mint) 16%, transparent); color: var(--mint); }
+.tagrow span + span { background: color-mix(in srgb, var(--plum) 16%, transparent); color: var(--plum); }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mc { border: 1px solid var(--line); border-radius: 11px; padding: 10px 11px; font-size: 12px; }
+.mc b { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+.chk { display: flex; align-items: center; gap: 7px; margin: 4px 0; color: var(--ink-2); }
+.chk i { width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid var(--ink-3); flex: none; }
+.chk.done i { background: var(--mint); border-color: var(--mint); box-shadow: inset 0 0 0 2px var(--card); }
+.chk.done { text-decoration: line-through; color: var(--ink-3); }
+.habits { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.habits i { aspect-ratio: 1; border-radius: 3px; background: var(--bg-2); }
+.habits i.y { background: var(--sun); }
+.habits i.t { background: var(--tomato); }
+.hl { background: color-mix(in srgb, var(--sun) 45%, transparent); border-radius: 3px; padding: 0 2px; }
+.bubble { position: absolute; right: -18px; top: 96px; width: 172px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 11.5px; box-shadow: var(--shadow); transform: rotate(2deg); }
+.bubble b { font-size: 10px; color: var(--cobalt); display: block; margin-bottom: 2px; }
+.agent { position: absolute; left: -26px; bottom: -26px; width: 238px; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 12px 13px; font-size: 12px; box-shadow: var(--shadow); transform: rotate(-2.5deg); }
+.agent .who { font: 700 10px/1 var(--mono); color: var(--sun); letter-spacing: .06em; margin-bottom: 6px; }
+.agent p { margin: 0; color: color-mix(in srgb, var(--bg) 85%, transparent); }
+.agent kbd { font: 600 10px/1 var(--mono); padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,.12); }
+
+/* features */
+.features { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 52px; }
+.feat { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: var(--bg); position: relative; }
+.feat .ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px; color: #fff; }
+.feat .ic svg { width: 22px; height: 22px; }
+.feat h3 { font-size: 21px; margin-bottom: 8px; }
+.feat p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+.c1 { background: var(--tomato); } .c2 { background: var(--cobalt); } .c3 { background: var(--mint); }
+.c4 { background: var(--plum); } .c5 { background: var(--sun); color: #1c1915 !important; } .c6 { background: var(--ink); color: var(--bg) !important; }
+.feat.wide { grid-column: span 2; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.swatches span { font: 600 11px/1 var(--mono); padding: 6px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); }
+
+/* how */
+.flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 14px; align-items: stretch; margin-top: 52px; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+.step .n { font: 700 13px/1 var(--mono); color: var(--tomato); }
+.step h3 { margin: 10px 0 10px; font-size: 24px; }
+.step p { margin: 0 0 14px; color: var(--ink-2); font-size: 15.5px; }
+.tree { font: 13px/1.7 var(--mono); background: var(--bg-2); border-radius: 12px; padding: 12px 14px; color: var(--ink-2); white-space: pre; overflow-x: auto; }
+.tree em { font-style: normal; color: var(--ink-3); }
+.arrow { display: grid; place-items: center; color: var(--ink-3); }
+.arrow svg { width: 34px; height: 34px; }
+
+/* guide */
+.guide { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.steps { list-style: none; margin: 52px 0 0; padding: 0; counter-reset: s; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 56px 1fr; gap: 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 28px; }
+.steps > li::before { content: counter(s, decimal-leading-zero); font: 700 20px/1 var(--mono); width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--ink); color: var(--bg); }
+.steps > li:nth-child(4n+1)::before { background: var(--tomato); color: #fff; }
+.steps > li:nth-child(4n+2)::before { background: var(--cobalt); color: #fff; }
+.steps > li:nth-child(4n+3)::before { background: var(--mint); color: #fff; }
+.steps > li:nth-child(4n)::before { background: var(--sun); color: #1c1915; }
+.steps h3 { font-size: 24px; margin: 6px 0 8px; }
+.steps p { margin: 0 0 12px; color: var(--ink-2); }
+.steps p:last-child { margin-bottom: 0; }
+.steps ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); }
+.steps .body { min-width: 0; }
+.steps ul.prereq, .steps ul.mini { padding: 0; }
+.code { position: relative; margin: 14px 0; border-radius: 14px; background: var(--code-bg); color: var(--code-ink); border: 1px solid color-mix(in srgb, var(--code-ink) 10%, transparent); }
+.code:last-child { margin-bottom: 0; }
+.code .lbl { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 16px; border-bottom: 1px solid rgba(255,255,255,.08); font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--code-dim); }
+.code pre { margin: 0; padding: 16px; overflow-x: auto; font: 14px/1.65 var(--mono); tab-size: 2; }
+.code pre code { background: none; border: 0; padding: 0; font-size: inherit; border-radius: 0; overflow-wrap: normal; }
+.code .c { color: var(--code-dim); }
+.code .p { color: var(--sun); user-select: none; -webkit-user-select: none; }
+.code .s { color: #8fe3b8; }
+.code .k { color: #ff9b7d; }
+.copy { font: 600 12px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--code-ink); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 7px 11px; cursor: pointer; }
+.copy:hover { background: rgba(255,255,255,.16); }
+.copy.ok { background: var(--mint); border-color: var(--mint); color: #fff; }
+.prereq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.prereq li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); font-size: 15px; color: var(--ink-2); }
+.prereq li b { display: block; color: var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 0; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 700 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td:first-child code { white-space: nowrap; }
+.mini { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.mini li code { display: inline-block; }
+.trouble { display: grid; gap: 10px; margin-top: 4px; }
+details { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+details summary { cursor: pointer; padding: 13px 16px 13px 38px; font-weight: 650; list-style: none; position: relative; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: "+"; font: 700 16px/1 var(--mono); color: var(--tomato); position: absolute; left: 16px; top: 1.15em; }
+details[open] summary::before { content: "\2212"; }
+details > div { padding: 0 16px 14px 38px; color: var(--ink-2); font-size: 15.5px; }
+details > div p { margin: 0 0 8px; }
+.note { border-left: 4px solid var(--cobalt); background: color-mix(in srgb, var(--cobalt) 8%, var(--card)); padding: 12px 16px; border-radius: 0 12px 12px 0; font-size: 15.5px; color: var(--ink-2); margin: 12px 0; }
+
+/* security */
+.sec { padding: 96px 0; }
+.alarm { position: relative; border: 2px solid var(--warn-line); background: var(--warn-bg); border-radius: 26px; padding: 44px; overflow: hidden; }
+.alarm::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; background: repeating-linear-gradient(-45deg, var(--tomato) 0 14px, var(--sun) 14px 28px); }
+.alarm h2 { font-size: clamp(30px, 4.4vw, 46px); margin-top: 6px; }
+.alarm .eyebrow { margin-top: 6px; }
+.rules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 30px; }
+.rule { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.rule h3 { font-size: 20px; display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.rule h3 span { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--tomato); color: #fff; font: 700 14px/1 var(--mono); }
+.rule p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+.rule.big { grid-column: 1 / -1; border-color: var(--warn-line); }
+
+/* faq */
+.faq .wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: start; }
+.faq details { background: var(--card); }
+.faq details summary { font-size: 17px; padding: 18px 20px 18px 42px; }
+.faq details summary::before { left: 20px; top: 1.45em; }
+.faq details > div { padding: 0 20px 18px 42px; }
+.faq .list { display: grid; gap: 12px; }
+
+footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--ink-3); font-size: 14.5px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; }
+footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
+footer a { color: var(--ink-2); text-decoration: none; }
+footer a:hover { color: var(--ink); }
+
+@media (max-width: 1000px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 72px; }
+  .mock { max-width: 600px; margin: 0 24px; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .arrow { transform: rotate(90deg); height: 30px; }
+  .faq .wrap { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  section, .sec { padding: 68px 0; }
+  .wrap { padding: 0 18px; }
+  .nav ul li:not(:has(.cta)) { display: none; }
+  .hero { padding: 44px 0 72px; }
+  .hero .lede { font-size: 18px; }
+  .mock { margin: 0 8px; }
+  .win { transform: none; }
+  .win-body { grid-template-columns: 1fr; min-height: 0; }
+  .side { display: none; }
+  .bubble { right: -6px; top: auto; bottom: 108px; width: 150px; }
+  .mock { padding-bottom: 54px; }
+  .agent { left: -6px; bottom: 0; width: 220px; }
+  .grid { grid-template-columns: 1fr; }
+  .feat.wide { grid-column: auto; }
+  .steps > li { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 18px; }
+  .steps > li::before { width: 44px; height: 44px; font-size: 16px; border-radius: 12px; }
+  .prereq { grid-template-columns: 1fr; }
+  .rules { grid-template-columns: 1fr; }
+  .alarm { padding: 36px 20px 24px; border-radius: 20px; }
+  .code pre { font-size: 13px; padding: 14px; }
+  .env thead { display: none; }
+  .env tr { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .env tr:last-child { border-bottom: 0; }
+  .env td { padding: 0; border: 0; }
+  .env td:nth-child(2) { text-align: right; color: var(--ink-3); font-size: 14px; }
+  .env td:nth-child(2)::before { content: "default "; }
+  .env td:nth-child(3) { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="logo">&lt;/&gt;</span>HTML Notes</a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a class="cta" href="#self-host">Self-host</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">For Mac, iPhone and iPad</p>
+      <h1>Notes that are <span class="ul">just files</span>, <span class="pop">and can do things.</span></h1>
+      <p class="lede">HTML Notes keeps every note as a plain HTML or Markdown file in a folder you own. Write dashboards with real JavaScript, tick off checklists right on the page, and let agents read and write the library through MCP. Sync it with a small server you run yourself.</p>
+      <ul class="chips">
+        <li><b>.html</b> dashboards</li>
+        <li><b>.md</b> notes</li>
+        <li><b>14</b> themes</li>
+        <li><b>/mcp</b> for agents</li>
+        <li><b>docker</b> compose</li>
+      </ul>
+      <div class="actions">
+        <a class="btn primary" href="#self-host">Self-host the server</a>
+        <a class="btn ghost" href="#features">See the features</a>
+      </div>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>Garden Plan.html</span></div>
+        <div class="win-body">
+          <div class="side">
+            <p>Library</p>
+            <div>Pinned</div>
+            <div>Recents</div>
+            <div>Open Items</div>
+            <p>Folders</p>
+            <div><span class="dot" style="background:var(--mint)"></span>Home</div>
+            <div class="on"><span class="dot" style="background:#fff"></span>Garden Plan</div>
+            <div class="sub">Seed List</div>
+            <div class="sub">Watering</div>
+            <div><span class="dot" style="background:var(--sun)"></span>Recipes</div>
+            <div><span class="dot" style="background:var(--plum)"></span>Road Trip</div>
+          </div>
+          <div class="page">
+            <div class="crumb">Home &rsaquo; Garden Plan</div>
+            <h4>Spring garden plan</h4>
+            <div class="tagrow"><span>#garden</span><span>#weekend</span></div>
+            <div class="cards">
+              <div class="mc"><b>Checklist</b>
+                <div class="chk done"><i></i>Turn the compost</div>
+                <div class="chk done"><i></i>Buy seed trays</div>
+                <div class="chk"><i></i>Sow <span class="hl">tomatoes</span></div>
+                <div class="chk"><i></i>Fix the trellis</div>
+              </div>
+              <div class="mc"><b>Watering</b>
+                <div class="habits">
+                  <i class="y"></i><i class="y"></i><i></i><i class="y"></i><i class="t"></i><i class="y"></i><i></i>
+                  <i class="y"></i><i></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="t"></i><i class="y"></i>
+                  <i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="mc" style="grid-column:1/-1"><b>Seed List &rsaquo;</b>
+                <div style="color:var(--ink-2)">Tomato, basil, sweet pea, chard, marigold</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bubble"><b>Comment</b>Cherry or beefsteak this year?</div>
+      <div class="agent"><div class="who">AGENT PANEL <kbd>&#8997;&#8984;A</kbd></div><p>Added a "Fix the trellis" task and kept your ticks in hn-state.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="wrap">
+    <p class="eyebrow">Features</p>
+    <h2>A notes app with nothing hidden.</h2>
+    <p class="lede">Every feature works on files you can open in any editor. No database to export from, no format to escape.</p>
+
+    <div class="grid">
+      <article class="feat">
+        <div class="ic c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <h3>Plain files in a folder</h3>
+        <p>HTML for dashboards, Markdown for notes. Folders are real folders, and tags come from the file itself. Sync with iCloud Drive, Dropbox, Google Drive, OneDrive or your own server.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <h3>Templates and a component kit</h3>
+        <p>Over 40 dashboard-style templates for recipes, trips, meetings, journals and more, all built on a shared kit with tabs, pop-ups, calendars, boards and charts.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <h3>Interactive pages</h3>
+        <p>Tick checklists, fill habit grids, add tasks and sticky notes, type into text fields. The state is saved into the note's own <code>hn-state</code> block, so the HTML file is always current.</p>
+      </article>
+      <article class="feat wide">
+        <div class="ic c5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18"/><path d="M12 3c2.5 2.6 2.5 15.4 0 18" opacity=".5"/></svg></div>
+        <h3>14 themes, one tap</h3>
+        <p>Switch any note between themes, and insert snippets like a calendar, kanban board, line chart or task list. A short style setup tells the agent how you like pages to look.</p>
+        <div class="swatches">
+          <span>Paper</span><span>Studio</span><span>Midnight</span><span>Garden</span><span>Sunset</span><span>Mono</span><span>Ink</span><span>Coastal</span><span>White</span><span>Basic</span><span>Sepia</span><span>Cream</span><span>Slate</span><span>Graphite</span>
+        </div>
+      </article>
+      <article class="feat">
+        <div class="ic c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></div>
+        <h3>Edit on the page</h3>
+        <p>Change text directly on the rendered page, or use Preview, Edit and Split modes. Markdown gets an Apple Notes style formatting bar and <code>/</code> blocks.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7l2 2h9v10H3z"/><path d="M8 13h8"/></svg></div>
+        <h3>Subpages as folders</h3>
+        <p><code>Wedding.html</code> keeps its subpages in <code>Wedding/</code>. They show in the sidebar under their page, and Breadcrumb and Subpages components fill themselves in.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></div>
+        <h3>Open Items</h3>
+        <p>Every unchecked checklist and task item across all your notes, in one list you can tick off.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>
+        <h3>Comments and history</h3>
+        <p>Comment on selected text or images, Google Docs style, and ask the agent to reply. Version history keeps every change on the device, grouped by who made it.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg></div>
+        <h3>Agent panel</h3>
+        <p>Chat about the open note or the whole library with Apple Intelligence, Claude Code, Codex, the Claude API or any OpenAI-compatible server.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></div>
+        <h3>An MCP server for agents</h3>
+        <p>Agents can search, read, write and comment on notes through <code>/mcp</code>, with hash checks so they never overwrite an edit from another device.</p>
+      </article>
+      <article class="feat">
+        <div class="ic c5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></div>
+        <h3>Self-hosted sync and web view</h3>
+        <p>A small Node server with no dependencies keeps notes as plain files, syncs every device, and serves a read-only web view of the library.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>Files, an app, and a server.</h2>
+    <p class="lede">Each device keeps a full copy of the library, so notes work offline. The server is optional and only there to keep copies in step.</p>
+
+    <div class="flow">
+      <div class="step">
+        <div class="n">01 / ON DISK</div>
+        <h3>Your files</h3>
+        <p>The library is a folder. Titles, tags and interactive state all live inside the files.</p>
+        <div class="tree">Library/
+  Garden Plan.html
+  Garden Plan/
+    Seed List.html
+    Attachments/
+  Recipes/
+    Sourdough.md
+  Ideas.md  <em># tags: [home]</em></div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+      <div class="step">
+        <div class="n">02 / THE APP</div>
+        <h3>HTML Notes</h3>
+        <p>Organizes the folder with search, tags, collections and Open Items. Renders HTML with full JavaScript and saves your ticks and typing back into the file.</p>
+        <div class="tree">&lt;script type="application/json"
+        id="hn-state"&gt;
+  { "checks": { ... } }
+&lt;/script&gt;</div>
+      </div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+      <div class="step">
+        <div class="n">03 / THE SERVER</div>
+        <h3>Sync, web, MCP</h3>
+        <p>One container on your home network. It stores plain files and serves the sync API, a read-only web view and <code>/mcp</code>.</p>
+        <div class="tree">:8787/          <em>web view</em>
+:8787/api/*     <em>sync, token</em>
+:8787/mcp       <em>agents, token</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="guide" id="self-host">
+  <div class="wrap">
+    <p class="eyebrow">Self-host with Docker</p>
+    <h2>Run your own sync server in five minutes.</h2>
+    <p class="lede">The server lives in the <code>server/</code> folder of the repo. It runs as a single container listening on port 8787 and keeps notes as plain files.</p>
+
+    <ol class="steps">
+      <li><div class="body">
+        <h3>Check the prerequisites</h3>
+        <ul class="prereq">
+          <li><b>Docker</b>Docker Desktop, OrbStack, or Docker Engine with the Compose plugin.</li>
+          <li><b>An always-on machine</b>A Mac, a home server or a NAS on your home network.</li>
+          <li><b>The repo</b>A local copy of HTML Notes, for the <code>server/</code> folder.</li>
+        </ul>
+        <p style="margin-top:12px">No Docker? The server only needs Node 22 or later: <code>DATA_DIR=~/notes-data npm start</code>.</p>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Start the server</h3>
+        <p>Compose builds the image from the Dockerfile and starts it in the background.</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>cd server &amp;&amp; docker compose up -d</code></pre></div>
+        <p>Check it is up. This route needs no token:</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>curl http://localhost:8787/api/health</code></pre></div>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Get the token</h3>
+        <p>On first start the server generates a token, prints it, and saves it to <code>/data/.token</code>.</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>docker compose logs notes</code></pre></div>
+        <div class="code"><div class="lbl">Output</div><pre><code><span class="c">HTML Notes server on http://0.0.0.0:8787, storing notes in /data
+Web view (read-only, no password) at http://localhost:8787/
+Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt;</span></code></pre></div>
+        <p>After a rebuild or restart the log only says <em>Token loaded from /data/.token</em>. Read it from the file instead:</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>docker compose exec notes cat /data/.token</code></pre></div>
+        <p>To choose your own, set <code>NOTES_TOKEN</code> in the environment (see step 6). Keep it in a password manager, never in a committed file.</p>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Connect the app</h3>
+        <p>In HTML Notes, open <b>Settings &rsaquo; Sync Server</b>, enter the server address and the token, then tap <b>Connect</b>.</p>
+        <div class="code"><div class="lbl">Server address<button class="copy" type="button">Copy</button></div><pre><code>http://my-mac.local:8787</code></pre></div>
+        <p>Use the host name or LAN address of the machine running Docker. Repeat on each Mac, iPhone and iPad.</p>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Keep notes in <code>./data</code> instead of the volume</h3>
+        <p>By default notes live in the <code>notes-data</code> Docker volume. To keep them in a folder you can see and back up, change the volume line in <code>server/docker-compose.yml</code>:</p>
+        <div class="code"><div class="lbl">docker-compose.yml<button class="copy" type="button">Copy</button></div><pre><code>    volumes:
+      <span class="c"># - notes-data:/data</span>
+      - ./data:/data</code></pre></div>
+        <p>The container runs as the <code>node</code> user (uid 1000), so create the folder first and make sure that user can write to it:</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>mkdir -p data &amp;&amp; docker compose up -d</code></pre></div>
+        <p>Deleted notes go to <code>data/.trash</code>. Moving from the volume? Copy the files across first, or the server starts with an empty library and a new token.</p>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Set environment variables</h3>
+        <p>Add them under <code>environment:</code> in <code>docker-compose.yml</code>, then run <code>docker compose up -d</code> again.</p>
+        <div class="tbl"><table class="env">
+          <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>PORT</code></td><td><code>8787</code></td><td>Port the server listens on.</td></tr>
+            <tr><td><code>HOST</code></td><td><code>0.0.0.0</code></td><td>Address to bind to.</td></tr>
+            <tr><td><code>DATA_DIR</code></td><td><code>/data</code> in Docker</td><td>Where notes live. Deleted files go to <code>DATA_DIR/.trash</code>.</td></tr>
+            <tr><td><code>NOTES_TOKEN</code></td><td>generated</td><td>The token for the API and MCP. Saved to <code>DATA_DIR/.token</code> when generated.</td></tr>
+            <tr><td><code>WEB_UI</code></td><td><code>on</code></td><td>Set to <code>off</code> to turn off the web view.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="code"><div class="lbl">docker-compose.yml<button class="copy" type="button">Copy</button></div><pre><code>    environment:
+      WEB_UI: <span class="s">"off"</span>
+      NOTES_TOKEN: <span class="s">${NOTES_TOKEN}</span>   <span class="c"># read from your shell or an uncommitted .env</span></code></pre></div>
+        <p>If you change <code>PORT</code>, change the <code>ports:</code> mapping to match.</p>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Open the web view</h3>
+        <p>Browse the whole library from any browser on your network: a folder tree with subpages under their page, search, and each note rendered as it looks in the app. It is read-only and checks for changes every 10 seconds.</p>
+        <div class="code"><div class="lbl">Browser<button class="copy" type="button">Copy</button></div><pre><code>http://localhost:8787/</code></pre></div>
+        <p>The web view has no password. Read the <a href="#security">security note</a> before you leave it on.</p>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Add the MCP server to Claude Code</h3>
+        <p>Put the token in your shell environment (not in a file you commit), then add the server:</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>export NOTES_TOKEN=<span class="s">"paste-your-token"</span>
+<span class="p">$ </span>claude mcp add --transport http html-notes http://localhost:8787/mcp --header "Authorization: Bearer $NOTES_TOKEN"</code></pre></div>
+        <p>Other MCP clients take the same URL and header. The tools:</p>
+        <ul class="mini">
+          <li><code>library_overview</code></li><li><code>search_notes</code></li><li><code>list_notes</code></li><li><code>read_note</code></li><li><code>write_note</code></li><li><code>delete_note</code></li><li><code>list_comments</code></li><li><code>add_comment</code></li><li><code>reply_to_comment</code></li><li><code>resolve_comment</code></li>
+        </ul>
+        <p style="margin-top:12px">Agents can also publish over the sync API:</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>curl -X PUT --data-binary @dashboard.html -H "Authorization: Bearer $NOTES_TOKEN" \
+  "http://localhost:8787/api/files/Dashboards/Weekly%20Metrics.html"</code></pre></div>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Update</h3>
+        <p>Pull the latest code, rebuild the image, and restart. Your notes stay in the volume or <code>./data</code>.</p>
+        <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>git pull
+<span class="p">$ </span>docker compose build --pull
+<span class="p">$ </span>docker compose up -d</code></pre></div>
+        <p>If you run a prebuilt image from your own registry instead of building, use <code>docker compose pull</code> in place of <code>build</code>.</p>
+      </div></li>
+
+      <li><div class="body">
+        <h3>Troubleshooting</h3>
+        <div class="trouble">
+          <details><summary>The app says it can't reach the server</summary><div>
+            <p>Use the machine's LAN name or IP, not <code>localhost</code>, on iPhone and iPad. Check <code>curl http://&lt;host&gt;:8787/api/health</code> from another device, and that the host firewall allows port 8787.</p>
+          </div></details>
+          <details><summary>401 "Missing or wrong token"</summary><div>
+            <p>The token was mistyped or changed. Read it again with <code>docker compose exec notes cat /data/.token</code>. If you set <code>NOTES_TOKEN</code>, that value wins over the file.</p>
+          </div></details>
+          <details><summary>The logs don't show the token</summary><div>
+            <p>It is printed only when first generated. Read <code>/data/.token</code> as in step 3.</p>
+          </div></details>
+          <details><summary>The container keeps restarting with <code>./data</code></summary><div>
+            <p>The <code>node</code> user can't write to the folder. Run <code>docker compose logs notes</code> for the error, then fix ownership, for example <code>sudo chown -R 1000:1000 data</code> on Linux.</p>
+          </div></details>
+          <details><summary>Port 8787 is already in use</summary><div>
+            <p>Change the left side of the mapping, for example <code>"8790:8787"</code>, and use that port in the app and the MCP URL.</p>
+          </div></details>
+          <details><summary>The web view returns 401</summary><div>
+            <p><code>WEB_UI</code> is <code>off</code>, so <code>/</code> falls through to the token check. That is expected.</p>
+          </div></details>
+          <details><summary>Claude Code can't connect to the MCP server</summary><div>
+            <p>Make sure <code>NOTES_TOKEN</code> was set in the shell when you ran <code>claude mcp add</code>; the header stores its value at that moment. Run <code>claude mcp list</code> to check, then remove and re-add it if needed.</p>
+          </div></details>
+          <details><summary>"Changed on the server" (409)</summary><div>
+            <p>Another device edited the note first. Read it again and redo the change; this is the hash check protecting your edit.</p>
+          </div></details>
+        </div>
+      </div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="security">
+  <div class="wrap">
+    <div class="alarm">
+      <p class="eyebrow">Security note: read this</p>
+      <h2>The web view has no password.</h2>
+      <p class="lede">Anyone who can reach port 8787 can read every note in the library. Treat the server like a printer on your home network, not like a website.</p>
+      <div class="rules">
+        <div class="rule big">
+          <h3><span>!</span>Never port-forward 8787 to the internet</h3>
+          <p>Keep the server on your home network, or reach it from outside through a VPN like Tailscale. Do not open the port on your router, and don't put it on a public host. If you need HTTPS, use something like Tailscale Serve or a reverse proxy that stays private.</p>
+        </div>
+        <div class="rule">
+          <h3><span>1</span>Turn the web view off if you don't need it</h3>
+          <p>Set <code>WEB_UI=off</code> (<code>WEB_UI: "off"</code> in <code>docker-compose.yml</code>). Sync and MCP keep working.</p>
+        </div>
+        <div class="rule">
+          <h3><span>2</span>The token guards the API and MCP</h3>
+          <p>Every <code>/api/*</code> route except health, and <code>/mcp</code>, need the bearer token. Never commit it: keep it in your shell, a password manager or an uncommitted <code>.env</code>.</p>
+        </div>
+        <div class="rule">
+          <h3><span>3</span>No work or company data</h3>
+          <p>A self-hosted library is for personal notes. Keep work and company data in your company's managed tools, not here.</p>
+        </div>
+        <div class="rule">
+          <h3><span>4</span>Dotfiles are never served</h3>
+          <p>Files starting with <code>.</code>, like <code>.token</code>, are not served by the web view, and notes are sent with a sandboxing Content-Security-Policy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">FAQ</p>
+      <h2>Questions, answered.</h2>
+      <p class="lede">Short answers about files, sync and agents.</p>
+    </div>
+    <div class="list">
+      <details><summary>Do I need the server?</summary><div><p>No. Any synced folder works: iCloud Drive, Dropbox, Google Drive or OneDrive. The server is for people who'd rather run sync themselves, or want the MCP server and web view.</p></div></details>
+      <details><summary>Do notes work offline?</summary><div><p>Yes. Each device keeps a full copy of the library and syncs with the server whenever it can reach it.</p></div></details>
+      <details><summary>What happens if two devices edit the same note?</summary><div><p>Writes carry the file's SHA-256 hash. If the note changed on the server since you read it, the write fails with a conflict instead of overwriting the other edit.</p></div></details>
+      <details><summary>Where does interactive state go?</summary><div><p>Into the note itself, in a <code>&lt;script type="application/json" id="hn-state"&gt;</code> block. Agents are asked to keep that block when they rewrite a note.</p></div></details>
+      <details><summary>Can agents write notes without the server?</summary><div><p>Yes. Agents can save <code>.html</code> and <code>.md</code> files straight into the library folder (Settings &rsaquo; Library shows the path), and the app picks them up within a few seconds.</p></div></details>
+      <details><summary>Can I edit notes in the web view?</summary><div><p>No. It is read-only. Edit in the app, through the sync API, or with MCP.</p></div></details>
+      <details><summary>How do I back up?</summary><div><p>The notes are plain files. Back up the <code>./data</code> folder, or the <code>notes-data</code> volume, with whatever you already use. Deleted notes sit in <code>.trash</code>.</p></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><span class="brand" style="display:inline-flex"><span class="logo">&lt;/&gt;</span>HTML Notes</span></div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#self-host">Self-host</a>
+      <a href="#security">Security</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div>Notes are files. No tracking on this page.</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+  function textFor(pre) {
+    var clone = pre.cloneNode(true);
+    clone.querySelectorAll(".p").forEach(function (n) { n.remove(); });
+    return clone.textContent.replace(/\s+$/, "");
+  }
+  document.querySelectorAll(".copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var pre = button.closest(".code").querySelector("pre");
+      var text = textFor(pre);
+      var done = function (ok) {
+        button.textContent = ok ? "Copied" : "Press ⌘C";
+        button.classList.toggle("ok", ok);
+        setTimeout(function () { button.textContent = "Copy"; button.classList.remove("ok"); }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

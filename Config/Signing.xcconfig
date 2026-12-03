@@ -1,0 +1,10 @@
+// Unsigned builds share widget data through Application Support.
+// To sign with your team and use an App Group, create Config/Local.xcconfig with:
+//   DEVELOPMENT_TEAM = <your team ID>
+//   HN_SIGNED = -signed
+//   HN_MAC_IDENTITY = Apple Development
+//   HN_GROUP_FLAG = HN_APP_GROUP
+HN_SIGNED =
+HN_MAC_IDENTITY = -
+HN_GROUP_FLAG =
+#include? "Local.xcconfig"

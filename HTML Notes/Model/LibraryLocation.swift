@@ -26,7 +26,10 @@ final class LibraryLocation {
     static func defaultURL() -> URL {
         let fm = FileManager.default
         let directory: URL
-        if let container = fm.url(forUbiquityContainerIdentifier: nil) {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            // Test runs host the app; keep them out of the user's Documents.
+            directory = fm.temporaryDirectory.appending(path: "HTML Notes Test Library", directoryHint: .isDirectory)
+        } else if let container = fm.url(forUbiquityContainerIdentifier: nil) {
             directory = container.appending(path: "Documents", directoryHint: .isDirectory)
         } else {
             let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]

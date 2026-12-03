@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleMessage } from "./mcp.js";
+import { handleWeb } from "./web.js";
 import { NoteIndex } from "./notes.js";
 import { MAX_FILE_BYTES, PathError, Store, cleanPath } from "./store.js";
 
@@ -26,7 +27,7 @@ export async function loadToken(dataDir, fromEnv) {
   return { token, generated: true };
 }
 
-export function createApp({ store, token }) {
+export function createApp({ store, token, web = true }) {
   const expected = Buffer.from(token);
   const index = new NoteIndex(store);
 
@@ -68,6 +69,8 @@ export function createApp({ store, token }) {
     try {
       const url = new URL(request.url ?? "/", "http://localhost");
       if (url.pathname === "/api/health") return send(response, 200, { ok: true, app: "html-notes-server", version: 1 });
+      // The web view is read-only and open to anyone who can reach the server; WEB_UI=off turns it off.
+      if (web && !url.pathname.startsWith("/api/") && url.pathname !== "/mcp" && await handleWeb(request, response, url, { store, index, send })) return;
       if (!authorized(request)) return send(response, 401, { error: "Missing or wrong token" }, { "www-authenticate": "Bearer" });
 
       if (url.pathname === "/mcp") {
@@ -133,8 +136,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const { token, generated } = await loadToken(dataDir, process.env.NOTES_TOKEN);
   const port = Number(process.env.PORT ?? 8787);
   const host = process.env.HOST ?? "0.0.0.0";
-  createApp({ store, token }).listen(port, host, () => {
+  const web = process.env.WEB_UI !== "off";
+  createApp({ store, token, web }).listen(port, host, () => {
     console.log(`HTML Notes server on http://${host}:${port}, storing notes in ${dataDir}`);
+    if (web) console.log(`Web view (read-only, no password) at http://localhost:${port}/`);
     console.log(generated ? `Generated a token. Enter it in the app: ${token}` : `Token loaded from ${process.env.NOTES_TOKEN ? "NOTES_TOKEN" : path.join(dataDir, ".token")}`);
   });
 }

@@ -5,3 +5,4 @@ DerivedData/
 xcuserdata/
 server/data/
 node_modules/
+Config/Local.xcconfig
