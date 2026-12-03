@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="fitness, workout">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "workout-plan",
+  "title": "Workout Plan",
+  "category": "Health",
+  "symbol": "figure.strengthtraining.traditional",
+  "theme": "sunset",
+  "description": "A weekly training split with each session's exercises, sets, reps and weights.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Plan", "hint": "Like Winter strength block" },
+    { "name": "aim", "type": "string", "label": "Goal", "hint": "Short, like Build strength for spring climbing" },
+    { "name": "block", "type": "string", "label": "Block", "hint": "Like Weeks 1–6, or empty" },
+    { "name": "week", "type": "string", "label": "Current week", "hint": "Number, like 2" },
+    { "name": "weeks", "type": "string", "label": "Weeks in block", "hint": "Number, like 6" },
+    { "name": "perweek", "type": "string", "label": "Sessions a week", "hint": "Number, like 4" },
+    { "name": "lifts", "type": "items", "label": "Main lifts", "fields": [
+      { "name": "lift", "type": "string", "label": "Lift", "hint": "Like Back squat" },
+      { "name": "now", "type": "string", "label": "Current", "hint": "Plain number in kg, like 70" },
+      { "name": "goal", "type": "string", "label": "Target", "hint": "Plain number in kg, like 85" }
+    ] },
+    { "name": "split", "type": "items", "label": "Week split", "fields": [
+      { "name": "day", "type": "string", "label": "Day", "hint": "Short day name, like Mon" },
+      { "name": "focus", "type": "string", "label": "Focus", "hint": "Like Upper push, Run or Rest" }
+    ] },
+    { "name": "sessions", "type": "items", "label": "Sessions", "fields": [
+      { "name": "name", "type": "string", "label": "Session", "hint": "Like Lower body" },
+      { "name": "when", "type": "string", "label": "When", "hint": "Day, like Mon" },
+      { "name": "length", "type": "string", "label": "Length", "hint": "Like 50 min" },
+      { "name": "exercises", "type": "items", "label": "Exercises", "fields": [
+        { "name": "exercise", "type": "string", "label": "Exercise", "hint": "Like Back squat" },
+        { "name": "sets", "type": "string", "label": "Sets", "hint": "Number, like 4" },
+        { "name": "reps", "type": "string", "label": "Reps", "hint": "Like 6–8 or 30 s" },
+        { "name": "weight", "type": "string", "label": "Weight", "hint": "Like 60 kg or Bodyweight" }
+      ] }
+    ] },
+    { "name": "notes", "type": "list", "label": "Coaching notes", "hint": "Short reminders about form, rest or progression" }
+  ],
+  "sample": {
+    "title": "Winter strength block",
+    "aim": "Get strong for spring climbing season",
+    "block": "Weeks 1–6",
+    "week": "2",
+    "weeks": "6",
+    "perweek": "4",
+    "lifts": [
+      { "lift": "Back squat", "now": "70", "goal": "85" },
+      { "lift": "Trap bar deadlift", "now": "90", "goal": "110" },
+      { "lift": "Weighted pull-up", "now": "5", "goal": "12" },
+      { "lift": "Overhead press", "now": "30", "goal": "37.5" }
+    ],
+    "split": [
+      { "day": "Mon", "focus": "Lower body" }, { "day": "Tue", "focus": "Easy run" }, { "day": "Wed", "focus": "Upper pull" },
+      { "day": "Thu", "focus": "Rest" }, { "day": "Fri", "focus": "Full body" }, { "day": "Sat", "focus": "Climb" }, { "day": "Sun", "focus": "Rest" }
+    ],
+    "sessions": [
+      { "name": "Lower body", "when": "Mon", "length": "55 min", "exercises": [
+        { "exercise": "Back squat", "sets": "4", "reps": "6", "weight": "70 kg" },
+        { "exercise": "Romanian deadlift", "sets": "3", "reps": "8", "weight": "60 kg" },
+        { "exercise": "Bulgarian split squat", "sets": "3", "reps": "10 each", "weight": "12 kg DBs" },
+        { "exercise": "Calf raise", "sets": "3", "reps": "15", "weight": "Bodyweight" } ] },
+      { "name": "Upper pull", "when": "Wed", "length": "50 min", "exercises": [
+        { "exercise": "Weighted pull-up", "sets": "5", "reps": "4", "weight": "+5 kg" },
+        { "exercise": "Bent-over row", "sets": "4", "reps": "8", "weight": "45 kg" },
+        { "exercise": "Face pull", "sets": "3", "reps": "15", "weight": "Light band" },
+        { "exercise": "Dead hang", "sets": "3", "reps": "30 s", "weight": "Bodyweight" } ] },
+      { "name": "Full body", "when": "Fri", "length": "45 min", "exercises": [
+        { "exercise": "Trap bar deadlift", "sets": "4", "reps": "5", "weight": "90 kg" },
+        { "exercise": "Overhead press", "sets": "3", "reps": "8", "weight": "30 kg" },
+        { "exercise": "Kettlebell swing", "sets": "3", "reps": "15", "weight": "20 kg" },
+        { "exercise": "Hollow hold", "sets": "3", "reps": "40 s", "weight": "Bodyweight" } ] }
+    ],
+    "notes": ["Add 2.5 kg to the main lift when every set feels like 2 reps in reserve.", "Rest 2–3 minutes on the big lifts, 60–90 s on accessories.", "Deload in week 6: same lifts, half the sets."]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Training plan{{#block}} · {{block}}{{/block}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#aim}}<p class="hn-lede">{{aim}}</p>{{/aim}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))">
+      {{#weeks}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{week}}/{{weeks}}" style="--size:88px"><b>{{week}}</b><small>of {{weeks}}</small></div><div class="hn-stat"><span class="label">Week</span><span class="note">Of this block</span></div></div>{{/weeks}}
+      {{#perweek}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Sessions a week</span><span class="value">{{perweek}}</span></div>{{/perweek}}
+      {{?sessions}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Session lengths</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">{{#sessions}}<span class="hn-chip"><b>{{when}}</b> {{length}}</span>{{/sessions}}</div></div>{{/sessions}}
+    </div>
+  </section>
+
+  {{?split}}
+  <section class="hn-section" data-nav="Week">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr));gap:10px">
+      {{#split}}<div class="hn-card" style="min-width:0;padding:14px;min-height:100px;display:flex;flex-direction:column;justify-content:space-between;gap:8px"><span style="font:800 12px/1 var(--hn-font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--hn-accent)">{{day}}</span><span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:1.15em;line-height:1.05">{{focus}}</span></div>{{/split}}
+    </div>
+  </section>
+  {{/split}}
+
+  <div class="hn-bento">
+    {{?sessions}}
+    <section class="hn-card w4" data-nav="Sessions" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Sessions</h3><span>Pick a day</span></div>
+      <div class="hn-tabs">
+        <div class="hn-tablist">{{#sessions}}<button>{{when}} · {{name}}</button>{{/sessions}}</div>
+        {{#sessions}}
+        <div class="hn-tabpanel">
+          <div class="hn-table-wrap"><table class="hn-table">
+            <thead><tr><th>Exercise</th><th class="num">Sets</th><th class="num">Reps</th><th class="num">Load</th></tr></thead>
+            <tbody>{{#exercises}}<tr><td><strong>{{exercise}}</strong></td><td class="num">{{sets}}</td><td class="num">{{reps}}</td><td class="num" style="white-space:nowrap">{{weight}}</td></tr>{{/exercises}}</tbody>
+          </table></div>
+        </div>
+        {{/sessions}}
+      </div>
+    </section>
+    {{/sessions}}
+    {{?lifts}}
+    <section class="hn-card" data-nav="Lifts" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Main lifts</h3><span>kg, now → target</span></div>
+      <div class="hn-progress" style="gap:18px">{{#lifts}}<div class="hn-bar"><div class="row"><strong>{{lift}}</strong><span style="font-variant-numeric:tabular-nums">{{now}} <span class="hn-muted">→ {{goal}}</span></span></div><div class="track"><div class="fill" data-value="{{now}}/{{goal}}"></div></div></div>{{/lifts}}</div>
+    </section>
+    {{/lifts}}
+    {{?notes}}
+    <section class="hn-card soft w6" data-nav="Notes" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Coaching notes</h3></div>
+      <div class="hn-grid three">{{#notes}}<div style="display:flex;gap:12px"><span style="color:var(--hn-accent);font-weight:800">⚑</span><span>{{.}}</span></div>{{/notes}}</div>
+    </section>
+    {{/notes}}
+  </div>
+</main>
+</body>
+</html>

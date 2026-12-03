@@ -16,17 +16,79 @@ struct HTMLWebView {
     }
 
     let content: Content
+    var comments: [NoteComment] = []
+    var focusComment: UUID?
+    /// JSON the kit's breadcrumb and subpage components read, as `window.__hnNav`.
+    var pageContext: String?
+    var onOpenFile: ((URL) -> Void)?
+    var onComment: ((CommentBridge.Event) -> Void)?
 
     @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         private var loaded: Content?
+        private var commentsJSON = "[]"
+        private var focused: UUID?
+        var onComment: ((CommentBridge.Event) -> Void)?
+        var onOpenFile: ((URL) -> Void)?
+        private var context: String?
+
+        func update(context: String?, in webView: WKWebView) {
+            guard context != self.context else { return }
+            self.context = context
+            pushContext(to: webView)
+        }
+
+        private func pushContext(to webView: WKWebView) {
+            guard let context else { return }
+            webView.evaluateJavaScript("window.__hnNav = \(context); window.__hnSetNav && window.__hnSetNav(window.__hnNav)")
+        }
+
+        func update(comments: [NoteComment], focus: UUID?, in webView: WKWebView) {
+            let json = CommentBridge.json(for: comments)
+            if json != commentsJSON {
+                commentsJSON = json
+                pushComments(to: webView)
+            }
+            if focus != focused {
+                focused = focus
+                if let focus { webView.evaluateJavaScript("window.__htmlNotes && window.__htmlNotes.focus('\(focus.uuidString)')") }
+            }
+        }
+
+        private func pushComments(to webView: WKWebView) {
+            webView.evaluateJavaScript("window.__htmlNotes && window.__htmlNotes.setComments(\(commentsJSON))")
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            pushComments(to: webView)
+            pushContext(to: webView)
+            if let restoreScroll {
+                self.restoreScroll = nil
+                webView.evaluateJavaScript(restoreScroll)
+            }
+        }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if let event = CommentBridge.event(from: message.body) { onComment?(event) }
+        }
+
+        private var restoreScroll: String?
 
         func load(_ content: Content, into webView: WKWebView) {
             guard content != loaded else { return }
+            let previous = loaded
             loaded = content
             switch content {
             case .file(let url, let readAccess, _):
-                webView.loadFileURL(url, allowingReadAccessTo: readAccess)
+                if case .file(let old, _, _) = previous, old == url {
+                    // A changed file reloads in place, keeping your scroll position.
+                    webView.evaluateJavaScript("[window.scrollX, window.scrollY]") { [weak self] result, _ in
+                        if let point = result as? [NSNumber], point.count == 2 { self?.restoreScroll = "window.scrollTo(\(point[0]), \(point[1]))" }
+                        webView.loadFileURL(url, allowingReadAccessTo: readAccess)
+                    }
+                } else {
+                    webView.loadFileURL(url, allowingReadAccessTo: readAccess)
+                }
             case .html(let html, let baseURL):
                 webView.loadHTMLString(html, baseURL: baseURL)
             case .rendered(let html, let folder, let readAccess):
@@ -44,6 +106,12 @@ struct HTMLWebView {
         }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+            if navigationAction.navigationType == .linkActivated, let onOpenFile,
+               let url = navigationAction.request.url, url.isFileURL,
+               url.path(percentEncoded: false) != webView.url?.path(percentEncoded: false) {
+                onOpenFile(url)
+                return .cancel
+            }
             if navigationAction.navigationType == .linkActivated,
                let url = navigationAction.request.url,
                let scheme = url.scheme?.lowercased(),
@@ -78,6 +146,8 @@ struct HTMLWebView {
     fileprivate func makeWebView(_ coordinator: Coordinator) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        configuration.userContentController.addUserScript(CommentBridge.userScript)
+        configuration.userContentController.add(WeakScriptHandler(coordinator), name: CommentBridge.handlerName)
         #if !os(macOS)
         configuration.allowsInlineMediaPlayback = true
         #endif
@@ -97,7 +167,11 @@ extension HTMLWebView: NSViewRepresentable {
     }
 
     func updateNSView(_ webView: WKWebView, context: Context) {
+        context.coordinator.onComment = onComment
+        context.coordinator.onOpenFile = onOpenFile
         context.coordinator.load(content, into: webView)
+        context.coordinator.update(comments: comments, focus: focusComment, in: webView)
+        context.coordinator.update(context: pageContext, in: webView)
     }
 }
 #else
@@ -107,7 +181,11 @@ extension HTMLWebView: UIViewRepresentable {
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
+        context.coordinator.onComment = onComment
+        context.coordinator.onOpenFile = onOpenFile
         context.coordinator.load(content, into: webView)
+        context.coordinator.update(comments: comments, focus: focusComment, in: webView)
+        context.coordinator.update(context: pageContext, in: webView)
     }
 }
 #endif

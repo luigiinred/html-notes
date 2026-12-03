@@ -40,6 +40,7 @@ struct SidebarView: View {
                     .dropDestination(for: String.self) { paths, _ in move(paths, to: "") }
                 row(.pinned, "Pinned", "pin", count: library.notes(in: .pinned).count)
                 row(.recents, "Recents", "clock", count: nil)
+                row(.openItems, "Open Items", "checklist", count: library.openItems.count)
             }
 
             Section {
@@ -63,14 +64,32 @@ struct SidebarView: View {
 
             Section {
                 OutlineGroup(FolderNode.tree(from: library.folders), children: \.children) { node in
-                    Label(node.name, systemImage: "folder")
-                        .tag(SidebarItem.folder(node.path))
-                        .dropDestination(for: String.self) { paths, _ in move(paths, to: node.path) }
-                        .contextMenu {
-                            Button("New Subfolder…", systemImage: "folder.badge.plus") { ask(.newFolder(parent: node.path)) }
-                            Button("Rename…", systemImage: "pencil") { ask(.renameFolder(node.path), prefill: node.name) }
-                            Button("Delete Folder…", systemImage: "trash", role: .destructive) { folderToDelete = node.path }
-                        }
+                    if let page = library.page(forFolder: node.path) {
+                        Label(page.title, systemImage: page.kind == .html ? "doc.richtext" : "doc.text")
+                            .badge(library.subpages(of: page.path).count)
+                            .tag(SidebarItem.folder(node.path))
+                            .dropDestination(for: String.self) { paths, _ in move(paths, to: node.path) }
+                            .contextMenu {
+                                Button("New Subpage", systemImage: "doc.badge.plus") {
+                                    model.perform {
+                                        let subpage = try library.createSubpage(of: page.path)
+                                        model.sidebarSelection = .folder(node.path)
+                                        model.openNote(subpage.path)
+                                    }
+                                }
+                                Divider()
+                                NoteActionsMenu(note: page)
+                            }
+                    } else {
+                        Label(node.name, systemImage: "folder")
+                            .tag(SidebarItem.folder(node.path))
+                            .dropDestination(for: String.self) { paths, _ in move(paths, to: node.path) }
+                            .contextMenu {
+                                Button("New Subfolder…", systemImage: "folder.badge.plus") { ask(.newFolder(parent: node.path)) }
+                                Button("Rename…", systemImage: "pencil") { ask(.renameFolder(node.path), prefill: node.name) }
+                                Button("Delete Folder…", systemImage: "trash", role: .destructive) { folderToDelete = node.path }
+                            }
+                    }
                 }
             } header: {
                 header("Folders") { ask(.newFolder(parent: "")) }
@@ -90,11 +109,24 @@ struct SidebarView: View {
                     row(.kind(kind), kind.title, kind.symbol, count: library.notes(in: .kind(kind)).count)
                 }
             }
+
+            #if DEBUG
+            Section("Examples") {
+                ForEach(ExampleSet.allCases, id: \.self) { set in
+                    row(.examples(set), set.title, set.symbol, count: ExampleCatalog.items(in: set).count)
+                }
+            }
+            #endif
         }
         .navigationTitle("HTML Notes")
         #if os(macOS)
         .navigationSplitViewColumnWidth(min: 210, ideal: 240)
         #endif
+        .onChange(of: model.sidebarSelection) {
+            if case .folder(let path) = model.sidebarSelection, let page = library.page(forFolder: path) {
+                model.selectedNotePath = page.path
+            }
+        }
         .toolbar {
             #if !os(macOS)
             ToolbarItem(placement: .topBarLeading) {

@@ -15,7 +15,10 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 480)
         } detail: {
             Group {
-                if let path = model.selectedNotePath, let note = model.library.note(at: path) {
+                if case .examples = model.sidebarSelection, let id = model.selectedExample {
+                    ExampleDetailView(id: id)
+                        .id(id)
+                } else if let path = model.selectedNotePath, let note = model.library.note(at: path) {
                     NoteDetailView(note: note)
                         .id(path)
                 } else {
@@ -45,6 +48,23 @@ struct RootView: View {
             }
         }
         .animation(.snappy(duration: 0.2), value: model.showQuickOpen)
+        .sheet(isPresented: $model.showTemplates) {
+            #if os(macOS)
+            TemplateGallery()
+            #else
+            NavigationStack { TemplateGallery() }
+            #endif
+        }
+        .sheet(isPresented: $model.showStyleSetup) {
+            StyleSetupView()
+        }
+        .task {
+            let testing = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            if !testing, !UserDefaults.standard.bool(forKey: StylePreferences.onboardedKey) {
+                try? await Task.sleep(for: .seconds(1))
+                model.showStyleSetup = true
+            }
+        }
         #if !os(macOS)
         .sheet(isPresented: $model.showSettings) {
             NavigationStack { SettingsView() }

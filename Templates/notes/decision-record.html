@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, decision, adr">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "decision-record",
+  "title": "Decision Record",
+  "category": "Work",
+  "symbol": "arrow.triangle.branch",
+  "theme": "mono",
+  "description": "A decision dashboard: the call and your confidence, option scores, a pros and cons table, consequences and context.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Short, like Use Postgres for the event store" },
+    { "name": "number", "type": "string", "label": "Number", "hint": "Like ADR-014, or empty" },
+    { "name": "status", "type": "string", "label": "Status", "hint": "Proposed, Accepted or Superseded" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Like Feb 2, 2027" },
+    { "name": "deciders", "type": "string", "label": "Deciders", "hint": "Names, separated by commas" },
+    { "name": "confidence", "type": "string", "label": "Confidence", "hint": "How sure you are, as a percent number like 80" },
+    { "name": "review_date", "type": "string", "label": "Review on", "hint": "When to revisit, as YYYY-MM-DD, or empty" },
+    { "name": "context", "type": "text", "label": "Context", "hint": "The situation and constraints, in a short paragraph" },
+    { "name": "options", "type": "items", "label": "Options", "fields": [
+      { "name": "option", "type": "string", "label": "Option", "hint": "The option's name" },
+      { "name": "summary", "type": "string", "label": "Summary", "hint": "One short sentence" },
+      { "name": "score", "type": "string", "label": "Score", "hint": "How well it fits, a number from 1 to 10" },
+      { "name": "pros", "type": "list", "label": "Pros", "hint": "Short phrases" },
+      { "name": "cons", "type": "list", "label": "Cons", "hint": "Short phrases" }
+    ] },
+    { "name": "chosen", "type": "string", "label": "Chosen option", "hint": "The option's name, as above" },
+    { "name": "decision", "type": "text", "label": "Decision", "hint": "What you decided and why, in two or three sentences" },
+    { "name": "consequences", "type": "list", "label": "Consequences", "hint": "What changes because of this, one sentence each" }
+  ],
+  "sample": {
+    "title": "Store product events in Postgres",
+    "number": "ADR-014",
+    "status": "Accepted",
+    "date": "Feb 2, 2027",
+    "deciders": "Rafael Duarte, Ana Kowalczyk, Wen Li",
+    "confidence": "80",
+    "review_date": "2027-08-02",
+    "context": "Product analytics events are growing about 40% a quarter and now reach 30 million a day. They sit in a self-hosted Kafka cluster that only two people know how to run, and analysts wait up to a day for new data. We need something the whole team can operate, that keeps a year of history and answers dashboard queries in seconds.",
+    "options": [
+      { "option": "Postgres with partitions", "summary": "Monthly partitioned tables on our existing managed Postgres.", "score": "8", "pros": ["Team already knows it", "No new vendor", "Joins with product data"], "cons": ["Needs careful partition upkeep", "Heavy queries need a replica"] },
+      { "option": "Managed ClickHouse", "summary": "A hosted columnar warehouse built for event data.", "score": "6", "pros": ["Very fast aggregates", "Cheap storage"], "cons": ["New vendor and contract", "Nobody on the team has run it"] },
+      { "option": "Keep Kafka", "summary": "Stay as we are and add more brokers.", "score": "3", "pros": ["No migration"], "cons": ["Two-person bus factor", "Day-old data for analysts"] }
+    ],
+    "chosen": "Postgres with partitions",
+    "decision": "We'll move product events into monthly partitioned Postgres tables with a dedicated read replica for dashboards. It meets our latency goal at today's volume, and we can revisit a columnar store if events pass 100 million a day.",
+    "consequences": ["Kafka is retired by the end of Q2.", "A nightly job creates and prunes partitions; on-call owns it.", "Dashboards read only from the replica.", "We add a volume alert at 80 million events a day."]
+  }
+}
+</script>
+</head>
+<body>
+<main class="hn-page">
+  <header class="hn-hero" style="padding-bottom:28px;border-bottom:2px solid var(--hn-ink);margin-bottom:32px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px">
+      {{#number}}<span class="hn-chip accent" style="font-weight:700;letter-spacing:.04em">{{number}}</span>{{/number}}
+      <span class="hn-eyebrow" style="margin:0">Decision record</span>
+    </div>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#deciders}}<p class="hn-lede" style="font-size:1em">Decided by {{deciders}}</p>{{/deciders}}
+  </header>
+
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?status}}<div class="hn-card hn-stat"><span class="label">Status</span><span class="value" style="font-size:1.7em">{{status}}</span>{{#date}}<span class="note">since {{date}}</span>{{/date}}</div>{{/status}}
+      {{?confidence}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:16px">
+        <div class="hn-ring good" data-value="{{confidence}}" style="--size:68px"><b style="font-size:15px">{{confidence}}%</b></div>
+        <div class="hn-stat"><span class="label">Confidence</span><span class="note">in this call</span></div>
+      </div>
+      {{/confidence}}
+      {{?review_date}}<div class="hn-card hn-stat"><span class="label">Review in</span><span class="value"><b data-countdown="{{review_date}}" style="font:inherit">—</b><small style="font-size:.4em;margin-left:6px;color:var(--hn-muted)">days</small></span><span class="note">{{review_date}}</span></div>{{/review_date}}
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?decision}}
+    <section class="hn-card w4" data-nav="Decision" style="padding:clamp(22px,3vw,34px);border-width:2px">
+      <p class="hn-eyebrow" style="color:var(--hn-accent-2)">We decided</p>
+      {{#chosen}}<h2 class="hn-h2" style="font-size:clamp(24px,3.4vw,34px);margin-bottom:14px">→ {{chosen}}</h2>{{/chosen}}
+      <p style="margin:0;font-size:1.06em;text-wrap:pretty">{{decision}}</p>
+    </section>
+    {{/decision}}
+    {{?options}}
+    <section class="hn-card w2">
+      <div class="hn-tile-head"><h3>Fit score</h3><span>out of 10</span></div>
+      <div class="hn-chart" style="height:200px">
+        {{#options}}<div><i data-value="{{score}}"></i><span><b style="color:var(--hn-ink)">{{score}}</b><br>Option {{@n}}</span></div>{{/options}}
+      </div>
+    </section>
+
+    <section class="hn-card w6" data-nav="Options" style="padding:0;overflow:hidden">
+      <div class="hn-tile-head" style="padding:20px 20px 0"><h3>Options considered</h3><span>Pros and cons</span></div>
+      <div style="overflow-x:auto"><table class="hn-table" style="min-width:330px">
+        <thead><tr><th style="width:34%">Option</th><th>Pros and cons</th></tr></thead>
+        <tbody>
+          {{#options}}
+          <tr>
+            <td><div style="display:flex;gap:10px;align-items:baseline"><span class="hn-muted" style="font-weight:700">{{@n}}</span><div><strong>{{option}}</strong>{{#summary}}<div class="hn-muted" style="font-size:13.5px;margin-top:4px">{{summary}}</div>{{/summary}}</div></div></td>
+            <td><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 20px">
+              <ul class="hn-list" style="font-size:14px">{{#pros}}<li style="padding:4px 0;border:0"><span style="color:var(--hn-good);font-weight:700">+</span><span class="grow">{{.}}</span></li>{{/pros}}</ul>
+              <ul class="hn-list" style="font-size:14px">{{#cons}}<li style="padding:4px 0;border:0"><span style="color:var(--hn-bad);font-weight:700">−</span><span class="grow">{{.}}</span></li>{{/cons}}</ul>
+            </div></td>
+          </tr>
+          {{/options}}
+        </tbody>
+      </table></div>
+    </section>
+    {{/options}}
+
+    {{?consequences}}
+    <section class="hn-card w3" data-nav="Consequences">
+      <div class="hn-tile-head"><h3>Consequences</h3><span>What changes</span></div>
+      <ol class="hn-steps">{{#consequences}}<li style="padding-top:5px;padding-bottom:14px;font-size:15px">{{.}}</li>{{/consequences}}</ol>
+    </section>
+    {{/consequences}}
+    {{?context}}
+    <section class="hn-card w3" data-nav="Context">
+      <div class="hn-tile-head"><h3>Context</h3><span>Why this came up</span></div>
+      <p class="hn-muted" style="margin:0;font-size:15px;line-height:1.6;text-wrap:pretty">{{context}}</p>
+    </section>
+    {{/context}}
+  </div>
+</main>
+</body>
+</html>

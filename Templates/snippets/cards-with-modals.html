@@ -1,0 +1,45 @@
+<!-- snippet {"id": "cards-with-modals", "title": "Cards with Details", "symbol": "rectangle.on.rectangle.angled", "description": "A grid of cards that each open a pop-up with the full story."} -->
+<section class="hn-section">
+  <h2 class="hn-h2">Places to eat</h2>
+  <div class="hn-grid three">
+    <article class="hn-card" data-open="place-taberna">
+      <p class="hn-eyebrow">Dinner · $$</p>
+      <h3 class="hn-h3">Taberna da Rua</h3>
+      <p class="hn-muted" style="margin: 0">Grilled fish and a tiny wine list.</p>
+      <span class="hn-more">Details →</span>
+    </article>
+    <article class="hn-card" data-open="place-bakery">
+      <p class="hn-eyebrow">Breakfast · $</p>
+      <h3 class="hn-h3">Manteigaria</h3>
+      <p class="hn-muted" style="margin: 0">The best custard tarts in town.</p>
+      <span class="hn-more">Details →</span>
+    </article>
+    <article class="hn-card" data-open="place-rooftop">
+      <p class="hn-eyebrow">Drinks · $$</p>
+      <h3 class="hn-h3">Rooftop at Sete</h3>
+      <p class="hn-muted" style="margin: 0">Sunset views over the river.</p>
+      <span class="hn-more">Details →</span>
+    </article>
+  </div>
+  <dialog class="hn-modal" id="place-taberna">
+    <header><h3>Taberna da Rua</h3></header>
+    <div class="body">
+      <p style="margin-top: 0">Family-run, eight tables, no reservations. Go before 7:30 or expect a short wait.</p>
+      <p class="hn-muted" style="margin-bottom: 0">Order the grilled sea bream and the green wine.</p>
+    </div>
+  </dialog>
+  <dialog class="hn-modal" id="place-bakery">
+    <header><h3>Manteigaria</h3></header>
+    <div class="body">
+      <p style="margin-top: 0">Tarts come out of the oven every half hour. Eat them warm with cinnamon.</p>
+      <p class="hn-muted" style="margin-bottom: 0">Opens at 8 am, cash or card.</p>
+    </div>
+  </dialog>
+  <dialog class="hn-modal" id="place-rooftop">
+    <header><h3>Rooftop at Sete</h3></header>
+    <div class="body">
+      <p style="margin-top: 0">Take the lift to the seventh floor. Sunset is around 6:15 in March.</p>
+      <p class="hn-muted" style="margin-bottom: 0">Book a table on the west side.</p>
+    </div>
+  </dialog>
+</section>

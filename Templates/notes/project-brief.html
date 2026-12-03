@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, project, brief">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "project-brief",
+  "title": "Project Brief",
+  "category": "Work",
+  "symbol": "doc.richtext",
+  "theme": "ink",
+  "description": "A project dashboard: progress, budget and target date up top, then problem, goals, metrics, milestones, risks and people.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Project", "hint": "The project's name, like Self-serve invoicing" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "One or two sentences on what the project is" },
+    { "name": "owner", "type": "string", "label": "Owner", "hint": "Who leads it, full name" },
+    { "name": "status", "type": "string", "label": "Status", "hint": "Like Proposed, In progress or Shipped" },
+    { "name": "target", "type": "string", "label": "Target date", "hint": "Like Jun 18, 2027" },
+    { "name": "progress", "type": "string", "label": "Progress", "hint": "Percent done as a number, like 35" },
+    { "name": "budget", "type": "string", "label": "Budget", "hint": "Short amount, like $240k" },
+    { "name": "spent", "type": "string", "label": "Spent so far", "hint": "Short amount, like $84k" },
+    { "name": "problem", "type": "text", "label": "Problem", "hint": "The problem in two or three sentences, from the customer's view" },
+    { "name": "goals", "type": "list", "label": "Goals", "hint": "Each goal as a short sentence" },
+    { "name": "non_goals", "type": "list", "label": "Non-goals", "hint": "Things this project won't do" },
+    { "name": "metrics", "type": "items", "label": "Success metrics", "fields": [
+      { "name": "label", "type": "string", "label": "Metric", "hint": "Like Weekly active teams" },
+      { "name": "goal", "type": "string", "label": "Target", "hint": "Short number, like 40% or 1,200" },
+      { "name": "baseline", "type": "string", "label": "Today", "hint": "Where it is now, like 18%" }
+    ] },
+    { "name": "scope", "type": "list", "label": "In scope", "hint": "Each piece of work as a few words" },
+    { "name": "milestones", "type": "items", "label": "Milestones", "fields": [
+      { "name": "when", "type": "string", "label": "When", "hint": "Like Apr 30" },
+      { "name": "milestone", "type": "string", "label": "Milestone", "hint": "A few words, like Beta with 10 customers" },
+      { "name": "detail", "type": "string", "label": "Detail", "hint": "One short sentence, or empty" },
+      { "name": "state", "type": "string", "label": "Status", "hint": "Done, In progress or To do" }
+    ] },
+    { "name": "effort", "type": "items", "label": "Effort split", "fields": [
+      { "name": "area", "type": "string", "label": "Area", "hint": "Like Engineering or Design" },
+      { "name": "share", "type": "string", "label": "Share", "hint": "Percent of effort as a number, like 50" }
+    ] },
+    { "name": "risks", "type": "items", "label": "Risks", "fields": [
+      { "name": "risk", "type": "string", "label": "Risk", "hint": "What could go wrong" },
+      { "name": "level", "type": "string", "label": "Level", "hint": "High, Medium or Low" },
+      { "name": "mitigation", "type": "string", "label": "Mitigation", "hint": "How you'll reduce it" }
+    ] },
+    { "name": "stakeholders", "type": "items", "label": "Stakeholders", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Full name" },
+      { "name": "role", "type": "string", "label": "Role", "hint": "Like Engineering lead or Approver" }
+    ] }
+  ],
+  "sample": {
+    "title": "Self-serve invoicing",
+    "summary": "Let small-business customers create, send and chase invoices without leaving the dashboard, so they stop exporting to spreadsheets.",
+    "owner": "Ana Kowalczyk",
+    "status": "In progress",
+    "target": "Jun 18, 2027",
+    "progress": "35",
+    "budget": "$240k",
+    "spent": "$84k",
+    "problem": "Two in five of our small-business customers export transactions to a spreadsheet every week just to bill their own clients. It takes them about three hours a month, and it's the top reason they give for trying a competitor.",
+    "goals": ["Customers can send a branded invoice in under two minutes", "Overdue invoices get automatic, polite reminders", "Payments reconcile against invoices without manual matching"],
+    "non_goals": ["Multi-currency invoicing", "Purchase orders and quotes", "A mobile-only invoice editor"],
+    "metrics": [
+      { "label": "Teams sending invoices", "goal": "35%", "baseline": "0%" },
+      { "label": "Median time to send", "goal": "2 min", "baseline": "18 min" },
+      { "label": "Paid within 30 days", "goal": "80%", "baseline": "61%" }
+    ],
+    "scope": ["Invoice editor with saved line items", "Branded PDF and email delivery", "Automatic reminders at 3, 7 and 14 days", "Payment matching from the bank feed", "Basic invoice reporting"],
+    "milestones": [
+      { "when": "Mar 15", "milestone": "Design review", "detail": "Editor and reminder flows signed off.", "state": "Done" },
+      { "when": "Apr 30", "milestone": "Private beta", "detail": "Ten customers from the advisory group.", "state": "In progress" },
+      { "when": "May 28", "milestone": "Public beta", "detail": "Opt-in for every plan.", "state": "To do" },
+      { "when": "Jun 18", "milestone": "General availability", "detail": "Launch post and in-app tour.", "state": "To do" }
+    ],
+    "effort": [
+      { "area": "Engineering", "share": "55" }, { "area": "Design", "share": "20" }, { "area": "Product", "share": "15" }, { "area": "Marketing", "share": "10" }
+    ],
+    "risks": [
+      { "risk": "Bank feeds arrive late, so matching looks broken", "level": "High", "mitigation": "Show a pending state and match again nightly" },
+      { "risk": "Reminder emails land in spam", "level": "Medium", "mitigation": "Send from a warmed domain with DKIM and test inboxes" },
+      { "risk": "Tax rules vary by state", "level": "Low", "mitigation": "Ship flat tax lines first, rules in a later phase" }
+    ],
+    "stakeholders": [
+      { "name": "Ana Kowalczyk", "role": "Product lead" },
+      { "name": "Rafael Duarte", "role": "Engineering lead" },
+      { "name": "Grace Whitfield", "role": "Design" },
+      { "name": "Sunil Mehta", "role": "Approver, finance" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Project brief{{#status}} · {{status}}{{/status}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{#owner}}<li><b>Owner</b> {{owner}}</li>{{/owner}}
+      {{#target}}<li><b>Target</b> {{target}}</li>{{/target}}
+    </ul>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?progress}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:16px">
+        <div class="hn-ring" data-value="{{progress}}" style="--size:72px"><b style="font-size:16px">{{progress}}%</b></div>
+        <div class="hn-stat"><span class="label">Progress</span><span class="note">of planned scope</span></div>
+      </div>
+      {{/progress}}
+      {{?target}}<div class="hn-card hn-stat"><span class="label">Days to target</span><span class="value" data-countdown="{{target}}">—</span><span class="note">{{target}}</span></div>{{/target}}
+      {{?budget}}<div class="hn-card hn-stat"><span class="label">Budget</span><span class="value">{{budget}}</span>{{#spent}}<span class="note">{{spent}} spent so far</span>{{/spent}}</div>{{/budget}}
+      {{?status}}<div class="hn-card hn-stat"><span class="label">Status</span><span class="value" style="font-size:1.6em">{{status}}</span>{{#owner}}<span class="note">Led by {{owner}}</span>{{/owner}}</div>{{/status}}
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?problem}}
+    <section class="hn-card w4" data-nav="Problem" style="padding:28px">
+      <div class="hn-tile-head"><h3>The problem</h3><span>Why this matters</span></div>
+      <blockquote class="hn-quote" style="font-size:clamp(19px,2.3vw,25px);line-height:1.35;border-left-width:4px;text-wrap:pretty">{{problem}}</blockquote>
+    </section>
+    {{/problem}}
+    {{?effort}}
+    <section class="hn-card w2">
+      <div class="hn-tile-head"><h3>Effort split</h3><span>Share of time</span></div>
+      <div class="hn-donut-wrap" style="flex-direction:column;align-items:stretch;gap:18px">
+        <div class="hn-donut" style="--size:132px;margin:0 auto"><div>{{#budget}}<b style="font-size:1.35em">{{budget}}</b><small>budget</small>{{/budget}}</div></div>
+        <ul class="hn-legend" style="min-width:0">{{#effort}}<li data-value="{{share}}">{{area}}<span class="pct" style="margin-left:auto"></span></li>{{/effort}}</ul>
+      </div>
+    </section>
+    {{/effort}}
+
+    {{?goals}}
+    <section class="hn-card w3" data-nav="Goals">
+      <div class="hn-tile-head"><h3>Goals</h3></div>
+      <ul class="hn-list">{{#goals}}<li><span style="color:var(--hn-good);font-weight:700">✓</span><span class="grow">{{.}}</span></li>{{/goals}}</ul>
+    </section>
+    {{/goals}}
+    {{?non_goals}}
+    <section class="hn-card w3" style="background:var(--hn-surface-2)">
+      <div class="hn-tile-head"><h3>Non-goals</h3></div>
+      <ul class="hn-list">{{#non_goals}}<li><span class="hn-muted" style="font-weight:700">✕</span><span class="grow hn-muted">{{.}}</span></li>{{/non_goals}}</ul>
+    </section>
+    {{/non_goals}}
+
+    {{?metrics}}
+    <section class="w6" data-nav="Metrics">
+      <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        {{#metrics}}
+        <div class="hn-card hn-stat" style="gap:8px;border-top:3px solid var(--hn-accent-2)">
+          <span class="label">{{label}}</span>
+          <span class="value">{{goal}}</span>
+          {{#baseline}}<span class="note">Target · from {{baseline}} today</span>{{/baseline}}
+        </div>
+        {{/metrics}}
+      </div>
+    </section>
+    {{/metrics}}
+
+    {{?milestones}}
+    <section class="hn-card w3" data-nav="Milestones">
+      <div class="hn-tile-head"><h3>Milestones</h3>{{#target}}<span>Ship by {{target}}</span>{{/target}}</div>
+      <ol class="hn-timeline">
+        {{#milestones}}<li style="padding-bottom:20px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="when">{{when}}</span>{{#state}}<span class="hn-tag" data-status="{{state}}">{{state}}</span>{{/state}}</div><div class="what">{{milestone}}</div>{{#detail}}<div class="detail">{{detail}}</div>{{/detail}}</li>{{/milestones}}
+      </ol>
+    </section>
+    {{/milestones}}
+    {{?risks}}
+    <section class="hn-card w3" data-nav="Risks">
+      <div class="hn-tile-head"><h3>Risks</h3><span>Tap for the plan</span></div>
+      {{#risks}}
+      <details class="hn-collapse" style="background:var(--hn-surface-2);border-color:transparent">
+        <summary><span style="flex:1;font-weight:600;font-size:14.5px">{{risk}}</span>{{#level}}<span class="hn-tag" data-status="{{level}}">{{level}}</span>{{/level}}</summary>
+        <div class="body hn-muted" style="font-size:14.5px">{{mitigation}}</div>
+      </details>
+      {{/risks}}
+    </section>
+    {{/risks}}
+
+    {{?scope}}
+    <section class="hn-card w3" data-nav="Scope">
+      <div class="hn-tile-head"><h3>In scope</h3></div>
+      <ul class="hn-list">{{#scope}}<li><span class="lead" style="min-width:1.6em">{{@n}}</span><span class="grow">{{.}}</span></li>{{/scope}}</ul>
+    </section>
+    {{/scope}}
+    {{?stakeholders}}
+    <section class="hn-card w3" data-nav="People">
+      <div class="hn-tile-head"><h3>People</h3></div>
+      <div style="display:grid;gap:14px">
+        {{#stakeholders}}
+        <div class="hn-person" style="gap:12px"><span class="hn-avatar" style="width:40px;height:40px;font-size:14px">{{name|initial}}</span><span style="line-height:1.3"><strong>{{name}}</strong><br><span class="hn-muted" style="font-size:14px">{{role}}</span></span></div>
+        {{/stakeholders}}
+      </div>
+    </section>
+    {{/stakeholders}}
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, retrospective">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "retrospective",
+  "title": "Retrospective",
+  "category": "Work",
+  "symbol": "arrow.triangle.2.circlepath",
+  "theme": "sunset",
+  "description": "A retro dashboard: mood, goal and velocity up top, a velocity chart, a three-column board and an action tracker.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Sprint 22 retro" },
+    { "name": "team", "type": "string", "label": "Team", "hint": "Team name" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Like Mar 15, 2027" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "One sentence on how the sprint felt" },
+    { "name": "sentiment", "type": "string", "label": "Team mood", "hint": "Average mood vote out of 10, like 7/10" },
+    { "name": "goal_met", "type": "string", "label": "Sprint goal met", "hint": "Percent of the sprint goal done, a number like 80" },
+    { "name": "velocity", "type": "string", "label": "Velocity", "hint": "Points finished this sprint, like 34" },
+    { "name": "carried", "type": "string", "label": "Last retro's actions", "hint": "Done out of total, like 2/3" },
+    { "name": "history", "type": "items", "label": "Recent velocity", "fields": [
+      { "name": "sprint", "type": "string", "label": "Sprint", "hint": "Short label, like S18" },
+      { "name": "points", "type": "string", "label": "Points", "hint": "A plain number, like 30" }
+    ] },
+    { "name": "went_well", "type": "list", "label": "Went well", "hint": "Each as a short sentence" },
+    { "name": "to_improve", "type": "list", "label": "To improve", "hint": "Each as a short sentence" },
+    { "name": "ideas", "type": "list", "label": "Ideas", "hint": "Things to try next time" },
+    { "name": "actions", "type": "items", "label": "Action items", "fields": [
+      { "name": "action", "type": "string", "label": "Action", "hint": "What you'll do, starting with a verb" },
+      { "name": "owner", "type": "string", "label": "Owner", "hint": "Full name" },
+      { "name": "due", "type": "string", "label": "Due", "hint": "Like Next sprint or Mar 22" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "To do, In progress or Done" }
+    ] }
+  ],
+  "sample": {
+    "title": "Sprint 22 retro",
+    "team": "Mobile",
+    "date": "Mar 15, 2027",
+    "sentiment": "7/10",
+    "goal_met": "85",
+    "velocity": "34",
+    "carried": "2/3",
+    "history": [{ "sprint": "S18", "points": "26" }, { "sprint": "S19", "points": "29" }, { "sprint": "S20", "points": "24" }, { "sprint": "S21", "points": "31" }, { "sprint": "S22", "points": "34" }],
+    "summary": "We shipped offline drafts on time, but review queues and late design changes made the last three days stressful.",
+    "went_well": ["Offline drafts shipped on the planned date", "Pairing on the crash fixes cut review time in half", "Design handoff notes were clear and complete"],
+    "to_improve": ["Pull requests waited over a day for review", "Two design changes landed after code freeze", "Standups ran long most days"],
+    "ideas": ["A daily 30-minute review hour", "Freeze designs two days before code freeze", "Try async standups on Fridays"],
+    "actions": [
+      { "action": "Block a team review hour at 2pm every day", "owner": "Rafael Duarte", "due": "Next sprint", "status": "In progress" },
+      { "action": "Add a design freeze date to the sprint template", "owner": "Grace Whitfield", "due": "Mar 18", "status": "To do" },
+      { "action": "Run Friday standups in the team channel", "owner": "Kenji Watanabe", "due": "Mar 19", "status": "Done" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Retrospective{{#team}} · {{team}}{{/team}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{#date}}<li><b>Date</b> {{date}}</li>{{/date}}
+    </ul>
+  </div>
+</header>
+<main class="hn-page wide">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?sentiment}}<div class="hn-card" style="display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{sentiment}}" style="--size:68px"><b style="font-size:14px">{{sentiment}}</b></div><div class="hn-stat"><span class="label">Team mood</span><span class="note">average vote</span></div></div>{{/sentiment}}
+      {{?goal_met}}<div class="hn-card" style="display:flex;align-items:center;gap:16px"><div class="hn-ring good" data-value="{{goal_met}}" style="--size:68px"><b style="font-size:15px">{{goal_met}}%</b></div><div class="hn-stat"><span class="label">Sprint goal</span><span class="note">delivered</span></div></div>{{/goal_met}}
+      {{?velocity}}<div class="hn-card hn-stat"><span class="label">Velocity</span><span class="value">{{velocity}}<small style="font-size:.4em;margin-left:6px;color:var(--hn-muted)">pts</small></span><span class="note">finished this sprint</span></div>{{/velocity}}
+      {{?carried}}<div class="hn-card" style="display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{carried}}" style="--size:68px"><b style="font-size:15px">{{carried}}</b></div><div class="hn-stat"><span class="label">Last actions</span><span class="note">followed through</span></div></div>{{/carried}}
+    </div>
+  </section>
+
+  <section class="hn-section" data-nav="Board">
+    <div class="hn-grid three" style="align-items:start">
+      <div class="hn-column" style="border-top:4px solid var(--hn-good)">
+        <h3><span>Went well</span><span style="color:var(--hn-good)">＋</span></h3>
+        {{#went_well}}<div class="hn-ticket"><div class="t" style="font-weight:550;line-height:1.4">{{.}}</div></div>{{/went_well}}
+        {{^went_well}}<p class="hn-muted" style="margin:6px;font-size:14px">Nothing yet.</p>{{/went_well}}
+      </div>
+      <div class="hn-column" style="border-top:4px solid var(--hn-bad)">
+        <h3><span>To improve</span><span style="color:var(--hn-bad)">−</span></h3>
+        {{#to_improve}}<div class="hn-ticket"><div class="t" style="font-weight:550;line-height:1.4">{{.}}</div></div>{{/to_improve}}
+        {{^to_improve}}<p class="hn-muted" style="margin:6px;font-size:14px">Nothing yet.</p>{{/to_improve}}
+      </div>
+      <div class="hn-column" style="border-top:4px solid var(--hn-accent-2)">
+        <h3><span>Ideas</span><span style="color:var(--hn-accent-2)">✦</span></h3>
+        {{#ideas}}<div class="hn-ticket"><div class="t" style="font-weight:550;line-height:1.4">{{.}}</div></div>{{/ideas}}
+        {{^ideas}}<p class="hn-muted" style="margin:6px;font-size:14px">Nothing yet.</p>{{/ideas}}
+      </div>
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?history}}
+    <section class="hn-card w2">
+      <div class="hn-tile-head"><h3>Velocity</h3><span>points per sprint</span></div>
+      <div class="hn-chart" style="height:220px;gap:8px">
+        {{#history}}<div><i data-value="{{points}}"></i><span><b style="color:var(--hn-ink)">{{points}}</b><br>{{sprint}}</span></div>{{/history}}
+      </div>
+    </section>
+    {{/history}}
+    {{?actions}}
+    <section class="hn-card w4" data-nav="Actions">
+      <div class="hn-tile-head"><h3>What we'll change</h3><span>Owners and dates</span></div>
+      <ul class="hn-checklist">
+        {{#actions}}
+        <li style="align-items:center;padding:13px 0;flex-wrap:wrap;gap:10px 12px">
+          <input type="checkbox"><span style="flex:1 1 220px;font-weight:600">{{action}}</span>
+          <span style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap;font-size:14px">
+            {{#owner}}<span class="hn-person" style="gap:8px"><span class="hn-avatar" style="width:26px;height:26px;font-size:10.5px">{{owner|initial}}</span>{{owner}}</span>{{/owner}}
+            {{#due}}<span class="hn-muted">{{due}}</span>{{/due}}
+            {{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}
+          </span>
+        </li>
+        {{/actions}}
+      </ul>
+    </section>
+    {{/actions}}
+  </div>
+</main>
+</body>
+</html>

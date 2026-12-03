@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="recipe{{#cuisine}}, {{cuisine}}{{/cuisine}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "recipe",
+  "title": "Recipe",
+  "category": "Food & Home",
+  "symbol": "fork.knife",
+  "theme": "paper",
+  "description": "Ingredients you can tick off, numbered steps, timings and notes.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Dish", "hint": "The dish's name" },
+    { "name": "photo", "type": "image", "label": "Photo", "hint": "A photo of the finished dish" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "One or two sentences on why it's good" },
+    { "name": "cuisine", "type": "string", "label": "Cuisine", "hint": "Like Italian or Thai, lowercase" },
+    { "name": "serves", "type": "string", "label": "Serves", "hint": "Number of servings, like 4" },
+    { "name": "prep", "type": "string", "label": "Prep time", "hint": "Like 15 min" },
+    { "name": "cook", "type": "string", "label": "Cook time", "hint": "Like 40 min" },
+    { "name": "ingredients", "type": "items", "label": "Ingredients", "fields": [
+      { "name": "amount", "type": "string", "label": "Amount", "hint": "Quantity and unit, like 2 tbsp" },
+      { "name": "item", "type": "string", "label": "Ingredient", "hint": "The ingredient, like olive oil" }
+    ] },
+    { "name": "steps", "type": "list", "label": "Steps", "hint": "Each step as one clear sentence" },
+    { "name": "tips", "type": "list", "label": "Tips", "hint": "Short tips or swaps" }
+  ],
+  "sample": {
+    "title": "Lemon Ricotta Pasta", "photo": "",
+    "summary": "Bright, creamy and on the table in twenty minutes. The pasta water turns ricotta into a silky sauce.",
+    "cuisine": "italian", "serves": "4", "prep": "5 min", "cook": "15 min",
+    "ingredients": [
+      { "amount": "400 g", "item": "rigatoni" }, { "amount": "250 g", "item": "whole-milk ricotta" },
+      { "amount": "1", "item": "lemon, zested and juiced" }, { "amount": "60 g", "item": "parmesan, finely grated" },
+      { "amount": "2 cups", "item": "baby spinach" }, { "amount": "to taste", "item": "salt and black pepper" }
+    ],
+    "steps": [
+      "Boil the rigatoni in well-salted water until just al dente.",
+      "Meanwhile, stir the ricotta, lemon zest, half the juice and the parmesan together in a large bowl.",
+      "Scoop out a mug of pasta water, then drain the pasta.",
+      "Toss the hot pasta and spinach with the ricotta, loosening it with splashes of pasta water until glossy.",
+      "Season with salt, lots of pepper and the rest of the lemon juice."
+    ],
+    "tips": ["Swap spinach for peas or arugula.", "A pinch of chili flakes is great here."]
+  }
+}
+</script>
+</head>
+<body>
+{{?photo}}
+<header class="hn-masthead photo">
+  <img class="hn-masthead-img" src="{{photo}}" alt="">
+  <div class="inner">
+    <p class="hn-eyebrow">Recipe{{#cuisine}} · {{cuisine}}{{/cuisine}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{?summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{?serves}}<li><b>Serves</b> {{serves}}</li>{{/serves}}
+      {{?prep}}<li><b>Prep</b> {{prep}}</li>{{/prep}}
+      {{?cook}}<li><b>Cook</b> {{cook}}</li>{{/cook}}
+    </ul>
+  </div>
+</header>
+{{/photo}}
+<main class="hn-page">
+  {{^photo}}
+  <header class="hn-hero">
+    <p class="hn-eyebrow">Recipe{{#cuisine}} · {{cuisine}}{{/cuisine}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{?summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{?serves}}<li><b>Serves</b> {{serves}}</li>{{/serves}}
+      {{?prep}}<li><b>Prep</b> {{prep}}</li>{{/prep}}
+      {{?cook}}<li><b>Cook</b> {{cook}}</li>{{/cook}}
+    </ul>
+  </header>
+  {{/photo}}
+
+  <div class="hn-split">
+    <section class="hn-card hn-sticky" data-nav="Ingredients" style="top:80px">
+      <h2 class="hn-h2">Ingredients <small>{{?serves}}for {{serves}}{{/serves}}</small></h2>
+      <ul class="hn-checklist">
+        {{#ingredients}}<li><input type="checkbox"><span><span class="qty">{{amount}}</span> {{item}}</span></li>{{/ingredients}}
+      </ul>
+    </section>
+    <div>
+      <section class="hn-section" data-nav="Method" style="margin-top:0">
+        <h2 class="hn-h2">Method <button class="hn-button primary" data-open="cook-mode" style="margin-left:auto;font-size:13px;padding:7px 14px">▶︎ Cooking mode</button></h2>
+        <ol class="hn-steps">
+          {{#steps}}<li>{{.}}</li>{{/steps}}
+        </ol>
+      </section>
+      {{?tips}}
+      <section class="hn-section" data-nav="Tips">
+        <div class="hn-callout"><span class="icon">✦</span><div><strong>Tips</strong><ul class="hn-bullets">{{#tips}}<li>{{.}}</li>{{/tips}}</ul></div></div>
+      </section>
+      {{/tips}}
+    </div>
+  </div>
+</main>
+
+<dialog class="hn-modal" id="cook-mode">
+  <header><h3>{{title}}</h3></header>
+  <div class="body hn-tabs">
+    <div class="hn-tablist">{{#steps}}<button>Step {{@n}}</button>{{/steps}}</div>
+    {{#steps}}<div class="hn-tabpanel"><p class="hn-eyebrow">Step {{@n}}</p><p style="font-family:var(--hn-font-display);font-size:1.6em;line-height:1.3;margin:0">{{.}}</p></div>{{/steps}}
+  </div>
+</dialog>
+</body>
+</html>

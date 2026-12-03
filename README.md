@@ -17,6 +17,16 @@ A notes app for Mac, iPhone, and iPad where every note is a file: **HTML** dashb
   - **Claude Code**, **Hermes**, or **ChatGPT through the Codex CLI** (Mac), run in the library folder with your own login.
   - **Claude API** with your key.
   - **Any OpenAI-compatible server**: OpenAI, a Hermes gateway, Ollama, LM Studio, or OpenRouter.
+- **Comments**: select text or an image in an HTML note and comment on it, Google Docs style. A popover opens on Mac and a sheet on iPhone. Ask the agent to reply in the thread; agents see every open comment.
+- **Agent memory**, modeled on Hermes: as you chat, the agent saves short notes about what you like (in Settings › Memory) and uses them in later chats. You can edit or forget any of them.
+- **Templates** (⌥⌘N or Settings › Templates): over 40 dashboard-style HTML templates for recipes, trips, meetings, budgets, journals and more. Describe what you want and Apple Intelligence, Claude or your server fills it in. Templates use a shared kit with sticky headers, collapsible sections, pop-ups, tabs, calendars, boards and charts.
+- **Snippets and styles**: insert blocks like a calendar, kanban board, tabs, line chart, task list or a pop-up into any HTML note, and switch a note between 14 themes. A short style setup on first launch tells the agent how you like pages to look.
+- **Interactive pages**: checklists, habit grids, task lists, sticky notes, text fields and Notes areas can be ticked, added to and typed in. Changes are saved into the note itself, in a `<script type="application/json" id="hn-state">` block, so the HTML file is always current.
+- **Open Items** lists every unchecked checklist and task item across your notes, and lets you tick them off.
+- **Subpages**: a note's subpages are notes in a folder of the same name beside it (`Wedding.html` and `Wedding/Vendors.html`). They show in the sidebar under their page, and the Breadcrumb and Subpages components fill themselves in. Links between notes open in the app, with Back.
+- **Files in notes**: add images, PDFs, video, audio or any file with the paperclip or by dragging it in. Files are copied to an `Attachments` folder beside the note.
+- **Version history**: every change is kept on this device in a local SQLite database, grouped by who made it (you, an agent, another app). Open History to look back or restore.
+- **Siri and Shortcuts** on iOS: search, read, create and append to notes, and notes show up in Spotlight.
 - **Swipe** a note to pin it, delete it, or open more actions.
 - **Apple Notes import** (Mac): copies notes in as HTML and can update them later.
 - **MCP server**: the sync server in `server/` also serves `/mcp`, so agents can search, read, and write the library. See [server/README.md](server/README.md).
@@ -29,9 +39,14 @@ Save notes as files in the HTML Notes library folder (Settings › Library shows
 - Title: <title> in HTML, or the first "# Heading" in Markdown.
 - Tags: <meta name="tags" content="metrics, weekly"> in HTML; "tags: [a, b]" front matter or #hashtags in Markdown.
 - Keep scripts, data, and images beside the HTML file and link them by relative path.
+- Subpages of "Name.html" go in a folder called "Name" beside it.
+- Interactive state lives in the <script type="application/json" id="hn-state"> block; keep it when rewriting a note.
 ```
 
 ## Building
+
+There are two schemes. **HTML Notes Preview** builds a separate app (orange icon, its own bundle ID) for day-to-day development; **HTML Notes** is the release app.
+
 
 The Xcode project is generated from `project.yml`:
 
@@ -49,5 +64,12 @@ xcodebuild -project "HTML Notes.xcodeproj" -scheme "HTML Notes" -destination 'pl
 ```
 
 Snapshot references live in `HTMLNotesTests/Snapshots/__Snapshots__/` and are pinned to iOS 27.2 and macOS 27.0. Missing references are recorded on the first run. To re-record, prefix the command with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all`.
+
+`Templates/` holds the note templates, snippets, themes and the shared `kit.css`/`kit.js`. To preview them all in a browser:
+
+```bash
+mkdir -p build/rt && cp scripts/render-templates-main.swift build/rt/main.swift
+swiftc "HTML Notes/Model/Templates.swift" build/rt/main.swift -o build/render-templates && build/render-templates build/previews
+```
 
 `Samples/` holds made-up notes used by the snapshot tests and demos.

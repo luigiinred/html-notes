@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="health, family">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "child-health",
+  "title": "Child Health",
+  "category": "Health",
+  "symbol": "figure.and.child.holdinghands",
+  "theme": "coastal",
+  "description": "A child's health at a glance: the next appointment, growth charts, vaccines, visit history, medicines and questions for the doctor.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Child's name", "hint": "First name, like Maya" },
+    { "name": "age", "type": "string", "label": "Age", "hint": "Like 3 years, 4 months" },
+    { "name": "born", "type": "string", "label": "Birthday", "hint": "Like March 2, 2023" },
+    { "name": "photo", "type": "image", "label": "Photo", "hint": "A photo of your child" },
+    { "name": "doctor", "type": "string", "label": "Pediatrician", "hint": "Like Dr. Priya Patel" },
+    { "name": "clinic", "type": "string", "label": "Clinic and phone", "hint": "Like Bayside Pediatrics, (555) 010-2200" },
+    { "name": "next_date", "type": "string", "label": "Next appointment", "hint": "Like Tuesday, January 12, 2027" },
+    { "name": "next_reason", "type": "string", "label": "What it's for", "hint": "Like 4-year checkup and shots" },
+    { "name": "height", "type": "string", "label": "Height", "hint": "Like 98 cm" },
+    { "name": "height_pct", "type": "string", "label": "Height percentile", "hint": "A number from 1 to 99" },
+    { "name": "weight", "type": "string", "label": "Weight", "hint": "Like 15.2 kg" },
+    { "name": "weight_pct", "type": "string", "label": "Weight percentile", "hint": "A number from 1 to 99" },
+    { "name": "growth", "type": "items", "label": "Growth over time", "fields": [
+      { "name": "age", "type": "string", "label": "Age", "hint": "Short, like 2y or 2y 6m" },
+      { "name": "height", "type": "string", "label": "Height", "hint": "Number only, in cm" },
+      { "name": "weight", "type": "string", "label": "Weight", "hint": "Number only, in kg" }
+    ] },
+    { "name": "upcoming", "type": "items", "label": "Coming up", "fields": [
+      { "name": "date", "type": "string", "label": "Date", "hint": "Like January 12, 2027" },
+      { "name": "event", "type": "string", "label": "What", "hint": "Like Dentist cleaning" },
+      { "name": "who", "type": "string", "label": "Where or who", "hint": "Like Smile Kids Dental" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Scheduled, To book or Confirmed" }
+    ] },
+    { "name": "vaccines_done", "type": "string", "label": "Vaccines done", "hint": "A number" },
+    { "name": "vaccines_total", "type": "string", "label": "Vaccines due by now", "hint": "A number" },
+    { "name": "vaccines", "type": "items", "label": "Vaccines", "fields": [
+      { "name": "name", "type": "string", "label": "Vaccine", "hint": "Like MMR dose 2" },
+      { "name": "date", "type": "string", "label": "Date", "hint": "Given or due, like Jan 2027" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Done, Scheduled or Due" }
+    ] },
+    { "name": "visits", "type": "items", "label": "Visit history", "fields": [
+      { "name": "date", "type": "string", "label": "Date", "hint": "Like Nov 3, 2026" },
+      { "name": "kind", "type": "string", "label": "Kind", "hint": "Checkup, Sick visit, Dental or Specialist" },
+      { "name": "reason", "type": "string", "label": "Reason", "hint": "Short, like Ear infection" },
+      { "name": "outcome", "type": "text", "label": "What the doctor said", "hint": "Diagnosis, advice and follow-up" }
+    ] },
+    { "name": "sick_days", "type": "items", "label": "Sick days by month", "fields": [
+      { "name": "month", "type": "string", "label": "Month", "hint": "Short, like Jan" },
+      { "name": "days", "type": "string", "label": "Days", "hint": "A number" }
+    ] },
+    { "name": "medicines", "type": "items", "label": "Medicines", "fields": [
+      { "name": "name", "type": "string", "label": "Medicine", "hint": "Like Children's ibuprofen" },
+      { "name": "dose", "type": "string", "label": "Dose", "hint": "Like 5 ml" },
+      { "name": "when", "type": "string", "label": "When", "hint": "Like Every 6 hours as needed" }
+    ] },
+    { "name": "allergies", "type": "list", "label": "Allergies", "hint": "Short, like Penicillin" },
+    { "name": "milestones", "type": "items", "label": "Milestones", "fields": [
+      { "name": "when", "type": "string", "label": "When", "hint": "Like 3y 2m" },
+      { "name": "milestone", "type": "string", "label": "Milestone", "hint": "Like Rode a balance bike" }
+    ] },
+    { "name": "questions", "type": "list", "label": "Questions for the next visit", "hint": "Short questions" }
+  ],
+  "sample": {
+    "title": "Maya",
+    "age": "3 years, 9 months",
+    "born": "March 2, 2023",
+    "photo": "",
+    "doctor": "Dr. Priya Patel",
+    "clinic": "Bayside Pediatrics · (555) 010-2200",
+    "next_date": "Tuesday, March 2, 2027",
+    "next_reason": "4-year checkup and booster shots",
+    "height": "101 cm",
+    "height_pct": "64",
+    "weight": "15.8 kg",
+    "weight_pct": "52",
+    "growth": [
+      { "age": "Birth", "height": "50", "weight": "3.3" },
+      { "age": "6m", "height": "67", "weight": "7.6" },
+      { "age": "1y", "height": "75", "weight": "9.4" },
+      { "age": "18m", "height": "82", "weight": "10.9" },
+      { "age": "2y", "height": "87", "weight": "12.1" },
+      { "age": "3y", "height": "96", "weight": "14.3" },
+      { "age": "3y 9m", "height": "101", "weight": "15.8" }
+    ],
+    "upcoming": [
+      { "date": "January 14, 2027", "event": "Dentist cleaning", "who": "Smile Kids Dental", "status": "Confirmed" },
+      { "date": "February 9, 2027", "event": "Eye screening", "who": "School nurse", "status": "Scheduled" },
+      { "date": "March 2, 2027", "event": "4-year checkup", "who": "Dr. Patel", "status": "Scheduled" },
+      { "date": "April 2027", "event": "Allergy follow-up", "who": "Dr. Chen, allergist", "status": "To book" }
+    ],
+    "vaccines_done": "14",
+    "vaccines_total": "16",
+    "vaccines": [
+      { "name": "Flu shot 2026", "date": "Oct 2026", "status": "Done" },
+      { "name": "Hepatitis A dose 2", "date": "Apr 2025", "status": "Done" },
+      { "name": "DTaP dose 5", "date": "Mar 2027", "status": "Scheduled" },
+      { "name": "MMR dose 2", "date": "Mar 2027", "status": "Scheduled" },
+      { "name": "Polio dose 4", "date": "By age 6", "status": "Due" }
+    ],
+    "visits": [
+      { "date": "Nov 3, 2026", "kind": "Sick visit", "reason": "Ear infection", "outcome": "Left ear infection. Amoxicillin for 10 days. Recheck only if the fever lasts past 3 days." },
+      { "date": "Oct 12, 2026", "kind": "Checkup", "reason": "Flu shot", "outcome": "Flu shot, no reaction. Growth on track." },
+      { "date": "Aug 20, 2026", "kind": "Dental", "reason": "Cleaning", "outcome": "No cavities. Brush the back molars longer." },
+      { "date": "Jun 2, 2026", "kind": "Specialist", "reason": "Allergy test", "outcome": "Mild peanut allergy. Keep an epinephrine auto-injector at daycare." },
+      { "date": "Mar 4, 2026", "kind": "Checkup", "reason": "3-year checkup", "outcome": "Healthy. Talking in full sentences, sleeps 11 hours." }
+    ],
+    "sick_days": [
+      { "month": "Jul", "days": "0" },
+      { "month": "Aug", "days": "1" },
+      { "month": "Sep", "days": "3" },
+      { "month": "Oct", "days": "2" },
+      { "month": "Nov", "days": "5" },
+      { "month": "Dec", "days": "1" }
+    ],
+    "medicines": [
+      { "name": "Children's ibuprofen", "dose": "7.5 ml", "when": "Every 6–8 hours for fever" },
+      { "name": "Cetirizine", "dose": "2.5 ml", "when": "Once a day in spring" },
+      { "name": "Epinephrine auto-injector", "dose": "0.15 mg", "when": "Emergency only" }
+    ],
+    "allergies": ["Peanuts (mild)", "Amoxicillin rash? Ask Dr. Patel"],
+    "milestones": [
+      { "when": "3y 8m", "milestone": "Rode a balance bike without help" },
+      { "when": "3y 5m", "milestone": "Counts to 20" },
+      { "when": "3y 1m", "milestone": "Dry through the night" }
+    ],
+    "questions": ["Is the snoring something to check?", "When should she start swimming lessons?", "Booster timing before the summer trip"]
+  }
+}
+</script>
+<style>
+  .ch-hero .inner { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: end; }
+  .ch-avatar { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 4px solid color-mix(in srgb, currentColor 25%, transparent); }
+  .ch-avatar.blank { display: grid; place-items: center; font-family: var(--hn-font-display); font-size: 46px; background: color-mix(in srgb, currentColor 14%, transparent); }
+  .ch-next { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; }
+  .ch-next .big { text-align: center; padding: 10px 18px; border-radius: 18px; background: var(--hn-accent); color: var(--hn-accent-ink); }
+  .ch-next .big b { display: block; font-family: var(--hn-font-display); font-size: 2.4em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ch-next .big small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+  .ch-measure { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ch-measure .hn-ring { --size: 74px; }
+  .ch-measure .hn-ring b { font-size: 1em; }
+  .ch-up li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--hn-line); }
+  .ch-up li:last-child { border-bottom: 0; }
+  .ch-up .in { text-align: center; border-radius: 12px; background: var(--hn-surface-2); padding: 6px 0; }
+  .ch-up .in b { display: block; font-family: var(--hn-font-display); font-size: 1.35em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .ch-up .in small { font-size: 10.5px; color: var(--hn-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .ch-visit { cursor: pointer; }
+  .ch-visit .what { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ch-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--hn-surface-2); font-size: 13px; margin: 0 6px 6px 0; }
+  .ch-pill.warn { background: color-mix(in srgb, var(--hn-bad) 14%, transparent); color: var(--hn-bad); font-weight: 600; }
+  @media (max-width: 720px) { .ch-next { grid-template-columns: auto 1fr; } .ch-next > :last-child { grid-column: 1 / -1; } .ch-hero .inner { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="hn-masthead short ch-hero">
+  <div class="inner">
+    {{?photo}}<img class="ch-avatar" src="{{photo}}" alt="">{{/photo}}{{^photo}}<div class="ch-avatar blank">{{title|initial}}</div>{{/photo}}
+    <div>
+      <p class="hn-eyebrow">Health dashboard</p>
+      <h1 class="hn-title">{{title}}</h1>
+      <div class="hn-meta">
+        {{#age}}<span>{{age}}</span>{{/age}}{{#born}}<span>Born {{born}}</span>{{/born}}{{#doctor}}<span>{{doctor}}</span>{{/doctor}}
+      </div>
+      <nav class="hn-toc" data-auto style="margin-top:22px"></nav>
+    </div>
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview">
+    <div class="hn-bento">
+      {{?next_date}}
+      <article class="hn-card w4 ch-next">
+        <div class="big"><b data-countdown="{{next_date}}">—</b><small>days</small></div>
+        <div>
+          <p class="hn-eyebrow" style="margin:0 0 4px">Next appointment</p>
+          <div style="font-family:var(--hn-font-display);font-size:1.45em;line-height:1.2">{{next_reason}}</div>
+          <div class="hn-muted" style="margin-top:4px">{{next_date}}{{#doctor}} · {{doctor}}{{/doctor}}</div>
+        </div>
+        {{#clinic}}<div class="hn-muted" style="font-size:13.5px;text-align:right;max-width:200px">{{clinic}}</div>{{/clinic}}
+      </article>
+      {{/next_date}}
+      {{?vaccines_done}}
+      <article class="hn-card w2 ch-measure">
+        <div class="hn-stat"><span class="label">Vaccines</span><span class="value">{{vaccines_done}}/{{vaccines_total}}</span><span class="note">up to date for age</span></div>
+        <div class="hn-ring good" data-value="{{vaccines_done}}/{{vaccines_total}}"></div>
+      </article>
+      {{/vaccines_done}}
+      {{?height}}
+      <article class="hn-card w3 ch-measure">
+        <div class="hn-stat"><span class="label">Height</span><span class="value">{{height}}</span><span class="note">percentile for age</span></div>
+        <div class="hn-ring" data-value="{{height_pct}}"><b>{{height_pct}}</b><small>pct</small></div>
+      </article>
+      {{/height}}
+      {{?weight}}
+      <article class="hn-card w3 ch-measure">
+        <div class="hn-stat"><span class="label">Weight</span><span class="value">{{weight}}</span><span class="note">percentile for age</span></div>
+        <div class="hn-ring" data-value="{{weight_pct}}"><b>{{weight_pct}}</b><small>pct</small></div>
+      </article>
+      {{/weight}}
+    </div>
+  </section>
+
+  {{?growth}}
+  <section class="hn-section" data-nav="Growth">
+    <h2 class="hn-h2">Growth</h2>
+    <div class="hn-grid two">
+      <article class="hn-card">
+        <div class="hn-tile-head"><h3>Height</h3><span>cm</span></div>
+        <figure class="hn-line" data-suffix=" cm" data-values="{{#growth}}{{height}},{{/growth}}" data-labels="{{#growth}}{{age}},{{/growth}}"></figure>
+      </article>
+      <article class="hn-card">
+        <div class="hn-tile-head"><h3>Weight</h3><span>kg</span></div>
+        <figure class="hn-line" style="--hn-line-color:var(--hn-accent-2)" data-suffix=" kg" data-values="{{#growth}}{{weight}},{{/growth}}" data-labels="{{#growth}}{{age}},{{/growth}}"></figure>
+      </article>
+    </div>
+  </section>
+  {{/growth}}
+
+  <div class="hn-split even hn-section">
+    {{?upcoming}}
+    <section data-nav="Coming up">
+      <h2 class="hn-h2">Coming up</h2>
+      <div class="hn-card">
+        <ul class="ch-up" style="list-style:none;margin:0;padding:0">
+          {{#upcoming}}<li><div class="in"><b data-countdown="{{date}}">·</b><small>days</small></div><div><strong>{{event}}</strong><div class="hn-muted" style="font-size:14px">{{date}}{{#who}} · {{who}}{{/who}}</div></div>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</li>{{/upcoming}}
+        </ul>
+      </div>
+    </section>
+    {{/upcoming}}
+    {{?vaccines}}
+    <section data-nav="Vaccines">
+      <h2 class="hn-h2">Vaccines</h2>
+      <div class="hn-card" style="padding:6px 18px">
+        <table class="hn-table">
+          <tbody>{{#vaccines}}<tr><td><strong>{{name}}</strong></td><td class="hn-muted">{{date}}</td><td style="text-align:right"><span class="hn-tag" data-status="{{status}}">{{status}}</span></td></tr>{{/vaccines}}</tbody>
+        </table>
+      </div>
+    </section>
+    {{/vaccines}}
+  </div>
+
+  {{?visits}}
+  <section class="hn-section" data-nav="Visits">
+    <h2 class="hn-h2">Visits <small>tap one for notes</small></h2>
+    <div class="hn-split">
+      {{?sick_days}}
+      <article class="hn-card">
+        <div class="hn-tile-head"><h3>Sick days</h3><span>last 6 months</span></div>
+        <div class="hn-chart" style="height:170px">{{#sick_days}}<div><i data-value="{{days}}"></i><span><b style="color:var(--hn-ink)">{{days}}</b><br>{{month}}</span></div>{{/sick_days}}</div>
+      </article>
+      {{/sick_days}}
+      <ol class="hn-timeline">
+        {{#visits}}<li class="ch-visit" data-open="visit-{{@n}}"><div class="when">{{date}}</div><div class="what"><span>{{reason}}</span><span class="hn-tag muted">{{kind}}</span></div><div class="detail">{{outcome}}</div></li>{{/visits}}
+      </ol>
+    </div>
+    {{#visits}}
+    <dialog class="hn-modal" id="visit-{{@n}}">
+      <header><h3>{{reason}}</h3><button class="close" aria-label="Close">×</button></header>
+      <div class="body">
+        <p class="hn-eyebrow" style="margin-top:0">{{kind}} · {{date}}</p>
+        <p style="margin-bottom:0">{{outcome}}</p>
+      </div>
+    </dialog>
+    {{/visits}}
+  </section>
+  {{/visits}}
+
+  <section class="hn-section" data-nav="Care">
+    <h2 class="hn-h2">Care notes</h2>
+    <div class="hn-bento">
+      {{?medicines}}
+      <article class="hn-card w3">
+        <div class="hn-tile-head"><h3>Medicines</h3></div>
+        <ul class="hn-list">{{#medicines}}<li><span class="grow"><strong>{{name}}</strong><br><span class="hn-muted" style="font-size:14px">{{when}}</span></span><span class="hn-tag">{{dose}}</span></li>{{/medicines}}</ul>
+      </article>
+      {{/medicines}}
+      {{?allergies}}
+      <article class="hn-card w3">
+        <div class="hn-tile-head"><h3>Allergies</h3></div>
+        <div>{{#allergies}}<span class="ch-pill warn">{{.}}</span>{{/allergies}}</div>
+        {{?questions}}
+        <div class="hn-tile-head" style="margin-top:22px"><h3>Ask at the next visit</h3></div>
+        <ul class="hn-checklist">{{#questions}}<li><label><input type="checkbox"> {{.}}</label></li>{{/questions}}</ul>
+        {{/questions}}
+      </article>
+      {{/allergies}}
+      {{?milestones}}
+      <article class="hn-card soft w6">
+        <div class="hn-tile-head"><h3>Milestones</h3></div>
+        <div class="hn-grid three">{{#milestones}}<div><div class="hn-eyebrow" style="margin:0">{{when}}</div><div style="font-family:var(--hn-font-display);font-size:1.15em">{{milestone}}</div></div>{{/milestones}}</div>
+      </article>
+      {{/milestones}}
+    </div>
+  </section>
+</main>
+</body>
+</html>

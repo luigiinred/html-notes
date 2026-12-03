@@ -262,6 +262,8 @@ struct SyncEngine {
         let theirs = (try? decoder.decode(LibraryMetadata.self, from: remote)) ?? LibraryMetadata()
         var merged = theirs
         merged.notes.merge(mine.notes) { _, local in local }
+        merged.comments.merge(mine.comments) { remote, local in NoteComment.merge(local, remote) }
+        merged.memory = AgentMemory.merge(mine.memory, theirs.memory)
         for collection in mine.collections {
             if let index = merged.collections.firstIndex(where: { $0.id == collection.id }) {
                 merged.collections[index] = collection

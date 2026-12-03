@@ -55,7 +55,7 @@ struct ScreenSnapshotTests {
     @Test("settings")
     func settings() throws {
         let model = try SnapshotFixture.model()
-        assertPageSnapshots(of: SettingsView(), model: model, inNavigationStack: true, coverage: .sheet)
+        assertPageSnapshots(of: SettingsView(), model: model, coverage: .sheet, macSize: CGSize(width: 760, height: 540))
     }
 
     @Test("agent panel")

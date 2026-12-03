@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, status, weekly">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "weekly-status",
+  "title": "Weekly Status",
+  "category": "Work",
+  "symbol": "chart.bar.doc.horizontal",
+  "theme": "midnight",
+  "description": "A weekly dashboard: status and KPIs with trends, a chart, workstream progress, blockers and next week.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Team or project and week, like Payments, week 14" },
+    { "name": "week", "type": "string", "label": "Week", "hint": "Like Apr 5 – 9, 2027" },
+    { "name": "status", "type": "string", "label": "Status", "hint": "On track, At risk or Off track" },
+    { "name": "summary", "type": "text", "label": "Headline", "hint": "One or two sentences on the week" },
+    { "name": "progress", "type": "string", "label": "Overall progress", "hint": "Percent of the quarter's plan done, as a number like 62" },
+    { "name": "metrics", "type": "items", "label": "Metrics", "fields": [
+      { "name": "label", "type": "string", "label": "Metric", "hint": "Like Weekly signups" },
+      { "name": "value", "type": "string", "label": "Value", "hint": "Short number, like 1,284 or 99.9%" },
+      { "name": "change", "type": "string", "label": "Change", "hint": "Change from last week, like +12% or -3%" },
+      { "name": "direction", "type": "string", "label": "Good or bad", "hint": "up if the change is good, down if it is bad" }
+    ] },
+    { "name": "workstreams", "type": "items", "label": "Workstreams", "fields": [
+      { "name": "name", "type": "string", "label": "Workstream", "hint": "A few words" },
+      { "name": "progress", "type": "string", "label": "Progress", "hint": "Percent done as a number, like 60" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "A few words on where it stands" }
+    ] },
+    { "name": "trend_label", "type": "string", "label": "Trend", "hint": "What the chart shows, like Payout volume ($M)" },
+    { "name": "trend", "type": "items", "label": "Trend by week", "fields": [
+      { "name": "week", "type": "string", "label": "Week", "hint": "Short label, like W9" },
+      { "name": "amount", "type": "string", "label": "Value", "hint": "A plain number, like 3.1" }
+    ] },
+    { "name": "highlights", "type": "list", "label": "Highlights", "hint": "Each highlight as one sentence" },
+    { "name": "blockers", "type": "list", "label": "Blockers", "hint": "What's stuck and who can help" },
+    { "name": "next_week", "type": "list", "label": "Next week", "hint": "Each plan as a few words" }
+  ],
+  "sample": {
+    "title": "Payments, week 14",
+    "week": "Apr 5 – 9, 2027",
+    "status": "On track",
+    "progress": "62",
+    "trend_label": "Payout volume ($M)",
+    "trend": [{ "week": "W9", "amount": "2.4" }, { "week": "W10", "amount": "2.7" }, { "week": "W11", "amount": "2.9" }, { "week": "W12", "amount": "3.1" }, { "week": "W13", "amount": "3.6" }, { "week": "W14", "amount": "4.2" }],
+    "summary": "Instant payouts reached every beta customer and the failed-payment rate fell for the third week in a row.",
+    "metrics": [
+      { "label": "Payout volume", "value": "$4.2M", "change": "+18%", "direction": "up" },
+      { "label": "Failed payments", "value": "0.8%", "change": "-0.3 pts", "direction": "up" },
+      { "label": "Support tickets", "value": "142", "change": "+11%", "direction": "down" },
+      { "label": "p95 latency", "value": "320ms", "change": "-40ms", "direction": "up" }
+    ],
+    "workstreams": [
+      { "name": "Instant payouts", "progress": "85", "note": "All beta customers live" },
+      { "name": "Retry logic", "progress": "60", "note": "Smart retries in staging" },
+      { "name": "Ledger migration", "progress": "35", "note": "Backfill running" },
+      { "name": "Dispute dashboard", "progress": "15", "note": "Designs in review" }
+    ],
+    "highlights": ["Instant payouts now serve 312 beta accounts with no incidents.", "Smart retries recovered $61k of failed payments in the staging replay.", "Lucía Fernández joined as the team's second backend engineer."],
+    "blockers": ["Ledger backfill needs a read replica from the platform team, asked Kenji on Monday.", "Legal review of the new payout terms hasn't started."],
+    "next_week": ["Turn on smart retries for 10% of traffic", "Finish ledger backfill for 2025", "Dispute dashboard usability tests", "Write the payout terms FAQ"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Weekly status{{#week}} · {{week}}{{/week}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{#status}}<li style="background:var(--hn-surface);color:var(--hn-ink);border-color:transparent;font-weight:650;font-size:14px;padding:7px 14px"><span style="width:9px;height:9px;border-radius:50%;background:var(--hn-accent-2);box-shadow:0 0 0 4px color-mix(in srgb,var(--hn-accent-2) 25%,transparent)"></span>{{status}}</li>{{/status}}
+    </ul>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Metrics" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?progress}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:14px;padding:18px">
+        <div class="hn-ring" data-value="{{progress}}" style="--size:64px"><b style="font-size:14px">{{progress}}%</b></div>
+        <div class="hn-stat"><span class="label">Quarter</span><span class="note">plan done</span></div>
+      </div>
+      {{/progress}}
+      {{#metrics}}
+      <div class="hn-card hn-stat" style="gap:8px;padding:18px">
+        <span class="label">{{label}}</span>
+        <span class="value" style="font-size:2em">{{value}}</span>
+        {{#change}}<span class="note"><span class="{{direction}}" style="font-weight:700">{{change}}</span> vs last week</span>{{/change}}
+      </div>
+      {{/metrics}}
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?workstreams}}
+    <section class="hn-card w4" data-nav="Progress">
+      <div class="hn-tile-head"><h3>Workstreams</h3><span>Percent done</span></div>
+      <div class="hn-progress" style="gap:18px">
+        {{#workstreams}}
+        <div class="hn-bar">
+          <div class="row"><strong style="font-weight:650">{{name}}</strong><span class="hn-muted" style="font-variant-numeric:tabular-nums">{{progress}}%</span></div>
+          <div class="track"><div class="fill" data-value="{{progress}}"></div></div>
+          {{#note}}<span class="hn-muted" style="font-size:13px">{{note}}</span>{{/note}}
+        </div>
+        {{/workstreams}}
+      </div>
+    </section>
+    {{/workstreams}}
+    {{?trend}}
+    <section class="hn-card w2">
+      <div class="hn-tile-head"><h3>Trend</h3>{{#trend_label}}<span>{{trend_label}}</span>{{/trend_label}}</div>
+      <div class="hn-chart" style="height:220px;gap:8px">
+        {{#trend}}<div><i data-value="{{amount}}"></i><span><b style="color:var(--hn-ink)">{{amount}}</b><br>{{week}}</span></div>{{/trend}}
+      </div>
+    </section>
+    {{/trend}}
+
+    {{?blockers}}
+    <section class="hn-card w3" data-nav="Blockers">
+      <div class="hn-tile-head"><h3 style="color:var(--hn-bad)">Blocked</h3><span>Needs help</span></div>
+      <div style="display:grid;gap:10px">{{#blockers}}<div class="hn-callout warn" style="font-size:14.5px;padding:13px 15px"><span class="icon" style="color:var(--hn-bad);font-size:.8em;line-height:1.9">●</span><span>{{.}}</span></div>{{/blockers}}</div>
+    </section>
+    {{/blockers}}
+    {{?next_week}}
+    <section class="hn-card w3" data-nav="Next week">
+      <div class="hn-tile-head"><h3>Next week</h3><span>The plan</span></div>
+      <ul class="hn-checklist">{{#next_week}}<li><input type="checkbox"><span>{{.}}</span></li>{{/next_week}}</ul>
+    </section>
+    {{/next_week}}
+
+    {{?highlights}}
+    <section class="hn-card w6" data-nav="Highlights">
+      <div class="hn-tile-head"><h3>Highlights</h3></div>
+      <ul class="hn-list">{{#highlights}}<li><span class="lead" style="min-width:2.2em">0{{@n}}</span><span class="grow">{{.}}</span></li>{{/highlights}}</ul>
+    </section>
+    {{/highlights}}
+  </div>
+</main>
+</body>
+</html>

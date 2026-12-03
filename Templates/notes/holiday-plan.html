@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="holiday, plan">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "holiday-plan",
+  "title": "Holiday Plan",
+  "category": "Travel & Events",
+  "symbol": "gift",
+  "theme": "paper",
+  "description": "A dashboard for the season: countdown, guests, gift budget and status, the days, the menu and to-dos.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Plan name", "hint": "Like Christmas at the Lake House" },
+    { "name": "starts", "type": "string", "label": "First day", "hint": "Full date, like December 22, 2026" },
+    { "name": "dates", "type": "string", "label": "Dates", "hint": "Like Dec 22 – 27" },
+    { "name": "place", "type": "string", "label": "Where", "hint": "Whose home or which town" },
+    { "name": "summary", "type": "text", "label": "Overview", "hint": "One or two warm sentences about the plan" },
+    { "name": "guests", "type": "list", "label": "Guests", "hint": "Each person's name" },
+    { "name": "guest_count", "type": "string", "label": "Guest count", "hint": "A number, like 8" },
+    { "name": "gift_budget", "type": "string", "label": "Gift budget", "hint": "Total dollars, number only, like 400" },
+    { "name": "gifts_ready", "type": "string", "label": "Gifts ready", "hint": "Ready out of total, like 3/5" },
+    { "name": "gifts", "type": "items", "label": "Gifts", "fields": [
+      { "name": "person", "type": "string", "label": "For", "hint": "Who it's for" },
+      { "name": "idea", "type": "string", "label": "Idea", "hint": "The gift" },
+      { "name": "budget", "type": "string", "label": "Budget", "hint": "Dollars, number only, like 40" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "To find, In progress or Done" }
+    ] },
+    { "name": "schedule", "type": "items", "label": "Schedule", "fields": [
+      { "name": "day", "type": "string", "label": "Day", "hint": "Like Thu, Dec 24" },
+      { "name": "event", "type": "string", "label": "Plan", "hint": "Short, like Tree trimming" },
+      { "name": "detail", "type": "string", "label": "Detail", "hint": "Time, place or who's in charge, or empty" }
+    ] },
+    { "name": "menu", "type": "items", "label": "Menu", "fields": [
+      { "name": "meal", "type": "string", "label": "Meal", "hint": "Like Christmas Eve dinner" },
+      { "name": "dishes", "type": "string", "label": "Dishes", "hint": "The dishes, separated by commas" }
+    ] },
+    { "name": "todos", "type": "list", "label": "To-dos", "hint": "Things to get done before the day" }
+  ],
+  "sample": {
+    "title": "Christmas at the Lake House",
+    "starts": "December 22, 2026",
+    "dates": "Dec 22 – 27",
+    "place": "Mom's place, Lake Geneva",
+    "summary": "Five slow days with the whole family under one roof: a real tree, the cookie bake-off, and Grandma's tamales on Christmas Eve.",
+    "guests": ["Grandma Rosa", "Mom", "Dad", "Lucía", "Marco", "Priya", "Theo", "Uncle Ben"],
+    "guest_count": "8",
+    "gift_budget": "315",
+    "gifts_ready": "2/5",
+    "gifts": [
+      { "person": "Grandma Rosa", "idea": "Framed family photo book", "budget": "60", "status": "In progress" },
+      { "person": "Dad", "idea": "Cast-iron pizza steel", "budget": "80", "status": "Done" },
+      { "person": "Lucía", "idea": "Pottery class for two", "budget": "90", "status": "To find" },
+      { "person": "Theo", "idea": "LEGO lighthouse set", "budget": "50", "status": "Done" },
+      { "person": "Priya", "idea": "Wool socks and a good novel", "budget": "35", "status": "In progress" }
+    ],
+    "schedule": [
+      { "day": "Tue, Dec 22", "event": "Everyone arrives", "detail": "Pizza night, beds made by 5" },
+      { "day": "Wed, Dec 23", "event": "Tree and cookies", "detail": "Tree farm at 10, bake-off at 3" },
+      { "day": "Thu, Dec 24", "event": "Tamales and Mass", "detail": "Tamalada at noon, church at 9 pm" },
+      { "day": "Fri, Dec 25", "event": "Christmas Day", "detail": "Stockings, brunch, roast at 5" },
+      { "day": "Sat, Dec 26", "event": "Skating on the lake", "detail": "Leftovers picnic after" },
+      { "day": "Sun, Dec 27", "event": "Goodbyes", "detail": "Airport run at 11 with Uncle Ben" }
+    ],
+    "menu": [
+      { "meal": "Christmas Eve", "dishes": "Pork and green chile tamales, black beans, ponche" },
+      { "meal": "Christmas brunch", "dishes": "Cinnamon rolls, chorizo egg bake, citrus salad" },
+      { "meal": "Christmas dinner", "dishes": "Herb-crusted rib roast, Yorkshire puddings, maple carrots, sticky toffee pudding" }
+    ],
+    "todos": ["Order the rib roast from Kessler's by Dec 15", "Buy masa and corn husks", "Wash guest-room sheets", "Mail cards to the Ohio cousins", "Charge the camera"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner" style="text-align:center">
+    <p class="hn-eyebrow" style="letter-spacing:.32em">✦ Holiday plan{{#dates}} · {{dates}}{{/dates}} ✦</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede" style="margin-left:auto;margin-right:auto">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta" style="justify-content:center">{{#place}}<li><b>Where</b> {{place}}</li>{{/place}}</ul>
+    <nav class="hn-toc" data-auto style="justify-content:center"></nav>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{?starts}}<div class="hn-card hn-stat"><span class="label">Days to go</span><span class="value" data-countdown="{{starts}}">—</span><span class="note">until {{starts}}</span></div>{{/starts}}
+      {{?guest_count}}<div class="hn-card hn-stat"><span class="label">Guests</span><span class="value">{{guest_count}}</span>
+        <span style="display:flex;margin-top:6px">{{#guests}}<span class="hn-avatar" title="{{.}}" style="width:28px;height:28px;font-size:10px;margin-right:-7px;box-shadow:0 0 0 2px var(--hn-surface)">{{.|initial}}</span>{{/guests}}</span></div>{{/guest_count}}
+      {{?gift_budget}}<div class="hn-card hn-stat"><span class="label">Gift budget</span><span class="value">${{gift_budget|number}}</span><span class="note">across every gift</span></div>{{/gift_budget}}
+      {{?gifts_ready}}<div class="hn-card" style="display:flex;align-items:center;justify-content:space-between;gap:14px"><div class="hn-stat"><span class="label">Gifts ready</span><span class="value">{{gifts_ready}}</span><span class="note">done</span></div><div class="hn-ring good" data-value="{{gifts_ready}}" style="--size:72px"><small>ready</small></div></div>{{/gifts_ready}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?gifts}}
+    <article class="hn-card w3">
+      <div class="hn-tile-head"><h3>Gift budget by person</h3><span>{{#gift_budget}}${{gift_budget|number}} total{{/gift_budget}}</span></div>
+      <div class="hn-donut-wrap">
+        <div class="hn-donut" style="--size:150px"><div><b>${{gift_budget|number}}</b><small>budget</small></div></div>
+        <ul class="hn-legend">{{#gifts}}<li data-value="{{budget}}">{{person}}<span class="amt">${{budget|number}}</span><span class="pct"></span></li>{{/gifts}}</ul>
+      </div>
+    </article>
+    {{/gifts}}
+    {{?todos}}
+    <article class="hn-card soft w3">
+      <div class="hn-tile-head"><h3>Before the day</h3><span>tick as you go</span></div>
+      <ul class="hn-checklist">{{#todos}}<li><input type="checkbox"><span>{{.}}</span></li>{{/todos}}</ul>
+    </article>
+    {{/todos}}
+  </div>
+
+  {{?schedule}}
+  <section class="hn-section" data-nav="Days">
+    <h2 class="hn-h2">The days <small>{{dates}}</small></h2>
+    <div style="display:grid;grid-auto-flow:column;grid-auto-columns:minmax(145px,1fr);gap:14px;overflow-x:auto;padding-bottom:6px">
+      {{#schedule}}
+      <article class="hn-card" style="display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;overflow:hidden">
+        <span aria-hidden="true" style="position:absolute;right:12px;bottom:-12px;font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:76px;line-height:1;color:var(--hn-accent);opacity:.13">{{@n}}</span>
+        <p class="hn-eyebrow" style="margin:0 0 6px">{{day}}</p>
+        <div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:1.25em;line-height:1.15">{{event}}</div>
+        {{#detail}}<div class="hn-muted" style="font-size:14px;margin-top:auto;padding-right:30px">{{detail}}</div>{{/detail}}
+      </article>
+      {{/schedule}}
+    </div>
+  </section>
+  {{/schedule}}
+
+  {{?gifts}}
+  <section class="hn-section" data-nav="Gifts">
+    <h2 class="hn-h2">Gift tracker <small>tap a gift for details</small></h2>
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px">
+      {{#gifts}}
+      <article class="hn-card" data-open="gift-{{@n}}" style="display:grid;gap:10px;align-content:start">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hn-person" style="gap:8px"><span class="hn-avatar" style="width:26px;height:26px;font-size:10px">{{person|initial}}</span><span style="font-size:13.5px;font-weight:600">{{person}}</span></span>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</div>
+        <div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.15em;line-height:1.2">{{idea}}</div>
+      </article>
+      {{/gifts}}
+    </div>
+    {{#gifts}}
+    <dialog class="hn-modal" id="gift-{{@n}}">
+      <header><h3>{{idea}}</h3></header>
+      <div class="body">
+        <p class="hn-muted" style="margin-top:0">For <strong style="color:var(--hn-ink)">{{person}}</strong></p>
+        <div style="display:flex;gap:10px;align-items:center">{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}{{#budget}}<span class="hn-chip"><b>Budget</b> ${{budget|number}}</span>{{/budget}}</div>
+      </div>
+    </dialog>
+    {{/gifts}}
+  </section>
+  {{/gifts}}
+
+  {{?menu}}
+  <section class="hn-section" data-nav="Menu">
+    <h2 class="hn-h2">On the menu</h2>
+    {{#menu}}
+    <details class="hn-collapse">
+      <summary><span style="font-family:var(--hn-font-display);font-size:1.15em">{{meal}}</span><small>dishes</small></summary>
+      <div class="body"><p class="hn-muted" style="margin:0;font-style:italic">{{dishes}}</p></div>
+    </details>
+    {{/menu}}
+  </section>
+  {{/menu}}
+</main>
+</body>
+</html>

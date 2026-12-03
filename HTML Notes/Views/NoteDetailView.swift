@@ -1,3 +1,5 @@
+import AppIntents
+import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -34,9 +36,20 @@ struct NoteDetailView: View {
     @State private var selection: TextSelection?
     @State private var slashRange: NSRange?
     @State private var attaching = false
+    @State private var pendingAnchor: CommentAnchor?
+    @State private var commentPopover: CommentPopover?
+    @State private var focusedComment: UUID?
+    @State private var showComments = false
+    @State private var showHistory = false
+    @State private var viewingVersion: NoteVersion?
+    @State private var pageVersion: Date?
+    @State private var pendingState: [String: String] = [:]
+    @State private var stateTask: Task<Void, Never>?
+    @State private var ownStateSave: Date?
+    @State private var quickLookURL: URL?
 
     var body: some View {
-        content
+        historyLayout
             .navigationTitle(note.title)
             #if os(macOS)
             .navigationSubtitle(note.folder.isEmpty ? note.kind.title : note.folder)
@@ -44,6 +57,11 @@ struct NoteDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { toolbar }
+            .userActivity("com.luigiinred.htmlnotes.viewNote") { activity in
+                activity.title = note.title
+                activity.isEligibleForSearch = false
+                activity.appEntityIdentifier = EntityIdentifier(for: NoteEntity.self, identifier: note.path)
+            }
             .task {
                 load()
                 if let initialMode { mode = initialMode }
@@ -54,6 +72,8 @@ struct NoteDetailView: View {
             }
             .onChange(of: note.file.modified) {
                 if text == savedText { load() }
+                // Our own widget saves keep the page as is; any other change reloads it.
+                if note.file.modified != ownStateSave, stateTask == nil { pageVersion = nil }
             }
             .onChange(of: text) { old, new in
                 guard loaded else { return }
@@ -65,6 +85,7 @@ struct NoteDetailView: View {
                 if case .success(let urls) = result { attach(urls) }
             }
             .onDisappear(perform: saveNow)
+            .quickLookPreview($quickLookURL)
             .alert("Rename Note", isPresented: $renaming) {
                 TextField("Title", text: $renameText)
                 Button("Cancel", role: .cancel) {}
@@ -75,6 +96,86 @@ struct NoteDetailView: View {
             } message: {
                 Text("The file is moved to the Trash where the provider supports it.")
             }
+    }
+
+    private var historyLayout: some View {
+        HStack(spacing: 0) {
+            Group {
+                if let viewingVersion { versionPreview(viewingVersion) } else {
+                    content
+                        .dropDestination(for: URL.self) { urls, _ in
+                            let files = urls.filter(\.isFileURL)
+                            guard !files.isEmpty else { return false }
+                            attach(files)
+                            return true
+                        }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            if showHistory, sizeClass != .compact {
+                Divider()
+                VersionHistoryPanel(note: note, selection: $viewingVersion) { closeHistory() }
+                    .frame(width: 300)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        .sheet(isPresented: Binding(get: { showHistory && sizeClass == .compact }, set: { if !$0 { closeHistory() } })) {
+            VersionHistoryPanel(note: note, selection: $viewingVersion) { closeHistory() }
+                .presentationDetents([.medium, .large])
+                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        }
+    }
+
+    private func versionPreview(_ version: NoteVersion) -> some View {
+        let text = model.library.history.text(of: version, path: note.path) ?? ""
+        let folder = note.url.deletingLastPathComponent()
+        let content: HTMLWebView.Content = note.kind == .html
+            ? .html(text, baseURL: folder)
+            : .rendered(Markdown.document(text, title: note.title), folder: folder, readAccess: model.library.root)
+        return VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Image(systemName: version.source.symbol)
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(version.date, format: .dateTime.weekday(.wide).month().day().hour().minute())
+                        .font(.headline)
+                    Text(version.source.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Back to Current") { viewingVersion = nil }
+                Button("Restore") { restore(version) }
+                    .buttonStyle(.glassProminent)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(.bar)
+            Divider()
+            if rendersWebContent {
+                HTMLWebView(content: content)
+                    .ignoresSafeArea(edges: .bottom)
+            } else {
+                Color.secondary.opacity(0.08)
+            }
+        }
+    }
+
+    private func closeHistory() {
+        withAnimation(.snappy) {
+            showHistory = false
+            viewingVersion = nil
+        }
+    }
+
+    private func restore(_ version: NoteVersion) {
+        saveNow()
+        model.perform {
+            try model.library.restore(version, of: note.path)
+            viewingVersion = nil
+            load()
+        }
     }
 
     @ViewBuilder
@@ -104,15 +205,72 @@ struct NoteDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private var webPreview: some View {
+    private var webContent: HTMLWebView.Content {
         switch note.kind {
-        case .html:
-            HTMLWebView(content: .file(note.url, readAccess: model.library.root, version: note.file.modified))
-                .ignoresSafeArea(edges: .bottom)
-        case .markdown:
-            HTMLWebView(content: .rendered(Markdown.document(rendered, title: note.title), folder: note.url.deletingLastPathComponent(), readAccess: model.library.root))
-                .ignoresSafeArea(edges: .bottom)
+        case .html: .file(note.url, readAccess: model.library.root, version: pageVersion ?? note.file.modified)
+        case .markdown: .rendered(Markdown.document(rendered, title: note.title), folder: note.url.deletingLastPathComponent(), readAccess: model.library.root)
+        }
+    }
+
+    private var webPreview: some View {
+        HTMLWebView(content: webContent, comments: model.library.comments(for: note.path), focusComment: focusedComment,
+                    pageContext: model.library.pageContext(for: note.path), onOpenFile: openFile) { event in
+            switch event {
+            case .select(let anchor): pendingAnchor = anchor
+            case .clear: pendingAnchor = nil
+            case .open(let id, let rect): commentPopover = CommentPopover(kind: .thread(id), rect: rect)
+            case .state(let id, let json): saveWidgetState(id: id, json: json)
+            case .newSubpage: newSubpage()
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            GeometryReader { geometry in
+                commentLayer(in: CGRect(origin: .zero, size: geometry.size))
+            }
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    @ViewBuilder
+    private func commentLayer(in bounds: CGRect) -> some View {
+        let target = (commentPopover?.rect ?? .zero).intersection(bounds.insetBy(dx: 8, dy: 8))
+        let anchor = target.isNull ? CGRect(x: bounds.midX, y: bounds.minY + 40, width: 1, height: 1) : target
+        Color.clear
+            .frame(width: max(anchor.width, 1), height: max(anchor.height, 1))
+            .popover(item: $commentPopover, arrowEdge: .bottom) { _ in
+                CommentPopoverView(note: note, popover: $commentPopover)
+            }
+            .padding(.leading, anchor.minX)
+            .padding(.top, anchor.minY)
+            .allowsHitTesting(false)
+        if let pending = pendingAnchor, commentPopover == nil {
+            Button("Comment", systemImage: "text.bubble") {
+                commentPopover = CommentPopover(kind: .new(pending), rect: pending.rect)
+                pendingAnchor = nil
+            }
+            .buttonStyle(.glass)
+            .fixedSize()
+            .position(Self.buttonPosition(for: pending.rect, in: bounds))
+            .transition(.scale(scale: 0.85).combined(with: .opacity))
+        }
+    }
+
+    private static func buttonPosition(for rect: CGRect, in bounds: CGRect) -> CGPoint {
+        let x = min(max(rect.midX, bounds.minX + 70), bounds.maxX - 70)
+        #if os(macOS)
+        let above = rect.minY - 22
+        let y = above > bounds.minY + 22 ? above : rect.maxY + 22
+        #else
+        let y = rect.maxY + 30 < bounds.maxY - 30 ? rect.maxY + 30 : max(rect.minY - 30, bounds.minY + 30)
+        #endif
+        return CGPoint(x: x, y: min(max(y, bounds.minY + 22), bounds.maxY - 22))
+    }
+
+    private func focus(_ id: UUID) {
+        focusedComment = id
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if focusedComment == id { focusedComment = nil }
         }
     }
 
@@ -160,6 +318,15 @@ struct NoteDetailView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        if !model.noteBackStack.isEmpty {
+            ToolbarItem(placement: .navigation) {
+                Button("Back", systemImage: "chevron.backward") {
+                    saveNow()
+                    model.goBack()
+                }
+                .help("Back to the note you came from")
+            }
+        }
         ToolbarItem(placement: .principal) {
             Picker("Mode", selection: $mode) {
                 ForEach(availableModes) { mode in
@@ -170,14 +337,53 @@ struct NoteDetailView: View {
             .labelStyle(.iconOnly)
             .fixedSize()
         }
+        ToolbarItem(placement: .primaryAction) {
+            Button {
+                showComments = true
+            } label: {
+                Label(openComments == 0 ? "Comments" : "\(openComments) Comments", systemImage: openComments == 0 ? "text.bubble" : "text.bubble.fill")
+                    .overlay(alignment: .topTrailing) {
+                        if openComments > 0 {
+                            Text("\(openComments)")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 4)
+                                .background(.orange, in: .capsule)
+                                .offset(x: 8, y: -6)
+                        }
+                    }
+            }
+            .popover(isPresented: $showComments) {
+                CommentListView(note: note, onFocus: focus)
+            }
+            .help("Comments")
+        }
         ToolbarItemGroup(placement: .primaryAction) {
+            Button("History", systemImage: "clock.arrow.circlepath") {
+                if showHistory { closeHistory() } else {
+                    saveNow()
+                    withAnimation(.snappy) { showHistory = true }
+                }
+            }
+            .help("Version history")
             Button("Tags", systemImage: "number") { showTags = true }
                 .popover(isPresented: $showTags) {
                     TagEditorView(note: note)
                         .presentationCompactAdaptation(.popover)
                 }
+            subpagesMenu
+            Button("Insert File", systemImage: "paperclip") { attaching = true }
+                .help("Add an image, PDF, video or any file to this note")
             Button(note.pinned ? "Unpin" : "Pin", systemImage: note.pinned ? "pin.fill" : "pin") {
                 model.library.togglePinned(note.path)
+            }
+            if note.kind == .html {
+                if mode != .preview {
+                    SnippetMenu(insert: insertSnippet)
+                }
+                if TemplateCatalog.shared.themeID(of: text) != nil {
+                    NoteStyleMenu(note: note)
+                }
             }
             ShareLink(item: note.url)
             Menu("More", systemImage: "ellipsis") {
@@ -199,11 +405,69 @@ struct NoteDetailView: View {
         }
     }
 
+    private var subpagesMenu: some View {
+        let trail = model.library.trail(of: note.path)
+        let subpages = model.library.subpages(of: note.path)
+        return Menu {
+            if !trail.isEmpty {
+                Section("Inside") {
+                    ForEach(trail.reversed()) { parent in
+                        Button(parent.title, systemImage: "arrow.turn.left.up") { open(parent.path) }
+                    }
+                }
+            }
+            if !subpages.isEmpty {
+                Section("Subpages") {
+                    ForEach(subpages) { page in
+                        Button(page.title, systemImage: "doc.text") { open(page.path) }
+                    }
+                }
+            }
+            Button("New Subpage", systemImage: "plus", action: newSubpage)
+        } label: {
+            Label(subpages.isEmpty ? "Subpages" : "\(subpages.count) Subpages", systemImage: "doc.on.doc")
+        }
+        .help("Pages inside this note")
+    }
+
+    private func open(_ path: String) {
+        saveNow()
+        model.openNote(path)
+    }
+
+    private func newSubpage() {
+        saveNow()
+        model.perform {
+            let page = try model.library.createSubpage(of: note.path)
+            model.openNote(page.path)
+            model.editRequestPath = nil
+        }
+    }
+
+    /// Links to other notes open them here; links to other files open in Quick Look.
+    private func openFile(_ url: URL) {
+        let root = model.library.root.standardizedFileURL.path(percentEncoded: false)
+        let target = url.standardizedFileURL
+        let path = target.path(percentEncoded: false)
+        if path.hasPrefix(root), let linked = model.library.note(at: Library.relativePath(of: target, root: model.library.root)) {
+            open(linked.path)
+        } else if FileManager.default.fileExists(atPath: path) {
+            quickLookURL = target
+        } else {
+            model.library.errorMessage = "That link points to a file that isn't there: \(target.lastPathComponent)"
+        }
+    }
+
+    private var openComments: Int {
+        model.library.comments(for: note.path).filter { !$0.resolved }.count
+    }
+
     private var availableModes: [Mode] {
         sizeClass == .compact ? [.preview, .edit] : Mode.allCases
     }
 
     private func load() {
+        model.library.rememberBaseline(note.path)
         let current = model.library.content(of: note)
         text = current
         savedText = current
@@ -217,6 +481,27 @@ struct NoteDetailView: View {
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else { return }
             saveNow()
+        }
+    }
+
+    private func saveWidgetState(id: String, json: String) {
+        guard note.kind == .html else { return }
+        pendingState[id] = json
+        if pageVersion == nil { pageVersion = note.file.modified }
+        stateTask?.cancel()
+        stateTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            let base = loaded ? text : model.library.content(of: note)
+            let updated = WidgetState.merge(pendingState, into: base)
+            pendingState = [:]
+            model.perform {
+                try model.library.save(updated, to: note.path)
+                text = updated
+                savedText = updated
+            }
+            ownStateSave = model.library.note(at: note.path)?.modified
+            stateTask = nil
         }
     }
 
@@ -288,16 +573,47 @@ struct NoteDetailView: View {
         }
     }
 
+    /// Copies files into the note's Attachments folder and shows them in the note.
     private func attach(_ urls: [URL]) {
-        var edit = editing
         model.perform {
+            var edit = editing
+            var html = text
+            let folder = note.url.deletingLastPathComponent()
+            var offset: Int? = mode == .preview ? nil : selection.flatMap { selection in
+                if case .selection(let range) = selection.indices { return range.lowerBound.utf16Offset(in: text) } else { return nil }
+            }
             for url in urls {
                 let path = try model.library.addAttachment(from: url, for: note)
-                let isImage = UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) ?? false
-                edit.insertAttachment(name: url.deletingPathExtension().lastPathComponent, relativePath: path, isImage: isImage)
+                let name = url.deletingPathExtension().lastPathComponent
+                let size = (try? folder.appending(path: path).resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+                let block = Embed.html(path: path, name: name, size: size)
+                switch note.kind {
+                case .markdown:
+                    if Embed.kind(ofExtension: url.pathExtension) == .image {
+                        edit.insertAttachment(name: name, relativePath: path, isImage: true)
+                    } else {
+                        edit.insertBlock(block)
+                    }
+                case .html:
+                    let before = (html as NSString).length
+                    html = Embed.insert(block, into: html, at: offset)
+                    if let current = offset { offset = current + (html as NSString).length - before }
+                }
             }
-            apply(edit)
+            if note.kind == .markdown { apply(edit) } else { text = html }
         }
+    }
+
+    private func insertSnippet(_ snippet: NoteSnippet) {
+        let length = (text as NSString).length
+        var offset: Int?
+        if let selection, case .selection(let range) = selection.indices {
+            offset = min(range.lowerBound.utf16Offset(in: text), length)
+        }
+        let result = TemplateCatalog.shared.insert(snippet, into: text, at: offset, themeID: StylePreferences.theme)
+        text = result.html
+        let cursor = String.Index(utf16Offset: min(result.cursor, (text as NSString).length), in: text)
+        selection = TextSelection(insertionPoint: cursor)
     }
 
     private func rename() {

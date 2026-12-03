@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, one-on-one">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "one-on-one",
+  "title": "One-on-One",
+  "category": "Work",
+  "symbol": "person.2",
+  "theme": "garden",
+  "description": "A 1:1 dashboard: energy and workload, growth goal, wins, topics, two-way feedback and follow-ups.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Maya / Jonah weekly 1:1" },
+    { "name": "person", "type": "string", "label": "Report", "hint": "The person being managed, full name" },
+    { "name": "manager", "type": "string", "label": "Manager", "hint": "The manager, full name" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Like Thu, Apr 15, 2027" },
+    { "name": "mood", "type": "string", "label": "Mood", "hint": "One or two words, like Energized" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "One sentence on how the week went" },
+    { "name": "energy", "type": "string", "label": "Energy", "hint": "How the report feels, out of 10, like 7/10" },
+    { "name": "workload", "type": "string", "label": "Workload", "hint": "How full their plate is, out of 10, like 8/10" },
+    { "name": "growth_goal", "type": "string", "label": "Growth goal", "hint": "Their current development goal, a few words" },
+    { "name": "goal_progress", "type": "string", "label": "Goal progress", "hint": "Percent done as a number, like 40" },
+    { "name": "next_date", "type": "string", "label": "Next 1:1", "hint": "Date as YYYY-MM-DD, or empty" },
+    { "name": "wins", "type": "list", "label": "Wins", "hint": "Each win as a short sentence" },
+    { "name": "topics", "type": "items", "label": "Topics", "fields": [
+      { "name": "topic", "type": "string", "label": "Topic", "hint": "A few words, like Promotion timeline" },
+      { "name": "notes", "type": "text", "label": "Notes", "hint": "What you talked about, one to three sentences" }
+    ] },
+    { "name": "feedback_for_report", "type": "text", "label": "Feedback for the report", "hint": "Feedback the manager gave, one or two sentences" },
+    { "name": "feedback_for_manager", "type": "text", "label": "Feedback for the manager", "hint": "Feedback the report gave, one or two sentences" },
+    { "name": "followups", "type": "items", "label": "Follow-ups", "fields": [
+      { "name": "task", "type": "string", "label": "Follow-up", "hint": "What to do, starting with a verb" },
+      { "name": "owner", "type": "string", "label": "Owner", "hint": "Who does it" }
+    ] }
+  ],
+  "sample": {
+    "title": "Jonah / Maya weekly 1:1",
+    "person": "Jonah Adeyemi",
+    "manager": "Maya Lindqvist",
+    "date": "Thu, Apr 15, 2027",
+    "mood": "Energized",
+    "energy": "8/10",
+    "workload": "7/10",
+    "growth_goal": "Lead a cross-team project",
+    "goal_progress": "40",
+    "next_date": "2027-04-22",
+    "summary": "A strong week: the onboarding redesign shipped and Jonah wants to take on more cross-team work.",
+    "wins": ["Shipped the new onboarding flow two days early", "Activation in the first cohort is up 9%", "Ran his first design critique for the growth squad"],
+    "topics": [
+      { "topic": "Staff designer path", "notes": "Talked through what scope looks like at the next level. Jonah wants a project that spans two teams before the autumn review." },
+      { "topic": "Hiring loop load", "notes": "Five interviews last week was too many. We'll cap it at three and add Priya to the panel rotation." },
+      { "topic": "Research budget", "notes": "Needs $2,400 for a round of paid usability tests in May. Maya will check with finance." }
+    ],
+    "feedback_for_report": "Your critique was focused and kind. Next time, send the agenda a day ahead so people come with sketches.",
+    "feedback_for_manager": "Decisions in the roadmap review felt rushed. A short written summary afterwards would help the team follow along.",
+    "followups": [
+      { "task": "Draft a one-page proposal for the cross-team project", "owner": "Jonah Adeyemi" },
+      { "task": "Ask finance about the May research budget", "owner": "Maya Lindqvist" },
+      { "task": "Update the interview rotation", "owner": "Maya Lindqvist" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">One-on-one{{#date}} · {{date}}{{/date}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{#person}}<li><b>Report</b> {{person}}</li>{{/person}}
+      {{#manager}}<li><b>Manager</b> {{manager}}</li>{{/manager}}
+    </ul>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Pulse" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?mood}}<div class="hn-card hn-stat"><span class="label">Mood</span><span class="value" style="font-size:1.9em">{{mood}}</span>{{#person}}<span class="note">{{person}}</span>{{/person}}</div>{{/mood}}
+      {{?energy}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:16px">
+        <div class="hn-ring good" data-value="{{energy}}" style="--size:68px"><b style="font-size:14px">{{energy}}</b></div>
+        <div class="hn-stat"><span class="label">Energy</span><span class="note">self-reported</span></div>
+      </div>
+      {{/energy}}
+      {{?workload}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:16px">
+        <div class="hn-ring" data-value="{{workload}}" style="--size:68px"><b style="font-size:14px">{{workload}}</b></div>
+        <div class="hn-stat"><span class="label">Workload</span><span class="note">how full the plate is</span></div>
+      </div>
+      {{/workload}}
+      {{?next_date}}<div class="hn-card hn-stat"><span class="label">Next 1:1</span><span class="value"><b data-countdown="{{next_date}}" style="font:inherit">—</b><small style="font-size:.4em;margin-left:6px;color:var(--hn-muted)">days</small></span><span class="note">{{next_date}}</span></div>{{/next_date}}
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?wins}}
+    <section class="hn-card w4" data-nav="Wins">
+      <div class="hn-tile-head"><h3>Wins</h3><span>Worth celebrating</span></div>
+      <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px">
+        {{#wins}}
+        <div class="hn-card soft" style="display:flex;flex-direction:column;gap:12px;padding:18px">
+          <span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:26px;line-height:1;color:var(--hn-accent)">0{{@n}}</span>
+          <span style="font-weight:600;line-height:1.4">{{.}}</span>
+        </div>
+        {{/wins}}
+      </div>
+    </section>
+    {{/wins}}
+    {{?growth_goal}}
+    <section class="hn-card w2" style="display:flex;flex-direction:column;gap:14px">
+      <div class="hn-tile-head" style="margin:0"><h3>Growth goal</h3>{{#goal_progress}}<span>{{goal_progress}}%</span>{{/goal_progress}}</div>
+      <p style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.45em;line-height:1.2;margin:0;flex:1">{{growth_goal}}</p>
+      {{#goal_progress}}<div class="hn-bar"><div class="track"><div class="fill" data-value="{{goal_progress}}"></div></div></div>{{/goal_progress}}
+    </section>
+    {{/growth_goal}}
+
+    {{?topics}}
+    <section class="hn-card w3" data-nav="Topics">
+      <div class="hn-tile-head"><h3>Topics</h3><span>Tap for notes</span></div>
+      {{#topics}}
+      <details class="hn-collapse" style="background:var(--hn-surface-2);border-color:transparent">
+        <summary><span class="hn-chip" style="font-size:12px;padding:2px 9px">{{@n}}</span>{{topic}}</summary>
+        <div class="body" style="color:var(--hn-muted)">{{notes}}</div>
+      </details>
+      {{/topics}}
+    </section>
+    {{/topics}}
+
+    {{?feedback_for_report}}
+    <section class="hn-card w3" data-nav="Feedback">
+      <div class="hn-tile-head"><h3>Feedback</h3><span>Both ways</span></div>
+      <div class="hn-tabs">
+        <div class="hn-tablist"><button>For {{person}}</button>{{?feedback_for_manager}}<button>For {{manager}}</button>{{/feedback_for_manager}}</div>
+        <div class="hn-tabpanel"><blockquote class="hn-quote" style="font-size:1.15em">{{feedback_for_report}}<cite>From {{manager}}</cite></blockquote></div>
+        {{?feedback_for_manager}}<div class="hn-tabpanel"><blockquote class="hn-quote" style="font-size:1.15em;border-left-color:var(--hn-accent-2)">{{feedback_for_manager}}<cite>From {{person}}</cite></blockquote></div>{{/feedback_for_manager}}
+      </div>
+    </section>
+    {{/feedback_for_report}}
+
+    {{?followups}}
+    <section class="hn-card w6" data-nav="Follow-ups">
+      <div class="hn-tile-head"><h3>Follow-ups</h3><span>Before next time</span></div>
+      <ul class="hn-checklist">
+        {{#followups}}
+        <li style="align-items:center;padding:12px 0;flex-wrap:wrap">
+          <input type="checkbox"><span style="flex:1 1 220px;font-weight:550">{{task}}</span>
+          {{#owner}}<span class="hn-person" style="gap:8px;font-size:14px;color:var(--hn-muted)"><span class="hn-avatar" style="width:26px;height:26px;font-size:10.5px">{{owner|initial}}</span>{{owner}}</span>{{/owner}}
+        </li>
+        {{/followups}}
+      </ul>
+    </section>
+    {{/followups}}
+  </div>
+</main>
+</body>
+</html>

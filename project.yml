@@ -1,11 +1,14 @@
 name: HTML Notes
+configs:
+  Debug: debug
+  Debug-Test: debug
+  Release: release
 options:
   bundleIdPrefix: com.luigiinred
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "26.0"
     macOS: "26.0"
-    visionOS: "26.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -24,15 +27,20 @@ targets:
     supportedDestinations: [iOS, macOS]
     sources:
       - path: "HTML Notes"
+      - path: Templates
+        type: folder
+        buildPhase: resources
     info:
       path: Config/Info.plist
       properties:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         NSLocalNetworkUsageDescription: "HTML Notes connects to your own sync server on the local network."
+        NSUserActivityTypes: [com.luigiinred.htmlnotes.viewNote]
     settings:
       base:
         PRODUCT_NAME: "HTML Notes"
+        PRODUCT_MODULE_NAME: HTML_Notes
         PRODUCT_BUNDLE_IDENTIFIER: com.luigiinred.htmlnotes
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "HTML Notes"
@@ -53,6 +61,14 @@ targets:
         "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
         "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": YES
         ENABLE_PREVIEWS: YES
+      configs:
+        Debug:
+          PRODUCT_NAME: "HTML Notes Preview"
+          PRODUCT_BUNDLE_IDENTIFIER: com.luigiinred.htmlnotes.preview
+          INFOPLIST_KEY_CFBundleDisplayName: "HTML Notes Preview"
+          ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon-Preview
+        Debug-Test:
+          PRODUCT_BUNDLE_IDENTIFIER: com.luigiinred.htmlnotes.test
   HTMLNotesTests:
     type: bundle.unit-test
     supportedDestinations: [macOS, iOS]
@@ -70,11 +86,37 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         "CODE_SIGN_IDENTITY[sdk=macosx*]": "-"
 schemes:
+  HTML Notes Preview:
+    build:
+      targets:
+        HTMLNotes: all
+        HTMLNotesTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug-Test
+      targets:
+        - HTMLNotesTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
   HTML Notes:
     build:
       targets:
         HTMLNotes: all
         HTMLNotesTests: [test]
+    run:
+      config: Release
     test:
+      config: Debug-Test
       targets:
         - HTMLNotesTests
+    profile:
+      config: Release
+    analyze:
+      config: Release
+    archive:
+      config: Release

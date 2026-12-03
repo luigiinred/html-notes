@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="money, subscriptions">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "subscriptions",
+  "title": "Subscriptions",
+  "category": "Money",
+  "symbol": "creditcard",
+  "theme": "mono",
+  "description": "Every service you pay for, with price, billing cycle and renewal dates on a calendar, plus your monthly total.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like My subscriptions" },
+    { "name": "total", "type": "string", "label": "Monthly total", "hint": "All services per month, like $86.40" },
+    { "name": "count", "type": "string", "label": "Services", "hint": "How many subscriptions, like 7" },
+    { "name": "yearly", "type": "string", "label": "Yearly total", "hint": "Like $1,037" },
+    { "name": "next", "type": "string", "label": "Next renewal", "hint": "The soonest renewal, like Spotify on Dec 4" },
+    { "name": "month", "type": "string", "label": "Calendar month", "hint": "Month to show renewals for, as YYYY-MM" },
+    { "name": "services", "type": "items", "label": "Services", "fields": [
+      { "name": "service", "type": "string", "label": "Service", "hint": "Like Spotify" },
+      { "name": "kind", "type": "string", "label": "Category", "hint": "Like Music, Video, Cloud or News" },
+      { "name": "price", "type": "string", "label": "Price", "hint": "Like $11.99" },
+      { "name": "cycle", "type": "string", "label": "Billed", "hint": "Monthly or Yearly" },
+      { "name": "renews", "type": "string", "label": "Renews", "hint": "Next renewal date as YYYY-MM-DD" },
+      { "name": "monthly", "type": "string", "label": "Per month", "hint": "Cost per month as a plain number; yearly price divided by 12" },
+      { "name": "drop", "type": "string", "label": "Cancel?", "hint": "yes if you plan to cancel it, otherwise empty" }
+    ] },
+    { "name": "cancel", "type": "list", "label": "Thinking of cancelling", "hint": "Services you might drop, with a short reason" }
+  ],
+  "sample": {
+    "title": "My subscriptions",
+    "total": "$94.36",
+    "count": "7",
+    "yearly": "$1,132",
+    "next": "Spotify on Dec 4",
+    "month": "2026-12",
+    "services": [
+      { "service": "Spotify Duo", "kind": "Music", "price": "$16.99", "cycle": "Monthly", "renews": "2026-12-04", "monthly": "16.99", "drop": "" },
+      { "service": "iCloud+ 2 TB", "kind": "Cloud", "price": "$9.99", "cycle": "Monthly", "renews": "2026-12-09", "monthly": "9.99", "drop": "" },
+      { "service": "Netflix Standard", "kind": "Video", "price": "$17.99", "cycle": "Monthly", "renews": "2026-12-12", "monthly": "17.99", "drop": "yes" },
+      { "service": "The Harbor Times", "kind": "News", "price": "$8.00", "cycle": "Monthly", "renews": "2026-12-15", "monthly": "8.00", "drop": "" },
+      { "service": "Climbing gym", "kind": "Fitness", "price": "$29.00", "cycle": "Monthly", "renews": "2026-12-20", "monthly": "29.00", "drop": "" },
+      { "service": "1Password Families", "kind": "Software", "price": "$59.88", "cycle": "Yearly", "renews": "2026-12-27", "monthly": "4.99", "drop": "" },
+      { "service": "Duolingo Super", "kind": "Learning", "price": "$83.99", "cycle": "Yearly", "renews": "2027-03-02", "monthly": "7.00", "drop": "yes" }
+    ],
+    "cancel": ["Netflix: we've watched one show since September", "Duolingo: the free tier is honestly enough"]
+  }
+}
+</script>
+</head>
+<body>
+<main class="hn-page">
+  <header class="hn-hero" style="border-bottom:2px solid var(--hn-line);padding-bottom:24px">
+    <p class="hn-eyebrow">Money / Subscriptions</p>
+    <h1 class="hn-title" style="font-size:clamp(40px,7vw,80px)">{{title}}</h1>
+  </header>
+
+  <section class="hn-section" style="margin-top:0">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));border:2px solid var(--hn-line);box-shadow:var(--hn-shadow);background:var(--hn-surface)">
+      {{#total}}<div class="hn-stat" style="padding:22px;border-right:2px solid var(--hn-line)"><span class="label">Per month</span><span class="value" style="font-size:clamp(34px,5vw,52px)">{{total}}</span></div>{{/total}}
+      {{#yearly}}<div class="hn-stat" style="padding:22px;border-right:2px solid var(--hn-line)"><span class="label">Per year</span><span class="value" style="font-size:clamp(34px,5vw,52px)">{{yearly}}</span></div>{{/yearly}}
+      {{#count}}<div class="hn-stat" style="padding:22px;border-right:2px solid var(--hn-line)"><span class="label">Services</span><span class="value" style="font-size:clamp(34px,5vw,52px)">{{count}}</span></div>{{/count}}
+      {{#next}}<div class="hn-stat" style="padding:22px;background:var(--hn-accent-2);color:var(--hn-accent-ink)"><span class="label" style="color:inherit;opacity:.8">Next renewal</span><span class="value" style="font-size:clamp(22px,2.8vw,28px);line-height:1.15">{{next}}</span></div>{{/next}}
+    </div>
+  </section>
+
+  {{?services}}
+  <div class="hn-bento">
+    <section class="hn-card w3" data-nav="Costs" style="padding:24px;min-width:0">
+      <div class="hn-tile-head"><h3>Monthly cost by service</h3><span>Yearly plans ÷ 12</span></div>
+      <div class="hn-donut-wrap">
+        <div class="hn-donut"><div><b>{{total}}</b><small>a month</small></div></div>
+        <ul class="hn-legend">{{#services}}<li data-value="{{monthly}}">{{service}} <span class="pct"></span></li>{{/services}}</ul>
+      </div>
+    </section>
+    <section class="hn-card w3" data-nav="Review" style="padding:24px;min-width:0">
+      <div class="hn-tile-head"><h3>Review</h3><span>Keep or cancel</span></div>
+      <ul class="hn-list">{{#services}}<li style="align-items:center"><span class="grow"><strong>{{service}}</strong> <span class="hn-muted" style="font-size:13px">{{kind}}</span></span>{{?drop}}<span class="hn-tag bad">Cancel</span>{{/drop}}{{^drop}}<span class="hn-tag good">Keep</span>{{/drop}}</li>{{/services}}</ul>
+      {{?cancel}}<details class="hn-collapse" style="margin-top:14px"><summary>Why cancel</summary><div class="body"><ul class="hn-bullets">{{#cancel}}<li>{{.}}</li>{{/cancel}}</ul></div></details>{{/cancel}}
+    </section>
+    <section class="w6" data-nav="Services" style="min-width:0">
+      <div class="hn-table-wrap" style="border-width:2px"><table class="hn-table">
+        <thead><tr><th>#</th><th>Service</th><th>Category</th><th class="num">Price</th><th>Billed</th><th>Renews</th></tr></thead>
+        <tbody>{{#services}}<tr><td class="hn-muted">{{@n}}</td><td><strong>{{service}}</strong></td><td><span class="hn-tag">{{kind}}</span></td><td class="num"><strong>{{price}}</strong></td><td>{{cycle}}</td><td style="white-space:nowrap">{{renews}}</td></tr>{{/services}}</tbody>
+        {{?total}}<tfoot><tr><td></td><td colspan="2">Monthly total</td><td class="num">{{total}}</td><td colspan="2"></td></tr></tfoot>{{/total}}
+      </table></div>
+    </section>
+    <section class="w6" data-nav="Renewals" style="min-width:0">
+      <ol class="hn-cal" data-month="{{month}}">{{#services}}<li data-date="{{renews}}">{{service}} · {{price}}</li>{{/services}}</ol>
+    </section>
+  </div>
+  {{/services}}
+</main>
+</body>
+</html>

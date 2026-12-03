@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, hiring, interview">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "interview-notes",
+  "title": "Interview Notes",
+  "category": "Work",
+  "symbol": "person.text.rectangle",
+  "theme": "paper",
+  "description": "A candidate dashboard: recommendation and overall score, a ratings chart, evidence per competency, strengths and concerns.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Priya Raman, product designer onsite" },
+    { "name": "candidate", "type": "string", "label": "Candidate", "hint": "Full name" },
+    { "name": "role", "type": "string", "label": "Role", "hint": "Like Senior product designer" },
+    { "name": "stage", "type": "string", "label": "Stage", "hint": "Like Phone screen or Onsite" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Like May 3, 2027" },
+    { "name": "interviewer", "type": "string", "label": "Interviewer", "hint": "Full name" },
+    { "name": "recommendation", "type": "string", "label": "Recommendation", "hint": "Strong hire, Hire, No hire or Strong no hire" },
+    { "name": "overall", "type": "string", "label": "Overall rating", "hint": "A number from 1 to 5" },
+    { "name": "decide_by", "type": "string", "label": "Decide by", "hint": "Hiring decision date as YYYY-MM-DD, or empty" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "Two or three sentences on your overall read" },
+    { "name": "scorecard", "type": "items", "label": "Scorecard", "fields": [
+      { "name": "competency", "type": "string", "label": "Competency", "hint": "Like Craft or Communication" },
+      { "name": "rating", "type": "string", "label": "Rating", "hint": "A number from 1 to 5" },
+      { "name": "evidence", "type": "string", "label": "Evidence", "hint": "One or two sentences of what you saw" }
+    ] },
+    { "name": "strengths", "type": "list", "label": "Strengths", "hint": "Each as a short phrase" },
+    { "name": "concerns", "type": "list", "label": "Concerns", "hint": "Each as a short phrase" }
+  ],
+  "sample": {
+    "title": "Priya Raman, product designer onsite",
+    "candidate": "Priya Raman",
+    "role": "Senior product designer",
+    "stage": "Onsite",
+    "date": "May 3, 2027",
+    "interviewer": "Grace Whitfield",
+    "recommendation": "Hire",
+    "overall": "4",
+    "decide_by": "2027-05-07",
+    "summary": "Priya's portfolio review was the strongest we've seen this quarter: clear problem framing and honest about what didn't work. Systems thinking was solid, though her collaboration examples leaned on one long-running team.",
+    "scorecard": [
+      { "competency": "Craft", "rating": "5", "evidence": "Pixel-level care in the checkout redesign, with a clear rationale for every state." },
+      { "competency": "Problem framing", "rating": "4", "evidence": "Reframed the whiteboard prompt around the user's job before sketching." },
+      { "competency": "Systems thinking", "rating": "4", "evidence": "Proposed tokens and a component split that would scale to our three apps." },
+      { "competency": "Collaboration", "rating": "3", "evidence": "Good examples with engineers; fewer with research or product partners." },
+      { "competency": "Communication", "rating": "4", "evidence": "Concise, visual, and handled pushback calmly." }
+    ],
+    "strengths": ["Exceptional visual and interaction craft", "Frames problems before solving them", "Comfortable presenting trade-offs"],
+    "concerns": ["Limited experience with ambiguous, early-stage work", "Hasn't worked closely with researchers"]
+  }
+}
+</script>
+</head>
+<body>
+<main class="hn-page">
+  <header class="hn-hero" style="display:flex;flex-wrap:wrap;gap:24px 32px;align-items:center">
+    {{#candidate}}<span class="hn-avatar" style="width:92px;height:92px;font-size:32px">{{candidate|initial}}</span>{{/candidate}}
+    <div style="flex:1 1 420px">
+      <p class="hn-eyebrow">Interview notes{{#stage}} · {{stage}}{{/stage}}</p>
+      <h1 class="hn-title" style="font-size:clamp(32px,5vw,52px)">{{title}}</h1>
+      <ul class="hn-meta">
+        {{#role}}<li><b>Role</b> {{role}}</li>{{/role}}
+        {{#date}}<li><b>Date</b> {{date}}</li>{{/date}}
+        {{#interviewer}}<li><b>Interviewer</b> {{interviewer}}</li>{{/interviewer}}
+      </ul>
+    </div>
+  </header>
+
+  <section class="hn-section" data-nav="Verdict" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?recommendation}}<div class="hn-card soft hn-stat"><span class="label">Recommendation</span><span class="value" style="color:var(--hn-accent)">{{recommendation}}</span>{{#interviewer}}<span class="note">from {{interviewer}}</span>{{/interviewer}}</div>{{/recommendation}}
+      {{?overall}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:16px">
+        <div class="hn-ring" data-value="{{overall}}/5" style="--size:68px"><b style="font-size:17px">{{overall}}</b></div>
+        <div class="hn-stat"><span class="label">Overall</span><span class="hn-rating" data-value="{{overall}}"></span></div>
+      </div>
+      {{/overall}}
+      {{?stage}}<div class="hn-card hn-stat"><span class="label">Stage</span><span class="value" style="font-size:1.8em">{{stage}}</span>{{#date}}<span class="note">{{date}}</span>{{/date}}</div>{{/stage}}
+      {{?decide_by}}<div class="hn-card hn-stat"><span class="label">Decide in</span><span class="value"><b data-countdown="{{decide_by}}" style="font:inherit">—</b><small style="font-size:.4em;margin-left:6px;color:var(--hn-muted)">days</small></span><span class="note">{{decide_by}}</span></div>{{/decide_by}}
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?summary}}
+    <section class="hn-card w6" data-nav="Summary" style="padding:clamp(22px,3vw,32px)">
+      <div class="hn-tile-head"><h3>Overall read</h3></div>
+      <p style="font-family:var(--hn-font-display);font-size:1.3em;line-height:1.45;margin:0;text-wrap:pretty">{{summary}}</p>
+    </section>
+    {{/summary}}
+    {{?scorecard}}
+    <section class="hn-card w2">
+      <div class="hn-tile-head"><h3>Ratings</h3><span>out of 5</span></div>
+      <div class="hn-chart" style="height:210px;gap:8px">
+        {{#scorecard}}<div><i data-value="{{rating}}"></i><span><b style="color:var(--hn-ink)">{{rating}}</b><br>{{@n}}</span></div>{{/scorecard}}
+      </div>
+    </section>
+    <section class="hn-card w4" data-nav="Scorecard">
+      <div class="hn-tile-head"><h3>Scorecard</h3><span>Tap a row for evidence</span></div>
+      {{#scorecard}}
+      <details class="hn-collapse" style="background:var(--hn-surface-2);border-color:transparent">
+        <summary><span class="hn-muted" style="font-weight:700;width:1.2em">{{@n}}</span><span style="flex:1">{{competency}}</span><span class="hn-rating" data-value="{{rating}}" style="font-size:1em;font-weight:400"></span></summary>
+        <div class="body hn-muted">{{evidence}}</div>
+      </details>
+      {{/scorecard}}
+    </section>
+    {{/scorecard}}
+
+    {{?strengths}}
+    <section class="hn-card w3" data-nav="Signals" style="border-top:3px solid var(--hn-good)">
+      <div class="hn-tile-head"><h3>Strengths</h3></div>
+      <ul class="hn-list">{{#strengths}}<li><span style="color:var(--hn-good);font-weight:700">+</span><span class="grow">{{.}}</span></li>{{/strengths}}</ul>
+    </section>
+    {{/strengths}}
+    {{?concerns}}
+    <section class="hn-card w3" style="border-top:3px solid var(--hn-bad)">
+      <div class="hn-tile-head"><h3>Concerns</h3></div>
+      <ul class="hn-list">{{#concerns}}<li><span style="color:var(--hn-bad);font-weight:700">−</span><span class="grow">{{.}}</span></li>{{/concerns}}</ul>
+    </section>
+    {{/concerns}}
+  </div>
+</main>
+</body>
+</html>

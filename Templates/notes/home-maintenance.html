@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="home, maintenance">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "home-maintenance",
+  "title": "Home Maintenance",
+  "category": "Food & Home",
+  "symbol": "wrench.and.screwdriver",
+  "theme": "studio",
+  "description": "Recurring jobs with when they were last done and when they're next due, trusted contractors and a seasonal checklist.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Name", "hint": "Like 14 Elm Street upkeep" },
+    { "name": "home", "type": "string", "label": "Home", "hint": "Like 1920s bungalow, 3 bed" },
+    { "name": "summary", "type": "text", "label": "Notes", "hint": "One sentence on what matters most this year, or empty" },
+    { "name": "done_this_year", "type": "string", "label": "Done this year", "hint": "Tasks done out of planned, like 14/22" },
+    { "name": "overdue", "type": "string", "label": "Overdue", "hint": "A number of overdue tasks, like 2" },
+    { "name": "spend", "type": "string", "label": "Spent this year", "hint": "Dollars, number only, like 1850" },
+    { "name": "costs", "type": "items", "label": "Spend by area", "fields": [
+      { "name": "category", "type": "string", "label": "Area", "hint": "Like HVAC, Plumbing or Yard" },
+      { "name": "amount", "type": "string", "label": "Spent", "hint": "Dollars, number only, like 420" }
+    ] },
+    { "name": "tasks", "type": "items", "label": "Recurring tasks", "fields": [
+      { "name": "task", "type": "string", "label": "Task", "hint": "Like Replace furnace filter" },
+      { "name": "area", "type": "string", "label": "Area", "hint": "Like HVAC, Kitchen or Yard" },
+      { "name": "frequency", "type": "string", "label": "How often", "hint": "Like Every 3 months" },
+      { "name": "last_done", "type": "string", "label": "Last done", "hint": "Like Jan 12" },
+      { "name": "next_due", "type": "string", "label": "Next due", "hint": "Like Apr 12" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Done, Scheduled, Due soon or Overdue" }
+    ] },
+    { "name": "contractors", "type": "items", "label": "Contractors", "fields": [
+      { "name": "trade", "type": "string", "label": "Trade", "hint": "Like Plumber or Electrician" },
+      { "name": "name", "type": "string", "label": "Name", "hint": "Person or company" },
+      { "name": "phone", "type": "string", "label": "Phone", "hint": "Phone number" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "Rate, last job or who referred them, or empty" }
+    ] },
+    { "name": "seasons", "type": "items", "label": "Seasonal checklist", "fields": [
+      { "name": "season", "type": "string", "label": "Season", "hint": "Spring, Summer, Fall or Winter" },
+      { "name": "chores", "type": "list", "label": "Chores", "hint": "Jobs for that season" }
+    ] }
+  ],
+  "sample": {
+    "title": "14 Elm Street upkeep",
+    "home": "1924 Craftsman bungalow · 3 bed",
+    "summary": "The roof is 18 years old, so this is the year to get it inspected and start saving for a replacement.",
+    "done_this_year": "14/22",
+    "overdue": "2",
+    "spend": "1850",
+    "costs": [
+      { "category": "HVAC", "amount": "540" }, { "category": "Plumbing", "amount": "610" }, { "category": "Exterior", "amount": "300" },
+      { "category": "Yard", "amount": "260" }, { "category": "Safety", "amount": "140" }
+    ],
+    "tasks": [
+      { "task": "Replace furnace filter", "area": "HVAC", "frequency": "Every 3 months", "last_done": "Jan 12", "next_due": "Apr 12", "status": "Due soon" },
+      { "task": "Test smoke and CO alarms", "area": "Safety", "frequency": "Monthly", "last_done": "Mar 1", "next_due": "Apr 1", "status": "Overdue" },
+      { "task": "Clean gutters", "area": "Exterior", "frequency": "Twice a year", "last_done": "Nov 3", "next_due": "May 1", "status": "Scheduled" },
+      { "task": "Flush water heater", "area": "Plumbing", "frequency": "Yearly", "last_done": "Jun 20", "next_due": "Jun 20", "status": "Overdue" },
+      { "task": "Service the AC", "area": "HVAC", "frequency": "Yearly, before summer", "last_done": "May 14", "next_due": "May 14", "status": "Scheduled" },
+      { "task": "Reseal the deck", "area": "Yard", "frequency": "Every 2 years", "last_done": "Aug 2025", "next_due": "Aug 2027", "status": "Done" }
+    ],
+    "contractors": [
+      { "trade": "Plumber", "name": "Rosa Delgado, Delgado Plumbing", "phone": "(503) 555-0148", "note": "Fixed the main line in 2025, fair rates" },
+      { "trade": "Electrician", "name": "Bright Spark Electric", "phone": "(503) 555-0193", "note": "Ask for Dev" },
+      { "trade": "HVAC", "name": "Northwest Comfort", "phone": "(503) 555-0122", "note": "Annual plan, $189" },
+      { "trade": "Roofer", "name": "Summit Roofing", "phone": "(503) 555-0176", "note": "Free inspection, referred by the Lees" }
+    ],
+    "seasons": [
+      { "season": "Spring", "chores": ["Clean gutters and downspouts", "Check roof for winter damage", "Service the lawn mower", "Wash windows and screens"] },
+      { "season": "Summer", "chores": ["Service the AC", "Reseal deck boards", "Check irrigation timers", "Trim trees off the roofline"] },
+      { "season": "Fall", "chores": ["Clean gutters again", "Book furnace tune-up", "Drain and store hoses", "Seal gaps around windows"] },
+      { "season": "Winter", "chores": ["Insulate exposed pipes", "Test the sump pump", "Check attic for leaks", "Restock ice melt"] }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Home maintenance{{#home}} · {{home}}{{/home}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <nav class="hn-toc" data-auto></nav>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{?done_this_year}}<div class="hn-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="hn-stat"><span class="label">Done this year</span><span class="value">{{done_this_year}}</span><span class="note">tasks</span></div><div class="hn-ring good" data-value="{{done_this_year}}" style="--size:72px"><small>done</small></div></div>{{/done_this_year}}
+      {{?overdue}}<div class="hn-card hn-stat"><span class="label">Overdue</span><span class="value" style="color:var(--hn-bad)">{{overdue}}</span><span class="note">need attention</span></div>{{/overdue}}
+      {{?spend}}<div class="hn-card hn-stat"><span class="label">Spent this year</span><span class="value">${{spend|number}}</span><span class="note">upkeep and repairs</span></div>{{/spend}}
+      {{?contractors}}<div class="hn-card hn-stat"><span class="label">On call</span><span style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">{{#contractors}}<span class="hn-tag">{{trade}}</span>{{/contractors}}</span></div>{{/contractors}}
+    </div>
+  </section>
+
+  {{?tasks}}
+  <section class="hn-section" data-nav="Tasks" style="margin-top:8px">
+    <h2 class="hn-h2">Recurring tasks</h2>
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))">
+      {{#tasks}}
+      <article class="hn-card" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          {{#area}}<span class="hn-tag">{{area}}</span>{{/area}}
+          {{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}
+        </div>
+        <div><div style="font-weight:700;font-size:1.15em;line-height:1.25">{{task}}</div>{{#frequency}}<div class="hn-muted" style="font-size:13px;margin-top:2px">↻ {{frequency}}</div>{{/frequency}}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:auto;border-top:1px solid var(--hn-line);padding-top:12px">
+          <div class="hn-stat"><span class="label">Last done</span><span style="font-weight:600">{{#last_done}}{{last_done}}{{/last_done}}{{^last_done}}–{{/last_done}}</span></div>
+          <div class="hn-stat"><span class="label" style="color:var(--hn-accent)">Next due</span><span style="font-weight:700;color:var(--hn-accent)">{{#next_due}}{{next_due}}{{/next_due}}{{^next_due}}–{{/next_due}}</span></div>
+        </div>
+      </article>
+      {{/tasks}}
+    </div>
+  </section>
+  {{/tasks}}
+
+  {{?costs}}
+  <div class="hn-bento">
+    <article class="hn-card w3">
+      <div class="hn-tile-head"><h3>Spend by area</h3><span>${{spend|number}} this year</span></div>
+      <div class="hn-donut-wrap">
+        <div class="hn-donut" style="--size:140px"><div><b>${{spend|number}}</b><small>spent</small></div></div>
+        <ul class="hn-legend">{{#costs}}<li data-value="{{amount}}">{{category}}<span class="amt">${{amount|number}}</span><span class="pct"></span></li>{{/costs}}</ul>
+      </div>
+    </article>
+    {{?seasons}}
+    <article class="hn-card soft w3" style="padding:20px 22px">
+      <div class="hn-tile-head"><h3>Seasonal checklist</h3><span>pick a season</span></div>
+      <div class="hn-tabs">
+        <div class="hn-tablist">{{#seasons}}<button>{{season}}</button>{{/seasons}}</div>
+        {{#seasons}}<div class="hn-tabpanel"><ul class="hn-checklist">{{#chores}}<li style="font-size:15px"><input type="checkbox"><span>{{.}}</span></li>{{/chores}}</ul></div>{{/seasons}}
+      </div>
+    </article>
+    {{/seasons}}
+  </div>
+  {{/costs}}
+
+    </div>
+  </section>
+  {{/seasons}}
+
+  {{?contractors}}
+  <section class="hn-section" data-nav="Contractors">
+    <h2 class="hn-h2">Who to call</h2>
+    <div class="hn-grid two">
+      {{#contractors}}
+      <div class="hn-card hn-person" style="align-items:flex-start">
+        <span class="hn-avatar" style="border-radius:var(--hn-radius);font-size:15px">{{trade|initial}}</span>
+        <div style="flex:1;min-width:0">
+          <p class="hn-eyebrow" style="margin:2px 0 4px">{{trade}}</p>
+          <div style="font-weight:650">{{name}}</div>
+          {{#phone}}<a href="tel:{{phone}}" style="font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums">{{phone}}</a>{{/phone}}
+          {{#note}}<div class="hn-muted" style="font-size:14px;margin-top:4px">{{note}}</div>{{/note}}
+        </div>
+      </div>
+      {{/contractors}}
+    </div>
+  </section>
+  {{/contractors}}
+</main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="people{{#relation}}, {{relation}}{{/relation}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "person-profile",
+  "title": "Person Profile",
+  "category": "Personal",
+  "symbol": "person.crop.circle",
+  "theme": "coastal",
+  "description": "A relationship card: how you met, birthday, family, what they love and notes from your conversations.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Name", "hint": "Their full name" },
+    { "name": "relation", "type": "string", "label": "Who they are", "hint": "Short, like College friend or Neighbor" },
+    { "name": "photo", "type": "image", "label": "Photo", "hint": "A picture of them, or empty" },
+    { "name": "birthday", "type": "string", "label": "Birthday", "hint": "Next birthday, like March 14, 2027, or empty" },
+    { "name": "location", "type": "string", "label": "Lives in", "hint": "City, or empty" },
+    { "name": "since", "type": "string", "label": "Known since", "hint": "Year you met, like 2021" },
+    { "name": "last", "type": "string", "label": "Last caught up", "hint": "Like Nov 26" },
+    { "name": "met", "type": "text", "label": "How you met", "hint": "One or two sentences" },
+    { "name": "family", "type": "items", "label": "Family", "fields": [
+      { "name": "who", "type": "string", "label": "Name", "hint": "A partner, child or pet's name" },
+      { "name": "role", "type": "string", "label": "Relation", "hint": "Like Wife, Son (7) or Dog" }
+    ] },
+    { "name": "likes", "type": "list", "label": "Loves", "hint": "Things they love, each a few words" },
+    { "name": "conversations", "type": "items", "label": "Conversation notes", "fields": [
+      { "name": "date", "type": "string", "label": "Date", "hint": "Like Nov 12" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "What you talked about, one or two sentences" }
+    ] },
+    { "name": "followups", "type": "list", "label": "Ask about next time", "hint": "Things to follow up on" }
+  ],
+  "sample": {
+    "title": "Marta Lindqvist",
+    "relation": "Friend from the climbing gym",
+    "photo": "",
+    "birthday": "March 14, 2027",
+    "location": "Portland, Oregon",
+    "since": "2021",
+    "last": "Nov 26",
+    "met": "We were paired up as belay partners at the Tuesday beginners' night in 2021 and have climbed together almost every week since.",
+    "family": [
+      { "who": "Jonas", "role": "Husband" },
+      { "who": "Elsa", "role": "Daughter (6)" },
+      { "who": "Pepper", "role": "Border collie" }
+    ],
+    "likes": ["Bouldering", "Cardamom buns", "Ursula K. Le Guin", "Night swims", "Sourdough experiments", "Bird podcasts"],
+    "conversations": [
+      { "date": "Nov 26", "note": "Elsa started ballet and refuses to wear anything but the purple leotard. Marta is training for the Smith Rock trip in spring." },
+      { "date": "Oct 30", "note": "Job interview at the design studio went well; second round next week. Nervous about the commute." },
+      { "date": "Sep 18", "note": "Back from Sweden; her grandmother turned 95 and danced at the party." }
+    ],
+    "followups": ["How did the second interview go?", "Smith Rock dates: are we carpooling?", "Send her the cardamom bun recipe from Linnea"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner" style="display:flex;align-items:flex-end;gap:clamp(18px,4vw,36px);flex-wrap:wrap">
+    {{?photo}}<img src="{{photo}}" alt="" style="width:clamp(110px,18vw,168px);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 6px color-mix(in srgb,currentColor 18%,transparent)">{{/photo}}
+    {{^photo}}<span class="hn-avatar" style="width:clamp(110px,18vw,168px);height:clamp(110px,18vw,168px);font-family:var(--hn-font-display);font-size:clamp(40px,6vw,62px);box-shadow:0 0 0 6px color-mix(in srgb,var(--hn-accent) 18%,transparent)">{{title|initial}}</span>{{/photo}}
+    <div style="flex:1;min-width:240px">
+      {{#relation}}<p class="hn-eyebrow">{{relation}}</p>{{/relation}}
+      <h1 class="hn-title" style="font-size:clamp(40px,7vw,80px)">{{title}}</h1>
+    </div>
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))">
+      {{#birthday}}<div class="hn-card hn-stat" style="min-width:0;padding:22px;background:var(--hn-accent);color:var(--hn-accent-ink);border:0"><span class="label" style="color:inherit;opacity:.75">Birthday in</span><span class="value"><b data-countdown="{{birthday}}">—</b><small style="font-size:.4em;opacity:.75"> days</small></span><span class="note" style="color:inherit;opacity:.8">{{birthday}}</span></div>{{/birthday}}
+      {{#since}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Known since</span><span class="value">{{since}}</span></div>{{/since}}
+      {{#last}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Last caught up</span><span class="value" style="font-size:1.9em">{{last}}</span></div>{{/last}}
+      {{#location}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Lives in</span><span class="value" style="font-size:1.4em;line-height:1.2">{{location}}</span></div>{{/location}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?met}}
+    <section class="hn-card soft w3" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>How we met</h3>{{#since}}<span>{{since}}</span>{{/since}}</div>
+      <p style="margin:0;font-family:var(--hn-font-display);font-size:1.2em;line-height:1.45">{{met}}</p>
+    </section>
+    {{/met}}
+    {{?family}}
+    <section class="hn-card w3" data-nav="Family" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Family</h3></div>
+      <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:14px">
+        {{#family}}<div class="hn-person" style="gap:10px"><span class="hn-avatar" style="width:40px;height:40px;font-size:14px;background:var(--hn-surface-2);color:var(--hn-accent)">{{who|initial}}</span><div><strong>{{who}}</strong><div class="hn-muted" style="font-size:13px">{{role}}</div></div></div>{{/family}}
+      </div>
+    </section>
+    {{/family}}
+    {{?likes}}
+    <section class="hn-card w3" data-nav="Loves" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Loves</h3><span>Gift and plan ideas</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">{{#likes}}<span class="hn-chip" style="font-size:14.5px;padding:7px 13px">{{.}}</span>{{/likes}}</div>
+    </section>
+    {{/likes}}
+    {{?followups}}
+    <section class="hn-card w3" data-nav="Ask about" style="min-width:0;padding:24px;border:2px solid var(--hn-accent)">
+      <div class="hn-tile-head"><h3>Ask about next time</h3></div>
+      <ul class="hn-checklist">{{#followups}}<li><input type="checkbox"><span>{{.}}</span></li>{{/followups}}</ul>
+    </section>
+    {{/followups}}
+    {{?conversations}}
+    <section class="hn-card w6" data-nav="Conversations" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Conversations</h3><span>Most recent first</span></div>
+      <ol class="hn-timeline">{{#conversations}}<li><div class="when">{{date}}</div><div style="margin-top:4px">{{note}}</div></li>{{/conversations}}</ol>
+    </section>
+    {{/conversations}}
+  </div>
+</main>
+</body>
+</html>

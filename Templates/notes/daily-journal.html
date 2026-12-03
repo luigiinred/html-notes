@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="journal{{#mood}}, {{mood}}{{/mood}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "daily-journal",
+  "title": "Daily Journal",
+  "category": "Personal",
+  "symbol": "book.closed",
+  "theme": "paper",
+  "description": "Today at a glance: mood, energy and sleep, then gratitude, highlights, reflection and tomorrow's intentions.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Headline", "hint": "A short headline for the day, like Rain and a long walk" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Like Thursday, December 3, 2026" },
+    { "name": "photo", "type": "image", "label": "Photo of the day", "hint": "A picture from today, or empty" },
+    { "name": "mood", "type": "string", "label": "Mood", "hint": "One or two words, like Calm or Restless" },
+    { "name": "energy", "type": "string", "label": "Energy", "hint": "A number from 1 to 10" },
+    { "name": "sleep", "type": "string", "label": "Sleep", "hint": "Hours slept, like 7.5" },
+    { "name": "steps", "type": "string", "label": "Steps", "hint": "Like 8,400, or empty" },
+    { "name": "gratitude", "type": "list", "label": "Grateful for", "hint": "Three small things, each a short phrase" },
+    { "name": "highlights", "type": "items", "label": "Highlights", "fields": [
+      { "name": "when", "type": "string", "label": "When", "hint": "Like Morning, Noon or 18:30" },
+      { "name": "moment", "type": "string", "label": "Moment", "hint": "What happened, in one sentence" }
+    ] },
+    { "name": "reflection", "type": "text", "label": "Reflection", "hint": "A few honest sentences about the day" },
+    { "name": "line", "type": "string", "label": "Line to keep", "hint": "A sentence worth remembering from today, or empty" },
+    { "name": "intentions", "type": "list", "label": "Tomorrow's intentions", "hint": "Two to four small things for tomorrow" }
+  ],
+  "sample": {
+    "title": "Fog on the river, and a slow good day",
+    "date": "Thursday, December 3, 2026",
+    "photo": "",
+    "mood": "Content",
+    "energy": "7",
+    "sleep": "7.5",
+    "steps": "9,240",
+    "gratitude": ["The first coffee, drunk standing at the window", "Ines calling just to say hi", "Finally finishing the bookshelf"],
+    "highlights": [
+      { "when": "7:10", "moment": "Walked to the bridge before work; the whole river had vanished into fog." },
+      { "when": "Noon", "moment": "Lunch with Theo at the noodle place; we laughed about the office plant saga." },
+      { "when": "16:00", "moment": "Shipped the draft I'd been avoiding all week. It was fine. It was better than fine." },
+      { "when": "Evening", "moment": "Soup, a candle and two chapters of the new novel." }
+    ],
+    "reflection": "I noticed how much lighter I felt once the draft was out the door. The dread was bigger than the task. I want to remember that the next time I'm circling something for days.\nAlso: walking first thing, without my phone, changes the whole shape of the morning.",
+    "line": "The dread was bigger than the task.",
+    "intentions": ["Walk to the bridge again, phone at home", "Reply to Marta about the weekend", "Stretch for ten minutes before bed"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short{{?photo}} photo{{/photo}}">
+  {{?photo}}<img class="hn-masthead-img" src="{{photo}}" alt="">{{/photo}}
+  <div class="inner">
+    <p class="hn-eyebrow">Journal · {{date}}</p>
+    <h1 class="hn-title" style="font-size:clamp(38px,6.5vw,76px)">{{title}}</h1>
+    {{?line}}<p class="hn-lede" style="font-family:var(--hn-font-display);font-style:italic">“{{line}}”</p>{{/line}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{#mood}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Mood</span><span class="value" style="font-size:2em">{{mood}}</span><span class="note">How today felt</span></div>{{/mood}}
+      {{#energy}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:18px"><div class="hn-ring" data-value="{{energy}}/10" style="--size:84px"><b>{{energy}}</b><small>of 10</small></div><div class="hn-stat"><span class="label">Energy</span><span class="note">Self-rated</span></div></div>{{/energy}}
+      {{#sleep}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Sleep</span><span class="value">{{sleep}}h</span><div class="hn-bar" style="margin-top:6px"><div class="track" style="height:6px"><div class="fill" data-value="{{sleep}}/9"></div></div></div></div>{{/sleep}}
+      {{#steps}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Steps</span><span class="value">{{steps}}</span><span class="note">On foot today</span></div>{{/steps}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?gratitude}}
+    <section class="hn-card soft w3" data-nav="Grateful" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Grateful for</h3><span>Three good things</span></div>
+      <ol class="hn-list">{{#gratitude}}<li style="align-items:center"><span class="lead" style="min-width:1.6em;font-family:var(--hn-font-display);font-size:1.6em;line-height:1;font-weight:400">{{@n}}</span><span class="grow" style="font-family:var(--hn-font-display);font-size:1.15em;line-height:1.3">{{.}}</span></li>{{/gratitude}}</ol>
+    </section>
+    {{/gratitude}}
+
+    {{?highlights}}
+    <section class="hn-card w3 h2" data-nav="Moments" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>The day in moments</h3><span>Timeline</span></div>
+      <ol class="hn-timeline">{{#highlights}}<li><div class="when">{{when}}</div><div style="margin-top:2px">{{moment}}</div></li>{{/highlights}}</ol>
+    </section>
+    {{/highlights}}
+
+    {{?intentions}}
+    <section class="hn-card w3" data-nav="Tomorrow" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Tomorrow</h3><span>Small intentions</span></div>
+      <ul class="hn-checklist">{{#intentions}}<li><input type="checkbox"><span>{{.}}</span></li>{{/intentions}}</ul>
+    </section>
+    {{/intentions}}
+
+    {{?reflection}}
+    <section class="hn-card w6" data-nav="Reflection" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Reflection</h3><span>Written at night</span></div>
+      <p style="margin:0;font-family:var(--hn-font-display);font-size:1.18em;line-height:1.65;max-width:72ch">{{reflection}}</p>
+    </section>
+    {{/reflection}}
+  </div>
+</main>
+</body>
+</html>

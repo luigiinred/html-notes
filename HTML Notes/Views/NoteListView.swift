@@ -19,9 +19,19 @@ struct NoteListView: View {
     }
 
     var body: some View {
+        if case .examples(let set) = scope {
+            ExampleListView(set: set)
+        } else if scope == .openItems {
+            OpenItemsView()
+        } else {
+            notesList
+        }
+    }
+
+    private var notesList: some View {
         @Bindable var model = model
         let sections = sections
-        List(selection: $model.selectedNotePath) {
+        return List(selection: $model.selectedNotePath) {
             ForEach(sections) { section in
                 Section(section.title) {
                     ForEach(section.notes) { note in
@@ -82,6 +92,7 @@ struct NoteListView: View {
             Menu {
                 Button("Markdown Note", systemImage: NoteKind.markdown.symbol) { model.createNote(.markdown) }
                 Button("HTML Note", systemImage: NoteKind.html.symbol) { model.createNote(.html) }
+                Button("From Template…", systemImage: "square.grid.2x2") { model.showTemplates = true }
                 Divider()
                 Button("Import Files…", systemImage: "square.and.arrow.down") { importing = true }
             } label: {

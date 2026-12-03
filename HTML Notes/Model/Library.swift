@@ -21,8 +21,17 @@ final class Library {
 
     @ObservationIgnored private var isScanning = false
 
-    init(root: URL) {
+    @ObservationIgnored let history: VersionHistory
+    private(set) var historyRevision = 0
+
+    private(set) var openItems: [NoteItem] = []
+    @ObservationIgnored private var itemCache: [String: (modified: Date, items: [NoteItem])] = [:]
+    @ObservationIgnored private var itemsTask: Task<Void, Never>?
+    @ObservationIgnored private var itemsPending = false
+
+    init(root: URL, historyBase: URL? = nil) {
         self.root = root
+        history = VersionHistory(libraryRoot: root, base: historyBase)
     }
 
     // MARK: Loading
@@ -48,6 +57,12 @@ final class Library {
     }
 
     private func apply(files: [String: NoteFile], folders: [String], metadata: LibraryMetadata) {
+        var recorded = false
+        for (path, file) in files {
+            guard let old = self.files[path], old.modified != file.modified, let text = Library.readText(file.url) else { continue }
+            recorded = history.record(text, path: path, source: .outside) || recorded
+        }
+        if recorded { historyRevision += 1 }
         var changed = false
         if files != self.files { self.files = files; changed = true }
         if folders != self.folders { self.folders = folders }
@@ -57,6 +72,38 @@ final class Library {
 
     private func rebuildNotes() {
         notes = files.values.map { Note(file: $0, meta: metadata.notes[$0.path] ?? NoteMeta()) }
+        refreshItems()
+    }
+
+    /// Re-reads checklist and task items from HTML notes whose files changed, off the main thread.
+    private func refreshItems() {
+        guard itemsTask == nil else { itemsPending = true; return }
+        let stale = files.values.filter { $0.kind == .html && itemCache[$0.path]?.modified != $0.modified }
+        let current = Set(files.keys)
+        let gone = itemCache.keys.filter { !current.contains($0) }
+        guard !stale.isEmpty || !gone.isEmpty else { return }
+        itemsTask = Task {
+            let read = await Task.detached(priority: .utility) {
+                stale.map { file in (file.path, file.modified, NoteItems.items(in: Library.readText(file.url) ?? "", path: file.path)) }
+            }.value
+            gone.forEach { itemCache[$0] = nil }
+            for (path, modified, items) in read { itemCache[path] = (modified, items) }
+            openItems = itemCache.values.flatMap { $0.items.filter { !$0.done } }
+                .sorted { ($0.due ?? "~", $0.path, $0.widget, $0.position) < ($1.due ?? "~", $1.path, $1.widget, $1.position) }
+            itemsTask = nil
+            if itemsPending { itemsPending = false; refreshItems() }
+        }
+    }
+
+    /// Waits until open items reflect the files the library knows about.
+    func itemsSettled() async {
+        while let task = itemsTask { await task.value }
+    }
+
+    func setDone(_ item: NoteItem, _ done: Bool) throws {
+        guard let note = note(at: item.path) else { throw LibraryError.missing }
+        guard let updated = NoteItems.setting(item, done: done, in: content(of: note)) else { throw LibraryError.itemChanged }
+        try save(updated, to: item.path)
     }
 
     func note(at path: String) -> Note? {
@@ -84,10 +131,11 @@ final class Library {
         case .all: notes
         case .pinned: notes.filter(\.pinned)
         case .recents: notes.filter { now.timeIntervalSince($0.modified) < 7 * 86_400 }
-        case .folder(let path): notes.filter { $0.folder == path || $0.folder.hasPrefix(path + "/") }
+        case .folder(let path): notes.filter { $0.folder == path || $0.folder.hasPrefix(path + "/") || $0.path == page(forFolder: path)?.path }
         case .tag(let tag): notes.filter { $0.tags.contains(tag) }
         case .collection(let id): notes.filter { $0.meta.collectionIDs.contains(id) }
         case .kind(let kind): notes.filter { $0.kind == kind }
+        case .examples, .openItems: []
         }
     }
 
@@ -96,10 +144,12 @@ final class Library {
         case .all: "All Notes"
         case .pinned: "Pinned"
         case .recents: "Recents"
-        case .folder(let path): (path as NSString).lastPathComponent
+        case .folder(let path): page(forFolder: path)?.title ?? (path as NSString).lastPathComponent
         case .tag(let tag): "#\(tag)"
         case .collection(let id): metadata.collections.first { $0.id == id }?.name ?? "Collection"
         case .kind(let kind): kind.title
+        case .examples(let set): set.title
+        case .openItems: "Open Items"
         }
     }
 
@@ -116,9 +166,25 @@ final class Library {
         return try reload(path: Library.relativePath(of: fileURL, root: root))
     }
 
-    func save(_ text: String, to path: String) throws {
-        try Library.coordinatedWrite(Data(text.utf8), to: url(for: path))
+    func save(_ text: String, to path: String, source: NoteVersion.Source = .you) throws {
+        let fileURL = url(for: path)
+        if history.versions(for: path).isEmpty, let before = Library.readText(fileURL), before != text {
+            history.record(before, path: path, source: .original)
+        }
+        try Library.coordinatedWrite(Data(text.utf8), to: fileURL)
+        if history.record(text, path: path, source: source) { historyRevision += 1 }
         try reload(path: path)
+    }
+
+    /// Keeps the text a note had when it was first opened, so the first change can be undone.
+    func rememberBaseline(_ path: String) {
+        guard history.versions(for: path).isEmpty, let text = Library.readText(url(for: path)) else { return }
+        if history.record(text, path: path, source: .original) { historyRevision += 1 }
+    }
+
+    func restore(_ version: NoteVersion, of path: String) throws {
+        guard let text = history.text(of: version, path: path) else { throw LibraryError.missing }
+        try save(text, to: path, source: .restore)
     }
 
     @discardableResult
@@ -133,7 +199,12 @@ final class Library {
         }
         guard name != note.file.fileName else { return try reload(path: path) }
         let destination = Library.uniqueURL(in: note.url.deletingLastPathComponent(), base: name, ext: note.url.pathExtension)
-        return try moveFile(from: path, to: destination)
+        let moved = try moveFile(from: path, to: destination)
+        let children = Library.subpageFolder(of: path)
+        if folders.contains(children) {
+            _ = try renameFolder(children, to: destination.deletingPathExtension().lastPathComponent)
+        }
+        return moved
     }
 
     @discardableResult
@@ -147,9 +218,13 @@ final class Library {
     }
 
     func delete(_ path: String) throws {
+        let children = Library.subpageFolder(of: path)
+        if folders.contains(children) { try deleteFolder(children) }
         try Library.removeItem(at: url(for: path))
+        history.remove(path)
         files[path] = nil
         metadata.notes[path] = nil
+        metadata.comments[path] = nil
         try saveMetadata()
         rebuildNotes()
     }
@@ -178,9 +253,13 @@ final class Library {
     private func moveFile(from path: String, to destination: URL) throws -> Note {
         try Library.coordinatedMove(from: url(for: path), to: destination)
         let newPath = Library.relativePath(of: destination, root: root)
+        history.move(from: path, to: newPath)
         files[path] = nil
-        if let meta = metadata.notes.removeValue(forKey: path) {
+        let meta = metadata.notes.removeValue(forKey: path)
+        let comments = metadata.comments.removeValue(forKey: path)
+        if meta != nil || comments != nil {
             metadata.notes[newPath] = meta
+            metadata.comments[newPath] = comments
             try saveMetadata()
         }
         return try reload(path: newPath)
@@ -217,6 +296,9 @@ final class Library {
         let destination = Library.uniqueURL(in: source.deletingLastPathComponent(), base: TextTools.sanitizedFileName(name), ext: nil)
         try Library.coordinatedMove(from: source, to: destination)
         let newPath = Library.relativePath(of: destination, root: root)
+        for file in files.keys where file.hasPrefix(path + "/") {
+            history.move(from: file, to: newPath + file.dropFirst(path.count))
+        }
         remapMetadata(prefix: path, to: newPath)
         try saveMetadata()
         refreshNow()
@@ -226,6 +308,7 @@ final class Library {
     func deleteFolder(_ path: String) throws {
         try Library.removeItem(at: url(for: path, isDirectory: true))
         metadata.notes = metadata.notes.filter { !($0.key.hasPrefix(path + "/")) }
+        metadata.comments = metadata.comments.filter { !($0.key.hasPrefix(path + "/")) }
         try saveMetadata()
         refreshNow()
     }
@@ -240,6 +323,11 @@ final class Library {
             }
         }
         metadata.notes = remapped
+        var comments: [String: [NoteComment]] = [:]
+        for (key, value) in metadata.comments {
+            comments[key.hasPrefix(prefix + "/") ? newPrefix + key.dropFirst(prefix.count) : key] = value
+        }
+        metadata.comments = comments
     }
 
     // MARK: Metadata
@@ -300,6 +388,17 @@ final class Library {
         rebuildNotes()
     }
 
+    /// The one way to change comment threads; saves the sidecar file.
+    func changeComments(_ change: (inout [String: [NoteComment]]) -> Void) {
+        change(&metadata.comments)
+        persistMetadata()
+    }
+
+    func changeMetadata(_ change: (inout LibraryMetadata) -> Void) {
+        change(&metadata)
+        persistMetadata()
+    }
+
     private func persistMetadata() {
         do { try saveMetadata() } catch { errorMessage = error.localizedDescription }
     }
@@ -316,10 +415,12 @@ final class Library {
 
 enum LibraryError: LocalizedError {
     case missing
+    case itemChanged
 
     var errorDescription: String? {
         switch self {
         case .missing: "The note couldn't be found. It may have been moved or deleted outside the app."
+        case .itemChanged: "That item changed in its note. Open the note to check it off there."
         }
     }
 }

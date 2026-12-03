@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="gifts">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "gift-ideas",
+  "title": "Gift Ideas",
+  "category": "Personal",
+  "symbol": "gift",
+  "theme": "sunset",
+  "description": "Everyone you're shopping for, with ideas, budget, occasion and whether it's bought yet.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Holiday gifts 2026" },
+    { "name": "season", "type": "string", "label": "Season", "hint": "Like December 2026, or empty" },
+    { "name": "budget", "type": "string", "label": "Total budget", "hint": "Plain number, like 600" },
+    { "name": "spent", "type": "string", "label": "Spent so far", "hint": "Plain number, like 310" },
+    { "name": "next", "type": "string", "label": "Next occasion", "hint": "Date of the soonest one, like 2026-12-14" },
+    { "name": "people", "type": "items", "label": "People", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Their first name, or first and last" },
+      { "name": "relation", "type": "string", "label": "Relation", "hint": "Like Sister or Coworker" },
+      { "name": "occasion", "type": "string", "label": "Occasion", "hint": "Like Christmas or Birthday" },
+      { "name": "date", "type": "string", "label": "Date", "hint": "Like Dec 25, or empty" },
+      { "name": "spend", "type": "string", "label": "Budget", "hint": "Plain number, like 80" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "To do, In progress or Done" },
+      { "name": "ideas", "type": "list", "label": "Ideas", "hint": "Two to four specific gift ideas" }
+    ] },
+    { "name": "notes", "type": "list", "label": "Notes", "hint": "Reminders, like order by Dec 15, or empty" }
+  ],
+  "sample": {
+    "title": "Holiday gifts 2026",
+    "season": "December 2026",
+    "budget": "640",
+    "spent": "325",
+    "next": "2026-12-14",
+    "people": [
+      { "name": "Ines Duarte", "relation": "Sister", "occasion": "Christmas", "date": "Dec 25", "spend": "120", "status": "Done", "ideas": ["Linen apron from the Porto shop she loved", "Pottery class for two", "Good olive oil set"] },
+      { "name": "Theo Marsh", "relation": "Best friend", "occasion": "Birthday", "date": "Dec 14", "spend": "80", "status": "To do", "ideas": ["Vinyl of the Tallis Scholars album", "Climbing gym day pass bundle"] },
+      { "name": "Grandma Rosa", "relation": "Grandmother", "occasion": "Christmas", "date": "Dec 25", "spend": "90", "status": "Done", "ideas": ["Framed print of the old farmhouse photo", "Large-print crossword book"] },
+      { "name": "Kai Nakamura", "relation": "Partner", "occasion": "Christmas", "date": "Dec 25", "spend": "200", "status": "In progress", "ideas": ["Weekend at the cabin in Hood River", "Japanese chef's knife", "Wool socks, the good ones"] },
+      { "name": "Priya Raman", "relation": "Running buddy", "occasion": "Secret Santa", "date": "Dec 18", "spend": "30", "status": "Done", "ideas": ["Reflective running vest"] }
+    ],
+    "notes": ["Order the print by December 10 for framing", "Ask Kai's brother about the knife size", "Wrapping paper: get the brown kraft roll"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Gift ideas{{#season}} · {{season}}{{/season}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))">
+      {{#budget}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{spent}}/{{budget}}" style="--size:88px"><b>${{spent|number}}</b><small>spent</small></div><div class="hn-stat"><span class="label">Budget</span><span class="value" style="font-size:1.6em">${{budget|number}}</span></div></div>{{/budget}}
+      {{#next}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Next occasion in</span><span class="value"><b data-countdown="{{next}}">—</b><small style="font-size:.4em;color:var(--hn-muted)"> days</small></span><span class="note">{{next}}</span></div>{{/next}}
+      {{?people}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Status</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">{{#people}}<span class="hn-tag" data-status="{{status}}" title="{{name}}">{{name|initial}} · {{status}}</span>{{/people}}</div></div>{{/people}}
+    </div>
+  </section>
+
+  {{?people}}
+  <div class="hn-bento">
+    <section class="hn-card w3" data-nav="Budget" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Budget by person</h3>{{#budget}}<span>${{budget|number}} total</span>{{/budget}}</div>
+      <div class="hn-donut-wrap">
+        <div class="hn-donut"><div><b>${{spent|number}}</b><small>spent</small></div></div>
+        <ul class="hn-legend">{{#people}}<li data-value="{{spend}}">{{name}} <span class="amt">${{spend|number}}</span><span class="pct"></span></li>{{/people}}</ul>
+      </div>
+    </section>
+    <section class="hn-card w3" data-nav="Overview" style="min-width:0;padding:0;overflow:hidden">
+      <div class="hn-tile-head" style="padding:24px 24px 0"><h3>At a glance</h3><span>Who, when, status</span></div>
+      <table class="hn-table">
+        <tbody>{{#people}}<tr><td><strong>{{name}}</strong><div class="hn-muted" style="font-size:13px">{{occasion}}{{#date}} · {{date}}{{/date}}</div></td><td class="num">${{spend|number}}</td><td style="text-align:right"><span class="hn-tag" data-status="{{status}}">{{status}}</span></td></tr>{{/people}}</tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="hn-section" data-nav="People">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))">
+      {{#people}}
+      <article class="hn-card" style="min-width:0;padding:20px 22px;display:flex;flex-direction:column;gap:12px">
+        <div class="hn-person">
+          <span class="hn-avatar">{{name|initial}}</span>
+          <div style="min-width:0;flex:1"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-weight:700;font-size:1.1em">{{name}}</span>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</div><div class="hn-muted" style="font-size:13.5px">{{relation}}{{#occasion}} · {{occasion}}{{/occasion}}</div></div>
+        </div>
+        <ul class="hn-checklist">{{#ideas}}<li><input type="checkbox"><span>{{.}}</span></li>{{/ideas}}</ul>
+        {{#spend}}<div class="hn-muted" style="font-size:13px;margin-top:auto">Up to <strong style="color:var(--hn-ink)">${{spend|number}}</strong>{{#date}} · by {{date}}{{/date}}</div>{{/spend}}
+      </article>
+      {{/people}}
+    </div>
+  </section>
+  {{/people}}
+
+  {{?notes}}
+  <div class="hn-callout"><span class="icon">✦</span><div><strong>Don't forget</strong><ul class="hn-bullets">{{#notes}}<li>{{.}}</li>{{/notes}}</ul></div></div>
+  {{/notes}}
+</main>
+</body>
+</html>

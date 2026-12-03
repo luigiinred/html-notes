@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="travel, road trip">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "road-trip",
+  "title": "Road Trip",
+  "category": "Travel & Events",
+  "symbol": "car",
+  "theme": "mono",
+  "description": "A roadbook dashboard: miles, hours and nights up top, a chart of every leg, the route, stays, playlist and snacks.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Trip", "hint": "Like Pacific Coast Highway" },
+    { "name": "route", "type": "string", "label": "Route", "hint": "Start to finish, like San Francisco → San Diego" },
+    { "name": "starts", "type": "string", "label": "Start date", "hint": "Full date, like August 14, 2027" },
+    { "name": "dates", "type": "string", "label": "Dates", "hint": "Like Aug 14 – 19" },
+    { "name": "distance", "type": "string", "label": "Total miles", "hint": "A number, like 548" },
+    { "name": "drive_time", "type": "string", "label": "Total driving", "hint": "Like 12 h 10 m" },
+    { "name": "nights", "type": "string", "label": "Nights", "hint": "A number, like 5" },
+    { "name": "photo", "type": "image", "label": "Cover photo", "hint": "A photo of the road or the car, or empty" },
+    { "name": "legs", "type": "items", "label": "Legs", "fields": [
+      { "name": "from", "type": "string", "label": "From", "hint": "Starting town" },
+      { "name": "to", "type": "string", "label": "To", "hint": "Ending town" },
+      { "name": "miles", "type": "string", "label": "Miles", "hint": "A number, like 120" },
+      { "name": "hours", "type": "string", "label": "Drive time", "hint": "Like 2 h 40 m" },
+      { "name": "stop", "type": "string", "label": "Worth a stop", "hint": "A viewpoint, diner or detour on the way, or empty" }
+    ] },
+    { "name": "stays", "type": "items", "label": "Stays", "fields": [
+      { "name": "night", "type": "string", "label": "Night", "hint": "Like Thu, Aug 14" },
+      { "name": "place", "type": "string", "label": "Place", "hint": "Hotel, campsite or friend's house, and town" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Booked, Confirmed or To find" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "Check-in time or booking code, or empty" }
+    ] },
+    { "name": "playlist", "type": "list", "label": "Playlist", "hint": "Songs as Artist – Title" },
+    { "name": "snacks", "type": "list", "label": "Snacks and supplies", "hint": "Things for the car" }
+  ],
+  "sample": {
+    "title": "Pacific Coast Highway",
+    "route": "San Francisco → San Diego",
+    "starts": "August 14, 2027",
+    "dates": "Aug 14 – 19",
+    "distance": "548",
+    "drive_time": "12 h 10 m",
+    "nights": "5",
+    "photo": "",
+    "legs": [
+      { "from": "San Francisco", "to": "Monterey", "miles": "120", "hours": "2 h 30 m", "stop": "Pigeon Point lighthouse and pie in Pescadero" },
+      { "from": "Monterey", "to": "Big Sur", "miles": "30", "hours": "50 m", "stop": "Bixby Bridge pull-out at sunset" },
+      { "from": "Big Sur", "to": "San Luis Obispo", "miles": "110", "hours": "3 h", "stop": "Elephant seals at Piedras Blancas" },
+      { "from": "San Luis Obispo", "to": "Santa Barbara", "miles": "95", "hours": "1 h 45 m", "stop": "Solvang for Danish pastries" },
+      { "from": "Santa Barbara", "to": "Los Angeles", "miles": "95", "hours": "2 h", "stop": "Swim at El Matador beach" },
+      { "from": "Los Angeles", "to": "San Diego", "miles": "98", "hours": "2 h 5 m", "stop": "Fish tacos in Encinitas" }
+    ],
+    "stays": [
+      { "night": "Sat, Aug 14", "place": "Monterey Hostel, Cannery Row", "status": "Booked", "note": "Check-in after 4 pm" },
+      { "night": "Sun, Aug 15", "place": "Kirk Creek campsite, Big Sur", "status": "Booked", "note": "Site 12 · no cell signal" },
+      { "night": "Mon, Aug 16", "place": "Madonna Inn, San Luis Obispo", "status": "Confirmed", "note": "Ref MI-40917" },
+      { "night": "Tue, Aug 17", "place": "Aunt Carol's, Santa Barbara", "status": "Confirmed", "note": "Bring wine" },
+      { "night": "Wed, Aug 18", "place": "Somewhere in Koreatown", "status": "To find", "note": "Under $200, with parking" }
+    ],
+    "playlist": ["Fleetwood Mac – Dreams", "Haim – The Steps", "The Beach Boys – Wouldn't It Be Nice", "Khruangbin – Maria También", "Tom Petty – Into the Great Wide Open", "Phoebe Bridgers – Motion Sickness", "Mac DeMarco – Salad Days"],
+    "snacks": ["Cold brew in the cooler", "Peanut M&Ms", "Clementines", "Beef jerky", "Paper map of Big Sur", "Phone mount and USB-C cable", "Sunscreen and towels"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short{{?photo}} photo{{/photo}}">
+  {{?photo}}<img class="hn-masthead-img" src="{{photo}}" alt="">{{/photo}}
+  <div class="inner">
+    <p class="hn-eyebrow">Road trip{{#dates}} · {{dates}}{{/dates}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#route}}<p class="hn-lede" style="font-size:1.3em;font-weight:600">{{route}}</p>{{/route}}
+    <nav class="hn-toc" data-auto></nav>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{?starts}}<div class="hn-card hn-stat" style="background:var(--hn-accent);color:var(--hn-accent-ink);border-color:transparent"><span class="label" style="color:inherit;opacity:.75">Days to go</span><span class="value" data-countdown="{{starts}}">—</span><span class="note" style="color:inherit;opacity:.8">until {{starts}}</span></div>{{/starts}}
+      {{?distance}}<div class="hn-card hn-stat"><span class="label">Distance</span><span class="value">{{distance}} mi</span><span class="note">{{route}}</span></div>{{/distance}}
+      {{?drive_time}}<div class="hn-card hn-stat"><span class="label">Behind the wheel</span><span class="value">{{drive_time}}</span><span class="note">total driving</span></div>{{/drive_time}}
+      {{?nights}}<div class="hn-card hn-stat"><span class="label">Nights</span><span class="value">{{nights}}</span><span class="note">{{dates}}</span></div>{{/nights}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?legs}}
+    <article class="hn-card w4">
+      <div class="hn-tile-head"><h3>Miles per leg</h3><span>{{distance}} mi total</span></div>
+      <div class="hn-chart" style="height:250px">{{#legs}}<div><i data-value="{{miles}}"></i><span><strong style="color:var(--hn-ink)">{{miles}}</strong><br>{{to}}</span></div>{{/legs}}</div>
+    </article>
+    {{/legs}}
+    {{?snacks}}
+    <article class="hn-card soft w2">
+      <div class="hn-tile-head"><h3>Glovebox and cooler</h3></div>
+      <ul class="hn-checklist">{{#snacks}}<li style="font-size:14.5px"><input type="checkbox"><span>{{.}}</span></li>{{/snacks}}</ul>
+    </article>
+    {{/snacks}}
+  </div>
+
+  {{?legs}}
+  <section class="hn-section" data-nav="Route">
+    <h2 class="hn-h2">The route</h2>
+    <ol style="list-style:none;margin:0;padding:0">
+      {{#legs}}
+      <li style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;position:relative;padding-bottom:16px">
+        <span style="position:absolute;left:21px;top:44px;bottom:0;border-left:2px dashed var(--hn-line)"></span>
+        <span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--hn-accent);color:var(--hn-accent-ink);font-weight:800;position:relative">{{@n}}</span>
+        <div class="hn-card" style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:16px 20px">
+          <div style="flex:1 1 260px;min-width:0">
+            <div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:1.25em;line-height:1.2">{{from}} <span style="color:var(--hn-accent-2)">→</span> {{to}}</div>
+            {{#stop}}<div class="hn-muted" style="font-size:14px;margin-top:4px">★ {{stop}}</div>{{/stop}}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            {{#miles}}<span class="hn-chip">{{miles}} mi</span>{{/miles}}
+            {{#hours}}<span class="hn-chip accent">{{hours}}</span>{{/hours}}
+          </div>
+        </div>
+      </li>
+      {{/legs}}
+    </ol>
+  </section>
+  {{/legs}}
+
+  {{?stays}}
+  <section class="hn-section" data-nav="Stays">
+    <h2 class="hn-h2">Where we sleep <small>tap a night for details</small></h2>
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px">
+      {{#stays}}
+      <article class="hn-card" data-open="stay-{{@n}}" style="display:grid;gap:8px;align-content:start">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="hn-eyebrow" style="margin:0">{{night}}</span>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</div>
+        <div style="font-weight:700;line-height:1.25">{{place}}</div>
+      </article>
+      {{/stays}}
+    </div>
+    {{#stays}}
+    <dialog class="hn-modal" id="stay-{{@n}}">
+      <header><h3>{{place}}</h3></header>
+      <div class="body">
+        <p class="hn-muted" style="margin-top:0">{{night}}</p>
+        {{#status}}<p><span class="hn-tag" data-status="{{status}}">{{status}}</span></p>{{/status}}
+        {{#note}}<p style="margin-bottom:0">{{note}}</p>{{/note}}
+      </div>
+    </dialog>
+    {{/stays}}
+  </section>
+  {{/stays}}
+
+  {{?playlist}}
+  <section class="hn-section" data-nav="Playlist">
+    <details class="hn-collapse">
+      <summary>Side A · the playlist <small>{{route}}</small></summary>
+      <div class="body">
+        <ol class="hn-list">{{#playlist}}<li><span class="lead" style="min-width:2em">{{@n}}</span><span class="grow">{{.}}</span><span class="end">♪</span></li>{{/playlist}}</ol>
+      </div>
+    </details>
+  </section>
+  {{/playlist}}
+</main>
+</body>
+</html>

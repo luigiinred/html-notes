@@ -1,8 +1,15 @@
+import AppIntents
 import SwiftUI
 
 @main
 struct HTMLNotesApp: App {
-    @State private var model = AppModel()
+    @State private var model: AppModel
+
+    init() {
+        let model = AppModel()
+        _model = State(initialValue: model)
+        AppDependencyManager.shared.add { model }
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -15,6 +22,8 @@ struct HTMLNotesApp: App {
                     .keyboardShortcut("n")
                 Button("New HTML Note") { model.createNote(.html) }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
+                Button("New from Template…") { model.showTemplates = true }
+                    .keyboardShortcut("n", modifiers: [.command, .option])
             }
             CommandMenu("Go") {
                 Button("Quick Open…") { model.showQuickOpen.toggle() }
@@ -34,7 +43,6 @@ struct HTMLNotesApp: App {
         Settings {
             SettingsView()
                 .environment(model)
-                .frame(width: 520, height: 560)
         }
         #endif
     }

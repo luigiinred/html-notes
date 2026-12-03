@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="groceries, shopping">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "grocery-list",
+  "title": "Grocery List",
+  "category": "Food & Home",
+  "symbol": "cart",
+  "theme": "garden",
+  "description": "A shopping list sorted by aisle, with quantities and boxes to tick as you go.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "List name", "hint": "Like Saturday shop" },
+    { "name": "store", "type": "string", "label": "Store", "hint": "Like Trader Joe's on 3rd" },
+    { "name": "when", "type": "string", "label": "When", "hint": "Like Sat morning" },
+    { "name": "budget", "type": "string", "label": "Budget", "hint": "Dollars, number only, like 120" },
+    { "name": "estimate", "type": "string", "label": "Estimated total", "hint": "Dollars, number only, like 104" },
+    { "name": "item_count", "type": "string", "label": "Items", "hint": "How many items in total, like 20" },
+    { "name": "aisles", "type": "items", "label": "Aisles", "fields": [
+      { "name": "aisle", "type": "string", "label": "Aisle", "hint": "Like Produce, Dairy or Bakery" },
+      { "name": "cost", "type": "string", "label": "Estimated cost", "hint": "Dollars for this aisle, number only, like 25" },
+      { "name": "things", "type": "items", "label": "Items", "fields": [
+        { "name": "qty", "type": "string", "label": "Quantity", "hint": "Like 2, 500 g or 1 bunch" },
+        { "name": "item", "type": "string", "label": "Item", "hint": "Like lemons" }
+      ] }
+    ] },
+    { "name": "notes", "type": "text", "label": "Notes", "hint": "Coupons, swaps or reminders, or empty" }
+  ],
+  "sample": {
+    "title": "Saturday shop",
+    "store": "Trader Joe's on 3rd",
+    "when": "Sat, 9 am",
+    "budget": "140",
+    "estimate": "118",
+    "item_count": "20",
+    "aisles": [
+      { "aisle": "Produce", "cost": "26", "things": [
+        { "qty": "6", "item": "lemons" }, { "qty": "2 bunches", "item": "cilantro" }, { "qty": "1 bag", "item": "baby spinach" },
+        { "qty": "3", "item": "avocados, ripe Thursday" }, { "qty": "1 kg", "item": "sweet potatoes" }, { "qty": "1", "item": "head of garlic" } ] },
+      { "aisle": "Bakery", "cost": "9", "things": [
+        { "qty": "1", "item": "sourdough loaf" }, { "qty": "8", "item": "corn tortillas" } ] },
+      { "aisle": "Dairy and eggs", "cost": "19", "things": [
+        { "qty": "12", "item": "eggs" }, { "qty": "1 tub", "item": "Greek yogurt" }, { "qty": "200 g", "item": "feta" }, { "qty": "1 L", "item": "oat milk" } ] },
+      { "aisle": "Meat and fish", "cost": "38", "things": [
+        { "qty": "4", "item": "salmon fillets" }, { "qty": "500 g", "item": "chicken thighs" } ] },
+      { "aisle": "Pantry", "cost": "17", "things": [
+        { "qty": "2 cans", "item": "chickpeas" }, { "qty": "1 jar", "item": "harissa" }, { "qty": "1 bag", "item": "jasmine rice" }, { "qty": "1", "item": "olive oil" } ] },
+      { "aisle": "Frozen", "cost": "9", "things": [
+        { "qty": "1 bag", "item": "edamame" }, { "qty": "1 pint", "item": "mango sorbet" } ] }
+    ],
+    "notes": "If there's no harissa, grab the chili crisp. Bring the cooler bag for the fish."
+  }
+}
+</script>
+</head>
+<body>
+<main class="hn-page">
+  <header class="hn-hero" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+    <div>
+      <p class="hn-eyebrow">{{#store}}{{store}}{{/store}}{{^store}}Grocery list{{/store}}</p>
+      <h1 class="hn-title">{{title}}</h1>
+    </div>
+    <ul class="hn-meta" style="margin:0">{{#when}}<li><b>When</b> {{when}}</li>{{/when}}</ul>
+  </header>
+
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{?item_count}}<div class="hn-card hn-stat"><span class="label">Items</span><span class="value">{{item_count}}</span><span class="note">on the list</span></div>{{/item_count}}
+      {{?budget}}<div class="hn-card hn-stat"><span class="label">Budget</span><span class="value">${{budget|number}}</span><span class="note">for this shop</span></div>{{/budget}}
+      {{?estimate}}<div class="hn-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="hn-stat"><span class="label">Estimate</span><span class="value">${{estimate|number}}</span><span class="note">of ${{budget|number}}</span></div><div class="hn-ring good" data-value="{{estimate}}/{{budget}}" style="--size:72px"><small>used</small></div></div>{{/estimate}}
+    </div>
+  </section>
+
+  <div class="hn-section" style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+    <section data-nav="List" class="hn-card" style="flex:1.6 1 420px;min-width:0;padding:10px;border-radius:var(--hn-radius-lg)">
+      {{#aisles}}
+      <details class="hn-collapse" open style="border:0;border-radius:var(--hn-radius);background:transparent;margin:0">
+        <summary style="padding:16px 14px 10px">
+          <span style="width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--hn-accent-soft);color:var(--hn-accent);font-size:13px;font-weight:800">{{@n}}</span>
+          <span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.2em">{{aisle}}</span>
+          <small>{{#cost}}~${{cost|number}}{{/cost}}</small>
+        </summary>
+        <div class="body" style="padding:0 14px 12px 56px">
+          <ul class="hn-checklist">
+            {{#things}}<li style="align-items:center"><input type="checkbox"><span style="flex:1;display:flex;justify-content:space-between;gap:12px"><span>{{item}}</span>{{#qty}}<span class="qty hn-muted" style="margin:0;white-space:nowrap">{{qty}}</span>{{/qty}}</span></li>{{/things}}
+          </ul>
+        </div>
+      </details>
+      {{/aisles}}
+    </section>
+    <div class="hn-sticky" style="top:80px;flex:1 1 280px;min-width:0;display:grid;gap:20px">
+      {{?estimate}}
+      <article class="hn-card">
+        <div class="hn-tile-head"><h3>Spend by aisle</h3><span>${{estimate|number}} est.</span></div>
+        <div class="hn-donut-wrap" style="flex-direction:column;align-items:stretch">
+          <div class="hn-donut" style="--size:150px;margin:0 auto"><div><b>${{estimate|number}}</b><small>estimate</small></div></div>
+          <ul class="hn-legend">{{#aisles}}<li data-value="{{cost}}">{{aisle}}<span class="amt">${{cost|number}}</span><span class="pct"></span></li>{{/aisles}}</ul>
+        </div>
+      </article>
+      {{/estimate}}
+      {{?notes}}<div class="hn-callout"><span class="icon">✎</span><div>{{notes}}</div></div>{{/notes}}
+    </div>
+  </div>
+</main>
+</body>
+</html>

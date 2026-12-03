@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="garden, plan">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "garden-plan",
+  "title": "Garden Plan",
+  "category": "Food & Home",
+  "symbol": "leaf",
+  "theme": "garden",
+  "description": "Beds and plants with sow and harvest dates, watering notes and a month calendar of garden jobs.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Plan name", "hint": "Like Spring Vegetable Beds" },
+    { "name": "season", "type": "string", "label": "Season", "hint": "Like Spring 2027" },
+    { "name": "location", "type": "string", "label": "Where", "hint": "Garden and climate zone, like Backyard, zone 7b" },
+    { "name": "summary", "type": "text", "label": "Overview", "hint": "One or two sentences on this season's goals" },
+    { "name": "beds", "type": "string", "label": "Beds", "hint": "A number of beds and pots, like 4" },
+    { "name": "first_harvest", "type": "string", "label": "First harvest", "hint": "Full date, like May 20, 2027" },
+    { "name": "last_frost", "type": "string", "label": "Last frost", "hint": "Like Apr 10" },
+    { "name": "photo", "type": "image", "label": "Photo", "hint": "A photo of the garden, or empty" },
+    { "name": "plants", "type": "items", "label": "Plants", "fields": [
+      { "name": "plant", "type": "string", "label": "Plant", "hint": "Like Tomato 'Sungold'" },
+      { "name": "bed", "type": "string", "label": "Bed", "hint": "Like Bed 1 or Pots by the door" },
+      { "name": "sow", "type": "string", "label": "Sow or plant", "hint": "Like Mar 15, indoors" },
+      { "name": "harvest", "type": "string", "label": "Harvest", "hint": "Like July – Sept" },
+      { "name": "weeks", "type": "string", "label": "Weeks to harvest", "hint": "A number, like 10" },
+      { "name": "tip", "type": "string", "label": "Tip", "hint": "Spacing or care tip, or empty" }
+    ] },
+    { "name": "watering", "type": "list", "label": "Watering", "hint": "Short watering rules" },
+    { "name": "month", "type": "string", "label": "Calendar month", "hint": "YYYY-MM, like 2027-04" },
+    { "name": "jobs", "type": "items", "label": "Jobs this month", "fields": [
+      { "name": "date", "type": "string", "label": "Date", "hint": "YYYY-MM-DD, like 2027-04-12" },
+      { "name": "job", "type": "string", "label": "Job", "hint": "Short, like Sow peas" }
+    ] }
+  ],
+  "sample": {
+    "title": "Spring Vegetable Beds",
+    "season": "Spring 2027",
+    "location": "Back garden · zone 7b",
+    "summary": "Three raised beds and a row of pots: salad all spring, tomatoes and beans for summer, and enough basil for pesto.",
+    "beds": "4",
+    "first_harvest": "May 20, 2027",
+    "last_frost": "Apr 10",
+    "photo": "",
+    "plants": [
+      { "plant": "Tomato 'Sungold'", "weeks": "16", "bed": "Bed 1", "sow": "Mar 10, indoors", "harvest": "July – Sept", "tip": "Stake at planting, 60 cm apart" },
+      { "plant": "Sugar snap peas", "weeks": "9", "bed": "Bed 2", "sow": "Mar 20, direct", "harvest": "May – June", "tip": "Net or trellis before they climb" },
+      { "plant": "Butterhead lettuce", "weeks": "7", "bed": "Bed 2", "sow": "Apr 1, every 2 weeks", "harvest": "May onward", "tip": "Shade cloth after mid-June" },
+      { "plant": "Climbing beans", "weeks": "9", "bed": "Bed 3", "sow": "May 10, direct", "harvest": "July – Aug", "tip": "Wigwam of 8 canes" },
+      { "plant": "Genovese basil", "weeks": "8", "bed": "Pots", "sow": "Apr 5, indoors", "harvest": "June – Sept", "tip": "Pinch the tops to keep it bushy" },
+      { "plant": "Rainbow chard", "weeks": "8", "bed": "Bed 3", "sow": "Apr 12, direct", "harvest": "June – Nov", "tip": "Cut outer leaves only" }
+    ],
+    "watering": ["Water in the morning, at the base, not the leaves", "Seedlings daily until they're 5 cm tall", "Beds twice a week, a deep soak each time", "Pots every day once it's over 25°C"],
+    "month": "2027-04",
+    "jobs": [
+      { "date": "2027-04-01", "job": "Sow lettuce" },
+      { "date": "2027-04-05", "job": "Sow basil" },
+      { "date": "2027-04-10", "job": "Compost Bed 3" },
+      { "date": "2027-04-12", "job": "Sow chard" },
+      { "date": "2027-04-15", "job": "Lettuce again" },
+      { "date": "2027-04-18", "job": "Harden off tomatoes" },
+      { "date": "2027-04-24", "job": "Net the peas" },
+      { "date": "2027-04-29", "job": "Lettuce again" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead{{?photo}} photo{{/photo}}">
+  {{?photo}}<img class="hn-masthead-img" src="{{photo}}" alt="">{{/photo}}
+  <div class="inner">
+    <p class="hn-eyebrow">Garden plan{{#season}} · {{season}}{{/season}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">{{#location}}<li><b>Where</b> {{location}}</li>{{/location}}</ul>
+    <nav class="hn-toc" data-auto></nav>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{?first_harvest}}<div class="hn-card hn-stat" style="background:var(--hn-accent);color:var(--hn-accent-ink);border-color:transparent"><span class="label" style="color:inherit;opacity:.75">Days to first harvest</span><span class="value" data-countdown="{{first_harvest}}">—</span><span class="note" style="color:inherit;opacity:.85">{{first_harvest}}</span></div>{{/first_harvest}}
+      {{?beds}}<div class="hn-card hn-stat"><span class="label">Beds and pots</span><span class="value">{{beds}}</span><span class="note">{{location}}</span></div>{{/beds}}
+      {{?last_frost}}<div class="hn-card hn-stat"><span class="label">Last frost</span><span class="value">{{last_frost}}</span><span class="note">plant out after this</span></div>{{/last_frost}}
+      {{?jobs}}<div class="hn-card hn-stat"><span class="label">Jobs this month</span><span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">{{#jobs}}<span title="{{job}}" style="width:12px;height:12px;border-radius:4px;background:var(--hn-accent);opacity:.75"></span>{{/jobs}}</span><span class="note">one square per job</span></div>{{/jobs}}
+    </div>
+  </section>
+
+  {{?plants}}
+  <div class="hn-bento">
+    <article class="hn-card w4">
+      <div class="hn-tile-head"><h3>Weeks from sowing to harvest</h3><span>per plant</span></div>
+      <div class="hn-chart" style="height:200px">{{#plants}}<div><i data-value="{{weeks}}"></i><span><strong style="color:var(--hn-ink)">{{weeks}}</strong><br>{{plant}}</span></div>{{/plants}}</div>
+    </article>
+    {{?watering}}
+    <article class="hn-card soft w2">
+      <div class="hn-tile-head"><h3>Watering</h3><span>💧</span></div>
+      <ul class="hn-bullets" style="font-size:14.5px">{{#watering}}<li>{{.}}</li>{{/watering}}</ul>
+    </article>
+    {{/watering}}
+  </div>
+  {{/plants}}
+
+  {{?plants}}
+  <section class="hn-section" data-nav="Plants">
+    <h2 class="hn-h2">What's growing</h2>
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))">
+      {{#plants}}
+      <article class="hn-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+        <div style="padding:20px 20px 16px;background:var(--hn-accent-soft)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+            {{#bed}}<span class="hn-eyebrow" style="margin:0">{{bed}}</span>{{/bed}}
+            <span aria-hidden="true" style="color:var(--hn-accent);font-size:18px">❦</span>
+          </div>
+          <div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:1.4em;line-height:1.15">{{plant}}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;padding:14px 20px;gap:12px">
+          <div class="hn-stat"><span class="label">Sow</span><span style="font-weight:600">{{#sow}}{{sow}}{{/sow}}{{^sow}}–{{/sow}}</span></div>
+          <div class="hn-stat"><span class="label">Harvest</span><span style="font-weight:600;color:var(--hn-accent)">{{#harvest}}{{harvest}}{{/harvest}}{{^harvest}}–{{/harvest}}</span></div>
+        </div>
+        {{#tip}}<div class="hn-muted" style="font-size:14px;padding:12px 20px 18px;border-top:1px dashed var(--hn-line);margin-top:auto">{{tip}}</div>{{/tip}}
+      </article>
+      {{/plants}}
+    </div>
+  </section>
+  {{/plants}}
+
+  {{?jobs}}
+  <section class="hn-section" data-nav="Calendar">
+    <h2 class="hn-h2">Garden calendar</h2>
+    <ol class="hn-cal" data-month="{{month}}">{{#jobs}}<li data-date="{{date}}">{{job}}</li>{{/jobs}}</ol>
+  </section>
+  {{/jobs}}
+
+</main>
+</body>
+</html>

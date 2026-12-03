@@ -40,6 +40,9 @@ final class AgentChat {
             }
         }
 
+        /// Calls the app's note tools itself, so it gets the memory tool instead of tags.
+        var hasNoteToolAPI: Bool { self == .claudeAPI || self == .openAICompatible }
+
         var summary: String {
             switch self {
             case .appleIntelligence: "Runs on this device. Private and free, with a small context, so it reads notes in pieces."
@@ -92,6 +95,8 @@ final class AgentChat {
 
     private(set) var items: [Item] = []
     private(set) var isRunning = false
+    private(set) var replyingTo: UUID?
+    @ObservationIgnored private var turnsSinceMemory = 0
     private(set) var runningEngine: Engine?
 
     var engine: Engine {
@@ -190,6 +195,7 @@ final class AgentChat {
     }
 
     private func resetConversation() {
+        turnsSinceMemory = 0
         cliSession = nil
         claudeMessages = []
         serverMessages = []
@@ -205,20 +211,30 @@ final class AgentChat {
         #endif
         isRunning = false
         runningEngine = nil
+        replyingTo = nil
     }
 
-    func send(_ text: String, about note: Note?, library: Library) {
+    func send(_ text: String, about note: Note?, library: Library, replyingTo commentID: UUID? = nil, shown: String? = nil) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isRunning else { return }
-        items.append(Item(kind: .user, text: trimmed, context: note?.title))
+        items.append(Item(kind: .user, text: shown ?? trimmed, context: note?.title))
         if let problem = setupProblem {
             append(.error, problem)
             return
         }
         isRunning = true
+        replyingTo = commentID
         let engine = engine
         runningEngine = engine
-        let prompt = Self.contextBlock(for: note) + trimmed
+        let comments = note.map { library.comments(for: $0.path) } ?? []
+        let firstTurn = !items.contains { $0.kind != .user } && items.filter { $0.kind == .user }.count == 1
+        let memory = AgentMemory.learns ? Self.memoryBlock(library.memory, engine: engine, firstTurn: firstTurn, nudge: turnsSinceMemory >= AgentMemory.nudgeInterval) : ""
+        if !memory.isEmpty, turnsSinceMemory >= AgentMemory.nudgeInterval { turnsSinceMemory = 0 }
+        turnsSinceMemory += 1
+        let prompt = Self.contextBlock(for: note, comments: comments) + memory + trimmed
+        let start = items.count
+        let memoryBefore = library.memory
+        let agentReplies = commentID.flatMap { library.comment($0) }?.comment.messages.filter(\.isAgent).count ?? 0
         task = Task {
             switch engine {
             case .appleIntelligence: await runOnDevice(prompt, library: library)
@@ -230,10 +246,86 @@ final class AgentChat {
             case .openAICompatible: await runServer(prompt, library: library)
             }
             streamingItem = nil
+            applyMemoryTags(from: start, engine: engine, library: library)
+            if library.memory != memoryBefore { turnsSinceMemory = 0 }
             isRunning = false
             runningEngine = nil
             library.refreshNow()
+            if let commentID { postReply(to: commentID, from: start, unless: agentReplies, engine: engine, library: library) }
+            replyingTo = nil
         }
+    }
+
+    /// Ask the agent about one comment thread; its answer is posted to the thread.
+    func reply(to commentID: UUID, about note: Note?, library: Library) {
+        guard let thread = library.comment(commentID) else { return }
+        let request = """
+        Reply to this comment thread. If it asks for a change to the note, make it. Your final message is posted \
+        to the thread as your reply, so write it to the commenter, briefly.
+
+        \(thread.comment.transcript(path: thread.path))
+        """
+        send(request, about: note, library: library, replyingTo: commentID, shown: "Reply to the comment on “\(thread.comment.quote.prefix(60))”")
+    }
+
+    /// Hermes-style memory: a snapshot at the start of a chat, and now and then a reminder to save what it learned.
+    static func memoryBlock(_ memory: AgentMemory, engine: Engine, firstTurn: Bool, nudge: Bool) -> String {
+        var parts: [String] = []
+        if firstTurn {
+            let how = engine.hasNoteToolAPI
+                ? "Save with the memory tool (action add, patch or remove; target user or library)."
+                : #"Save by ending your reply with tags the app removes before showing it: <memory action="add" target="user">User likes charts with weekly totals</memory>, or action="patch" with old="part of the entry" to rewrite one, or <memory action="remove" target="user" old="part of the entry"/>."#
+            parts.append("""
+            You have a small persistent memory that is shown to you at the start of every chat. \
+            Target "user": who the user is and what they like to see (style, layout, tone, detail, recurring interests). \
+            Target "library": standing facts and conventions about this library. \
+            Save only facts grounded in this conversation, written as short declarative facts ("User prefers dark dashboards", \
+            not "Always use dark mode"). Never turn a one-off request into a standing preference unless the user said \
+            "always", "from now on" or "remember". Skip task progress and anything obvious. Keep the stores small: patch \
+            or merge entries rather than adding near-duplicates. \(how)
+            """)
+            let snapshot = memory.promptBlock
+            parts.append(snapshot.isEmpty ? "Your memory is empty so far." : snapshot)
+        }
+        if nudge {
+            parts.append("Before answering, consider whether this chat has shown a lasting preference or fact worth saving to memory.")
+        }
+        return parts.isEmpty ? "" : "<memory_context>\n" + parts.joined(separator: "\n\n") + "\n</memory_context>\n\n"
+    }
+
+    /// Applies and hides `<memory>` tags from agents that don't have the memory tool.
+    private func applyMemoryTags(from start: Int, engine: Engine, library: Library) {
+        for index in items.indices.dropFirst(start) where items[index].kind == .assistant && items[index].text.contains("<memory") {
+            let (text, changes) = AgentMemory.extractTags(from: items[index].text)
+            items[index].text = text
+            for (action, target, content, old) in changes {
+                guard AgentMemory.learns else { break }
+                do {
+                    try library.changeMemory(action, target: target, content: content, oldText: old, source: engine.title)
+                    items.insert(Item(kind: .tool, text: Self.memoryNote(action, content: content ?? old ?? "")), at: index + 1)
+                } catch {
+                    items.insert(Item(kind: .tool, text: "Couldn't save to memory: \(error.localizedDescription)"), at: index + 1)
+                }
+            }
+        }
+        items.removeAll { $0.kind == .assistant && $0.text.isEmpty }
+    }
+
+    nonisolated static func memoryNote(_ action: AgentMemory.Action, content: String) -> String {
+        switch action {
+        case .add: "Remembered: \(content)"
+        case .patch: "Updated memory: \(content)"
+        case .remove: "Forgot: \(content)"
+        }
+    }
+
+    private func postReply(to id: UUID, from start: Int, unless agentReplies: Int, engine: Engine, library: Library) {
+        guard let thread = library.comment(id), thread.comment.messages.filter(\.isAgent).count == agentReplies else { return }
+        let reply = items.dropFirst(start).filter { $0.kind == .assistant }.map(\.text).joined(separator: "\n\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let error = items.dropFirst(start).last { $0.kind == .error }?.text
+        guard !reply.isEmpty || error != nil else { return }
+        try? library.reply(to: id, text: reply.isEmpty ? "I couldn't answer: \(error ?? "")" : reply, author: engine.title, isAgent: true)
     }
 
     // MARK: Prompt
@@ -246,14 +338,19 @@ final class AgentChat {
     - Answer briefly in Markdown. Name notes by title and path.
     - When asked to change a note, edit the file directly and keep everything you weren't asked to change. \
     Keep an HTML note's <title> and <meta name="tags">, and a Markdown note's first # heading.
-    - Create new notes only when asked. Never delete notes or touch .htmlnotes/.
+    - Create new notes only when asked. Never delete notes or write inside .htmlnotes/.
+    - People leave comments on text or images in a note. The <context> block lists the open note's comments; \
+    all comments are in .htmlnotes/library.json under "comments", keyed by note path. Read them there if you \
+    need to, but never edit that file; use the comment tools when you have them.
     - After a change, say in one line what you changed.
     """
 
-    static func contextBlock(for note: Note?) -> String {
+    static func contextBlock(for note: Note?, comments: [NoteComment] = []) -> String {
         guard let note else { return "<context>No note is open.</context>\n\n" }
         let tags = note.tags.isEmpty ? "" : " Tags: \(note.tags.joined(separator: ", "))."
-        return "<context>The user is looking at \"\(note.title)\" at \(note.path) (\(note.kind.title)).\(tags)</context>\n\n"
+        let open = comments.filter { !$0.resolved }
+        let threads = open.isEmpty ? "" : "\nOpen comments on this note:\n" + open.map { $0.transcript(path: note.path) }.joined(separator: "\n")
+        return "<context>The user is looking at \"\(note.title)\" at \(note.path) (\(note.kind.title)).\(tags)\(threads)</context>\n\n"
     }
 
     /// Shows a finished conversation, for previews and snapshots.
@@ -289,6 +386,15 @@ final class AgentChat {
         case "write", "write_note": return "Wrote \(name ?? "a note")"
         case "grep", "glob", "search_notes", "search_files": return "Searched \((input["pattern"] ?? input["query"]) as? String ?? "notes")"
         case "list_notes": return "Listed notes"
+        case "list_templates", "template_fields": return "Looked at templates"
+        case "create_from_template": return "Wrote \((input["id"] as? String) ?? "a") template note"
+        case "list_open_items": return "Looked at open items"
+        case "list_comments": return "Read comments"
+        case "reply_to_comment": return "Replied to a comment"
+        case "resolve_comment": return "Resolved a comment"
+        case "memory":
+            return memoryNote(AgentMemory.Action(rawValue: input["action"] as? String ?? "") ?? .add,
+                              content: (input["content"] ?? input["old_text"]) as? String ?? "")
         default: return tool
         }
     }
@@ -455,7 +561,8 @@ enum AgentAPI {
         let errorDescription: String?
     }
 
-    static func claude(key: String, model: String, messages: [[String: Any]]) async throws -> [String: Any] {
+    static func claude(key: String, model: String, messages: [[String: Any]], system: String = AgentChat.instructions,
+                       tools: [[String: Any]] = NoteTools.claudeDefinitions, toolChoice: [String: Any]? = nil) async throws -> [String: Any] {
         var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         request.httpMethod = "POST"
         request.timeoutInterval = 600
@@ -463,26 +570,33 @@ enum AgentAPI {
         request.setValue(key, forHTTPHeaderField: "x-api-key")
         request.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
         request.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
-        let body: [String: Any] = [
+        var body: [String: Any] = [
             "model": model,
             "max_tokens": 16000,
-            "system": AgentChat.instructions,
-            "output_config": ["effort": "medium"],
+            "system": system,
             "fallbacks": "default",
-            "tools": NoteTools.claudeDefinitions,
+            "tools": tools,
             "messages": messages,
         ]
+        if let toolChoice {
+            body["tool_choice"] = toolChoice
+        } else {
+            body["output_config"] = ["effort": "medium"]
+        }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         return try await send(request, service: "The Claude API")
     }
 
-    static func chatCompletion(base: URL, key: String?, model: String, messages: [[String: Any]]) async throws -> ([String: Any], String?) {
+    static func chatCompletion(base: URL, key: String?, model: String, messages: [[String: Any]],
+                               tools: [[String: Any]]? = NoteTools.openAIDefinitions, extra: [String: Any] = [:]) async throws -> ([String: Any], String?) {
         var request = URLRequest(url: base.appending(path: "chat/completions"))
         request.httpMethod = "POST"
         request.timeoutInterval = 600
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         if let key, !key.isEmpty { request.setValue("Bearer \(key)", forHTTPHeaderField: "authorization") }
-        let body: [String: Any] = ["model": model, "messages": messages, "tools": NoteTools.openAIDefinitions]
+        var body: [String: Any] = ["model": model, "messages": messages]
+        if let tools { body["tools"] = tools }
+        body.merge(extra) { _, new in new }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let json = try await send(request, service: "The server")
         guard let choice = (json["choices"] as? [[String: Any]])?.first, var message = choice["message"] as? [String: Any] else {
@@ -526,6 +640,23 @@ enum NoteTools {
              required: ["path", "old_text", "new_text"]),
         Spec(name: "write_note", description: "Creates a note, or replaces a whole note. Paths end in .html or .md; folders are created as needed.",
              properties: ["path": "The note's library path.", "content": "The full source."], required: ["path", "content"]),
+        Spec(name: "list_open_items", description: "Lists unchecked checklist and task items across every HTML note, with their note paths and due dates.",
+             properties: ["query": "Optional text to filter items by."], required: []),
+        Spec(name: "list_comments", description: "Lists comment threads, with ids, quoted text and replies. Open threads only unless include_resolved is \"true\".",
+             properties: ["path": "A note's library path, or empty for every note.", "include_resolved": "\"true\" to include resolved threads."], required: []),
+        Spec(name: "reply_to_comment", description: "Adds your reply to a comment thread.",
+             properties: ["id": "The comment id.", "text": "Your reply."], required: ["id", "text"]),
+        Spec(name: "memory", description: "Saves, rewrites or removes one entry in your persistent memory, which you see at the start of every chat. Target user: who the user is and what they like to see. Target library: standing facts about this library.",
+             properties: ["action": "add, patch or remove.", "target": "user or library.", "content": "The entry's text, for add and patch.",
+                          "old_text": "A unique piece of the existing entry, for patch and remove."], required: ["action", "target"]),
+        Spec(name: "list_templates", description: "Lists the app's designed note templates (recipes, itineraries, meeting notes, kanban boards…) with their ids.",
+             properties: [:], required: []),
+        Spec(name: "template_fields", description: "Returns a template's fields as JSON Schema, so you can fill it.",
+             properties: ["id": "The template id."], required: ["id"]),
+        Spec(name: "create_from_template", description: "Creates a beautifully designed HTML note from a template. Prefer this over writing HTML by hand when a template fits.",
+             properties: ["id": "The template id.", "values": "A JSON object matching template_fields.", "folder": "A folder path, or empty."], required: ["id", "values"]),
+        Spec(name: "resolve_comment", description: "Marks a comment thread resolved, once what it asked for is done.",
+             properties: ["id": "The comment id."], required: ["id"]),
     ]
 
     nonisolated private static func schema(_ spec: Spec) -> [String: Any] {
@@ -546,17 +677,40 @@ enum NoteTools {
         init(_ message: String) { errorDescription = message }
     }
 
+    /// Finds an existing note from what a model passed: a path, a path without its extension,
+    /// an absolute path or file URL inside the library, a file name, or a title.
+    static func resolve(_ raw: String, in library: Library) -> String? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\"'`"))
+        if let url = URL(string: text), url.isFileURL { text = url.path(percentEncoded: false) }
+        let root = library.root.standardizedFileURL.path(percentEncoded: false)
+        if text.hasPrefix(root) { text = String(text.dropFirst(root.count)) }
+        text = text.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
+        guard !text.isEmpty, !text.contains("..") else { return nil }
+        let notes = library.notes
+        let lower = text.lowercased()
+        if let note = notes.first(where: { $0.path == text }) ?? notes.first(where: { $0.path.lowercased() == lower }) { return note.path }
+        let stem = { (path: String) in (path as NSString).deletingPathExtension.lowercased() }
+        if let note = notes.first(where: { stem($0.path) == stem(text) }) { return note.path }
+        let name = (lower as NSString).lastPathComponent
+        let byName = notes.filter { ($0.path.lowercased() as NSString).lastPathComponent == name || stem(($0.path as NSString).lastPathComponent) == stem(name) }
+        if byName.count == 1 { return byName[0].path }
+        let byTitle = notes.filter { $0.title.lowercased() == lower || $0.title.lowercased() == stem(name) }
+        return byTitle.count == 1 ? byTitle[0].path : nil
+    }
+
     static func run(_ name: String, input: [String: Any], library: Library) throws -> String {
         func string(_ key: String) throws -> String {
             guard let value = input[key] as? String else { throw ToolError("Missing \(key).") }
             return value
         }
         func notePath() throws -> String {
-            let path = try string("path").trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
-            guard !path.contains(".."), !path.hasPrefix("."), NoteKind(pathExtension: URL(filePath: path).pathExtension) != nil else {
-                throw ToolError("Use a library path ending in .html or .md.")
+            let path = try string("path")
+            if let existing = resolve(path, in: library) { return existing }
+            let trimmed = path.trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
+            guard !trimmed.contains(".."), !trimmed.hasPrefix("."), NoteKind(pathExtension: URL(filePath: trimmed).pathExtension) != nil else {
+                throw ToolError("No note matches “\(path)”. Use a library path ending in .html or .md, as list_notes or search_notes shows it.")
             }
-            return path
+            return trimmed
         }
         func summary(_ note: Note) -> String {
             "- \(note.title) — \(note.path)" + (note.tags.isEmpty ? "" : " [\(note.tags.joined(separator: ", "))]")
@@ -583,15 +737,61 @@ enum NoteTools {
             let old = try string("old_text")
             let count = old.isEmpty ? 0 : source.components(separatedBy: old).count - 1
             guard count == 1 else { throw ToolError(count == 0 ? "old_text isn't in the note." : "old_text appears \(count) times; include more context.") }
-            try library.save(source.replacingOccurrences(of: old, with: try string("new_text")), to: path)
+            try library.save(source.replacingOccurrences(of: old, with: try string("new_text")), to: path, source: .agent)
             return "Edited \(path)."
         case "write_note":
             let path = try notePath()
+            if library.note(at: path) != nil {
+                try library.save(try string("content"), to: path, source: .agent)
+                return "Wrote \(path)."
+            }
             let url = library.url(for: path)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Library.coordinatedWrite(Data(try string("content").utf8), to: url)
             library.refreshNow()
             return "Wrote \(path)."
+        case "list_open_items":
+            let filter = ((input["query"] as? String) ?? "").lowercased()
+            let items = library.openItems.filter { filter.isEmpty || $0.text.lowercased().contains(filter) }.prefix(200)
+            return items.isEmpty ? "No open items." : items.map { "- [ ] \($0.text)" + ($0.due.map { " (due \($0))" } ?? "") + " — \($0.path)" }.joined(separator: "\n")
+        case "list_comments":
+            let path = ((input["path"] as? String) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
+            let resolved = (input["include_resolved"] as? String) == "true"
+            let threads = library.allComments
+                .filter { path.isEmpty || $0.path == path }
+                .filter { resolved || !$0.comment.resolved }
+            return threads.isEmpty ? "No comments." : threads.map { $0.comment.transcript(path: $0.path) }.joined(separator: "\n\n")
+        case "reply_to_comment":
+            guard let id = UUID(uuidString: try string("id")) else { throw ToolError("That isn't a comment id.") }
+            try library.reply(to: id, text: try string("text"), author: "Agent", isAgent: true)
+            return "Replied."
+        case "memory":
+            guard AgentMemory.learns else { return "Memory is turned off in Settings." }
+            guard let action = AgentMemory.Action(rawValue: try string("action")),
+                  let target = AgentMemory.Target(rawValue: try string("target")) else { throw ToolError("Use action add, patch or remove, and target user or library.") }
+            return try library.changeMemory(action, target: target, content: input["content"] as? String, oldText: input["old_text"] as? String, source: "Agent")
+        case "list_templates":
+            return TemplateCatalog.shared.templates.map { "- \($0.id): \($0.title) (\($0.category)) — \($0.description)" }.joined(separator: "\n")
+        case "template_fields":
+            guard let template = TemplateCatalog.shared.template(try string("id")) else { throw ToolError("No template with that id; call list_templates.") }
+            let data = try JSONSerialization.data(withJSONObject: TemplateFiller.jsonSchema(for: template.fields), options: [.sortedKeys])
+            return String(decoding: data, as: UTF8.self)
+        case "create_from_template":
+            guard let template = TemplateCatalog.shared.template(try string("id")) else { throw ToolError("No template with that id; call list_templates.") }
+            let raw = input["values"]
+            let object: Any? = (raw as? String).flatMap(TemplateFiller.parseJSONObject) ?? raw
+            guard let object, object is [String: Any] else { throw ToolError("values must be a JSON object.") }
+            let values = TemplateValue(json: object)
+            let title = values["title"]?.string.flatMap { $0.isEmpty ? nil : $0 } ?? template.title
+            let folder = ((input["folder"] as? String) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
+            guard !folder.contains("..") else { throw ToolError("Use a folder inside the library.") }
+            let html = TemplateCatalog.shared.render(template, values: values, themeID: StylePreferences.theme, density: StylePreferences.density)
+            let note = try library.createNote(kind: .html, title: title, in: folder, content: html)
+            return "Created \(note.path)."
+        case "resolve_comment":
+            guard let id = UUID(uuidString: try string("id")) else { throw ToolError("That isn't a comment id.") }
+            try library.setResolved(id, true)
+            return "Resolved."
         default:
             throw ToolError("Unknown tool \(name).")
         }

@@ -246,6 +246,14 @@ struct MarkdownEditing: Equatable {
     }
 
     /// Inserts a link to a file that was copied next to the note.
+    /// Puts a block of HTML on its own lines, which the Markdown renderer passes through.
+    mutating func insertBlock(_ html: String) {
+        let ns = text as NSString
+        let start = selection.lowerBound
+        let atLineStart = start == 0 || ns.substring(with: NSRange(location: start - 1, length: 1)) == "\n"
+        insertSnippet((atLineStart ? "\n" : "\n\n") + html + "\n\n" + Self.cursor, replacing: NSRange(location: start, length: selection.count))
+    }
+
     mutating func insertAttachment(name: String, relativePath: String, isImage: Bool) {
         let encoded = relativePath.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? relativePath
         let snippet = (isImage ? "![\(name)](\(encoded))" : "[\(name)](\(encoded))") + Self.cursor

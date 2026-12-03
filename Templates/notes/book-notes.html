@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="books{{#genre}}, {{genre}}{{/genre}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "book-notes",
+  "title": "Book Notes",
+  "category": "Personal",
+  "symbol": "books.vertical",
+  "theme": "ink",
+  "description": "A book in one page: rating, summary, key ideas, favorite quotes and what you'll take with you.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Book", "hint": "The book's title" },
+    { "name": "author", "type": "string", "label": "Author", "hint": "The author's full name" },
+    { "name": "cover", "type": "image", "label": "Cover", "hint": "A picture of the cover, or empty" },
+    { "name": "rating", "type": "string", "label": "Rating", "hint": "A number from 1 to 5" },
+    { "name": "genre", "type": "string", "label": "Genre", "hint": "Like Fiction, History or Self-help" },
+    { "name": "finished", "type": "string", "label": "Finished", "hint": "When you finished it, like November 2026" },
+    { "name": "pages", "type": "string", "label": "Pages", "hint": "Page count, like 312" },
+    { "name": "days", "type": "string", "label": "Days to read", "hint": "How many days it took, like 9" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "Two to four sentences on what the book is about" },
+    { "name": "ideas", "type": "items", "label": "Key ideas", "fields": [
+      { "name": "idea", "type": "string", "label": "Idea", "hint": "The idea in a few words" },
+      { "name": "detail", "type": "string", "label": "Detail", "hint": "One or two sentences explaining it" }
+    ] },
+    { "name": "quotes", "type": "items", "label": "Favorite quotes", "fields": [
+      { "name": "quote", "type": "string", "label": "Quote", "hint": "The exact words" },
+      { "name": "page", "type": "string", "label": "Page", "hint": "Page or chapter, or empty" }
+    ] },
+    { "name": "takeaways", "type": "list", "label": "Takeaways", "hint": "Things you'll do or think differently" }
+  ],
+  "sample": {
+    "title": "The Lighthouse Year",
+    "author": "Maren Holloway",
+    "cover": "",
+    "rating": "5",
+    "genre": "Memoir",
+    "finished": "November 2026",
+    "pages": "312",
+    "days": "9",
+    "summary": "A burned-out architect takes a one-year post as the keeper of a decommissioned lighthouse off the Hebrides. With no internet and a weekly supply boat, she relearns attention, boredom and how to be good company for herself.",
+    "ideas": [
+      { "idea": "Boredom is a doorway", "detail": "The first month is unbearable; by the third, boredom has turned into the space where her best ideas show up." },
+      { "idea": "Rituals hold the day", "detail": "Lighting the lamp at dusk gives every day a shape, even when nothing else happens." },
+      { "idea": "Attention is a craft", "detail": "Logging the weather, birds and ships trains her to notice small changes, which she later brings back to her design work." },
+      { "idea": "Solitude is not loneliness", "detail": "She is alone but rarely lonely, because she is no longer performing for anyone." }
+    ],
+    "quotes": [
+      { "quote": "I came to keep a light. It turned out the light was keeping me.", "page": "p. 212" },
+      { "quote": "Nothing happened today, and I watched all of it.", "page": "p. 87" }
+    ],
+    "takeaways": [
+      "Try one evening a week with the phone in a drawer.",
+      "Start a tiny daily log: weather, one thing noticed.",
+      "Give the day an anchor ritual at dusk."
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<main class="hn-page">
+  <div class="hn-bento" style="grid-auto-rows:auto">
+    <aside class="h2" style="display:grid;gap:14px;align-content:start">
+      {{?cover}}<img class="hn-photo tall" src="{{cover}}" alt="">{{/cover}}
+      {{^cover}}
+      <div style="aspect-ratio:2/3;border-radius:var(--hn-radius-lg);background:var(--hn-accent);color:var(--hn-accent-ink);padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 24px 50px -24px rgb(0 0 0 / .45);position:relative;overflow:hidden">
+        <div style="position:absolute;left:12px;top:0;bottom:0;width:2px;background:var(--hn-accent-2)"></div>
+        <div style="font:600 11px/1 var(--hn-font-body);letter-spacing:.2em;text-transform:uppercase;opacity:.7">{{genre}}</div>
+        <div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:clamp(26px,3vw,36px);line-height:1.02;text-wrap:balance">{{title}}</div>
+        <div style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.85">{{author}}</div>
+      </div>
+      {{/cover}}
+    </aside>
+    <header class="hn-hero w4" style="min-width:0;margin:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:8px 0">
+      <p class="hn-eyebrow" style="margin:0">Book notes{{#finished}} · Finished {{finished}}{{/finished}}</p>
+      <h1 class="hn-title" style="font-size:clamp(40px,6vw,72px)">{{title}}</h1>
+      {{#author}}<p style="margin:0;font-size:1.15em">by <strong>{{author}}</strong></p>{{/author}}
+      {{#summary}}<p style="font-family:var(--hn-font-display);font-size:clamp(18px,2vw,22px);line-height:1.45;margin:6px 0 0;text-wrap:pretty">{{summary}}</p>{{/summary}}
+    </header>
+    <div class="w4" style="min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:14px">
+      {{#rating}}<div class="hn-card hn-stat" style="min-width:0;padding:18px"><span class="label">Rating</span><span class="value" style="font-size:2em">{{rating}}<small style="font-size:.45em;color:var(--hn-muted)">/5</small></span><span class="hn-rating" data-value="{{rating}}" style="color:var(--hn-accent-2);font-size:14px"></span></div>{{/rating}}
+      {{#pages}}<div class="hn-card hn-stat" style="min-width:0;padding:18px"><span class="label">Pages</span><span class="value" style="font-size:2em">{{pages}}</span></div>{{/pages}}
+      {{#days}}<div class="hn-card hn-stat" style="min-width:0;padding:18px"><span class="label">Days</span><span class="value" style="font-size:2em">{{days}}</span></div>{{/days}}
+      {{#genre}}<div class="hn-card hn-stat" style="min-width:0;padding:18px"><span class="label">Genre</span><span class="value" style="font-size:1.4em;line-height:1.2">{{genre}}</span></div>{{/genre}}
+    </div>
+  </div>
+
+  <div class="hn-bento hn-section">
+    {{?ideas}}
+    <section class="hn-card w4" data-nav="Ideas" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Key ideas</h3><span>Open one for detail</span></div>
+      {{#ideas}}<details class="hn-collapse"><summary><span style="font-family:var(--hn-font-display);font-weight:800;font-size:1.3em;color:var(--hn-accent-2);min-width:1.2em">{{@n}}</span><span style="flex:1">{{idea}}</span></summary><div class="body hn-muted">{{detail}}</div></details>{{/ideas}}
+    </section>
+    {{/ideas}}
+    {{?takeaways}}
+    <section class="hn-card" data-nav="Takeaways" style="min-width:0;padding:24px;background:var(--hn-surface-2);border:0">
+      <div class="hn-tile-head"><h3>Take with me</h3></div>
+      <ul class="hn-checklist">{{#takeaways}}<li><input type="checkbox"><span>{{.}}</span></li>{{/takeaways}}</ul>
+    </section>
+    {{/takeaways}}
+    {{?quotes}}
+    <section class="hn-card w6" data-nav="Quotes" style="min-width:0;padding:28px">
+      <div class="hn-tile-head"><h3>Favorite lines</h3></div>
+      <div class="hn-grid two" style="gap:28px">
+        {{#quotes}}<blockquote class="hn-quote" style="font-size:clamp(20px,2.3vw,26px);border-left-color:var(--hn-accent-2)">“{{quote}}”{{#page}}<cite>{{page}}</cite>{{/page}}</blockquote>{{/quotes}}
+      </div>
+    </section>
+    {{/quotes}}
+  </div>
+</main>
+</body>
+</html>

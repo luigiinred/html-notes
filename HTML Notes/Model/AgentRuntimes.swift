@@ -181,7 +181,9 @@ final class OnDeviceAgent {
         let run: @Sendable (String, [String: String]) async throws -> String = { name, input in
             try await MainActor.run {
                 onTool(name, input)
-                let output = try NoteTools.run(name, input: input, library: library)
+                // A thrown tool error ends the on-device reply, so hand it back as text the model can act on.
+                let output: String
+                do { output = try NoteTools.run(name, input: input, library: library) } catch { output = "Error: \(error.localizedDescription)" }
                 return output.count > 6000 ? String(output.prefix(6000)) + "\n…(cut off; ask for a section)" : output
             }
         }
@@ -245,7 +247,7 @@ private struct EditNoteTool: Tool {
 
     @Generable
     struct Arguments {
-        @Guide(description: "The note's library path")
+        @Guide(description: "The note's library path, like Dashboards/Garden Sensors.html")
         var path: String
         @Guide(description: "Text copied exactly from the note")
         var oldText: String

@@ -1,0 +1,19 @@
+<!-- snippet {"id": "countdown", "title": "Countdown", "symbol": "hourglass", "description": "A big days-until number that updates itself from a date."} -->
+<section class="hn-section">
+  <div class="hn-card soft hn-stat" data-date="2027-03-14" style="align-items: center; text-align: center; padding: 36px 24px">
+    <span class="label">Days until</span>
+    <span class="value" style="font-size: clamp(64px, 14vw, 112px); margin: 8px 0; color: var(--hn-accent)">101</span>
+    <span class="hn-h3" style="font-family: var(--hn-font-display); font-size: 1.4em; margin: 0">Lisbon trip</span>
+    <span class="note">Sunday, March 14, 2027</span>
+  </div>
+  <script>
+    (function (card) {
+      var target = new Date(card.dataset.date + "T00:00:00"), today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var days = Math.round((target - today) / 864e5);
+      if (!isFinite(days)) return;
+      card.querySelector(".value").textContent = Math.abs(days);
+      card.querySelector(".label").textContent = days < 0 ? "Days since" : days === 0 ? "Today is the day" : days === 1 ? "Day until" : "Days until";
+    })(document.currentScript.previousElementSibling);
+  </script>
+</section>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="writing, character{{#story}}, {{story}}{{/story}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "character-profile",
+  "title": "Character Profile",
+  "category": "Creative",
+  "symbol": "theatermasks",
+  "theme": "paper",
+  "description": "A writer's dossier: role, traits, wants and fears, backstory, arc and relationships.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Name", "hint": "The character's full name" },
+    { "name": "role", "type": "string", "label": "Role", "hint": "Like Protagonist, Antagonist or Mentor" },
+    { "name": "story", "type": "string", "label": "Story", "hint": "The book or project they belong to" },
+    { "name": "portrait", "type": "image", "label": "Portrait", "hint": "A picture that looks like them, or empty" },
+    { "name": "logline", "type": "text", "label": "In one line", "hint": "One sentence that captures who they are" },
+    { "name": "age", "type": "string", "label": "Age", "hint": "Like 34" },
+    { "name": "occupation", "type": "string", "label": "Occupation", "hint": "What they do" },
+    { "name": "voice", "type": "string", "label": "Something they'd say", "hint": "A line of dialogue in their voice" },
+    { "name": "wants", "type": "string", "label": "Wants", "hint": "What they're after, one sentence" },
+    { "name": "fears", "type": "string", "label": "Fears", "hint": "What they dread most, one sentence" },
+    { "name": "traits", "type": "list", "label": "Traits", "hint": "Four to six one- or two-word traits" },
+    { "name": "meters", "type": "items", "label": "Trait levels", "fields": [
+      { "name": "quality", "type": "string", "label": "Quality", "hint": "Like Courage or Honesty" },
+      { "name": "level", "type": "string", "label": "Level", "hint": "A number from 1 to 10" }
+    ] },
+    { "name": "scenes", "type": "string", "label": "Scenes", "hint": "How many scenes they're in so far, like 24" },
+    { "name": "arcdone", "type": "string", "label": "Arc progress", "hint": "How far the arc is written, a percent like 40" },
+    { "name": "backstory", "type": "text", "label": "Backstory", "hint": "A short paragraph about their past" },
+    { "name": "arc", "type": "items", "label": "Arc", "fields": [
+      { "name": "stage", "type": "string", "label": "Stage", "hint": "Like Beginning, Midpoint or End" },
+      { "name": "change", "type": "string", "label": "Who they are here", "hint": "One sentence" }
+    ] },
+    { "name": "relationships", "type": "items", "label": "Relationships", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Another character's name" },
+      { "name": "relation", "type": "string", "label": "Relation", "hint": "Like Sister or Rival" },
+      { "name": "dynamic", "type": "string", "label": "Dynamic", "hint": "How they get on, one sentence" }
+    ] }
+  ],
+  "sample": {
+    "title": "Odile Marchetti",
+    "role": "Protagonist",
+    "story": "The Glass Orchard",
+    "portrait": "",
+    "logline": "A disgraced glassblower who returns to her family's island workshop to save it, and has to face the fire that ended her career.",
+    "age": "38",
+    "occupation": "Glassblower, now restoring church windows",
+    "voice": "Glass remembers every breath you gave it. So do I.",
+    "wants": "To reopen the workshop before the island council sells it.",
+    "fears": "That the fire was her fault and everyone already knows it.",
+    "meters": [
+      { "quality": "Stubbornness", "level": "9" }, { "quality": "Warmth", "level": "6" },
+      { "quality": "Courage", "level": "7" }, { "quality": "Trust in others", "level": "3" }, { "quality": "Humor", "level": "7" }
+    ],
+    "scenes": "24",
+    "arcdone": "40",
+    "traits": ["Stubborn", "Dry wit", "Perfectionist", "Secretly tender", "Night owl", "Bad at asking for help"],
+    "backstory": "Odile grew up sweeping shards in her grandfather's workshop on Isola Vetro. At 29 she was the youngest master in Murano, until a furnace fire injured her apprentice and she left without a word. For nine years she has worked alone in Lyon, repairing other people's broken windows.",
+    "arc": [
+      { "stage": "Beginning", "change": "Isolated, defensive and convinced she can fix the workshop alone." },
+      { "stage": "Midpoint", "change": "Learns the fire was sabotage and has to choose between revenge and the workshop." },
+      { "stage": "End", "change": "Shares the furnace with the apprentice she hurt, and lets people help her." }
+    ],
+    "relationships": [
+      { "name": "Teo Brandi", "relation": "Former apprentice", "dynamic": "Guilt on her side, quiet forgiveness on his." },
+      { "name": "Nonna Lucia", "relation": "Grandmother", "dynamic": "The only person who can make her laugh and cry in one sentence." },
+      { "name": "Silvio Rasca", "relation": "Council chair", "dynamic": "Charming rival who wants the land for a hotel." }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<main class="hn-page">
+  <div class="hn-bento" style="grid-auto-rows:auto">
+    <aside class="h2" style="display:grid;gap:14px;align-content:start">
+      {{?portrait}}<img class="hn-photo tall" src="{{portrait}}" alt="">{{/portrait}}
+      {{^portrait}}
+      <div style="aspect-ratio:3/4;border-radius:var(--hn-radius-lg);background:linear-gradient(160deg,var(--hn-accent-soft),var(--hn-surface-2));display:grid;place-items:center;position:relative;overflow:hidden">
+        <span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:clamp(80px,11vw,130px);letter-spacing:-0.04em;color:var(--hn-accent)">{{title|initial}}</span>
+        {{#role}}<span class="hn-chip accent" style="position:absolute;left:14px;bottom:14px">{{role}}</span>{{/role}}
+      </div>
+      {{/portrait}}
+      {{?traits}}<div style="display:flex;flex-wrap:wrap;gap:6px">{{#traits}}<span class="hn-tag" style="font-size:12.5px;padding:4px 10px">{{.}}</span>{{/traits}}</div>{{/traits}}
+    </aside>
+    <header class="hn-hero w4" style="min-width:0;margin:0;display:flex;flex-direction:column;justify-content:flex-end;gap:12px">
+      <p class="hn-eyebrow" style="margin:0">Character{{#story}} · {{story}}{{/story}}</p>
+      <h1 class="hn-title" style="font-size:clamp(42px,6.5vw,78px)">{{title}}</h1>
+      {{#logline}}<p style="margin:0;font-family:var(--hn-font-display);font-size:clamp(18px,2vw,22px);line-height:1.45">{{logline}}</p>{{/logline}}
+      {{#occupation}}<ul class="hn-meta" style="margin:0"><li><b>Work</b> {{occupation}}</li></ul>{{/occupation}}
+    </header>
+    <div class="w4" style="min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;align-content:start">
+      {{#age}}<div class="hn-card hn-stat" style="min-width:0;padding:18px"><span class="label">Age</span><span class="value" style="font-size:2em">{{age}}</span></div>{{/age}}
+      {{#scenes}}<div class="hn-card hn-stat" style="min-width:0;padding:18px"><span class="label">Scenes</span><span class="value" style="font-size:2em">{{scenes}}</span></div>{{/scenes}}
+      {{#arcdone}}<div class="hn-card hn-stat" style="min-width:0;padding:18px"><span class="label">Arc written</span><span class="value" style="font-size:2em">{{arcdone}}%</span><div class="hn-bar"><div class="track" style="height:6px"><div class="fill" data-value="{{arcdone}}"></div></div></div></div>{{/arcdone}}
+    </div>
+  </div>
+
+  <div class="hn-bento hn-section">
+    {{?voice}}<section class="hn-card soft w6" style="min-width:0;padding:26px"><blockquote class="hn-quote" style="font-style:italic;font-size:clamp(22px,2.6vw,30px)">“{{voice}}”</blockquote></section>{{/voice}}
+    <section class="hn-card w4" style="min-width:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">
+      {{?wants}}<div style="padding:24px;border-right:1px solid var(--hn-line)"><div class="hn-tile-head"><h3 style="color:var(--hn-good)">Wants</h3></div><div style="font-family:var(--hn-font-display);font-size:1.2em;line-height:1.4">{{wants}}</div></div>{{/wants}}
+      {{?fears}}<div style="padding:24px"><div class="hn-tile-head"><h3 style="color:var(--hn-bad)">Fears</h3></div><div style="font-family:var(--hn-font-display);font-size:1.2em;line-height:1.4">{{fears}}</div></div>{{/fears}}
+    </section>
+    {{?meters}}
+    <section class="hn-card" data-nav="Traits" style="min-width:0;padding:22px">
+      <div class="hn-tile-head"><h3>Trait levels</h3><span>Out of 10</span></div>
+      <div class="hn-progress">{{#meters}}<div class="hn-bar"><div class="row"><span>{{quality}}</span><strong>{{level}}</strong></div><div class="track" style="height:7px"><div class="fill" data-value="{{level}}/10"></div></div></div>{{/meters}}</div>
+    </section>
+    {{/meters}}
+    {{?arc}}
+    <section class="hn-card w3" data-nav="Arc" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Arc</h3>{{#arcdone}}<span>{{arcdone}}% written</span>{{/arcdone}}</div>
+      <ol class="hn-timeline">{{#arc}}<li><div class="when" style="text-transform:uppercase;letter-spacing:.1em;font-size:12px">{{stage}}</div><div style="margin-top:4px">{{change}}</div></li>{{/arc}}</ol>
+    </section>
+    {{/arc}}
+    {{?relationships}}
+    <section class="hn-card w3" data-nav="Relationships" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Relationships</h3><span>Tap for the dynamic</span></div>
+      <div style="display:grid;gap:10px">
+        {{#relationships}}<div class="hn-person" data-open="rel-{{@n}}" style="padding:10px;border-radius:var(--hn-radius);background:var(--hn-surface-2)"><span class="hn-avatar" style="width:42px;height:42px;font-size:15px">{{name|initial}}</span><div><strong>{{name}}</strong><div class="hn-muted" style="font-size:13.5px">{{relation}}</div></div></div>{{/relationships}}
+      </div>
+      {{#relationships}}<dialog class="hn-modal" id="rel-{{@n}}"><header><h3>{{name}}</h3></header><div class="body"><p class="hn-eyebrow">{{relation}}</p><p style="margin:0">{{dynamic}}</p></div></dialog>{{/relationships}}
+    </section>
+    {{/relationships}}
+    {{?backstory}}
+    <section class="hn-card w6" data-nav="Backstory" style="min-width:0;padding:24px">
+      <details class="hn-collapse" open style="border:0;background:transparent"><summary style="padding:0 0 12px">Backstory <small>Collapse</small></summary><div class="body" style="padding:0"><p style="margin:0;font-size:1.04em;line-height:1.75;max-width:72ch">{{backstory}}</p></div></details>
+    </section>
+    {{/backstory}}
+  </div>
+</main>
+</body>
+</html>

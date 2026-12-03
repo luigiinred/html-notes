@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, project, board">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "project-board",
+  "title": "Project Board",
+  "category": "Work",
+  "symbol": "rectangle.split.3x1",
+  "theme": "studio",
+  "description": "A sprint dashboard: progress, days left and points, then a kanban board. Tap a card for its details.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Board", "hint": "Project or sprint name, like Mobile app, sprint 22" },
+    { "name": "goal", "type": "text", "label": "Goal", "hint": "One sentence on what this board is for" },
+    { "name": "team", "type": "string", "label": "Team", "hint": "Team name, or empty" },
+    { "name": "dates", "type": "string", "label": "Dates", "hint": "Like Mar 1 – 14, or empty" },
+    { "name": "end_date", "type": "string", "label": "Ends", "hint": "Last day as YYYY-MM-DD" },
+    { "name": "done", "type": "string", "label": "Cards done", "hint": "Done out of total cards, like 2/8" },
+    { "name": "points", "type": "string", "label": "Points", "hint": "Committed story points, like 34, or empty" },
+    { "name": "columns", "type": "items", "label": "Columns", "fields": [
+      { "name": "column", "type": "string", "label": "Column", "hint": "Like To do, In progress, Review, Done" },
+      { "name": "cards", "type": "items", "label": "Cards", "fields": [
+        { "name": "task", "type": "string", "label": "Card", "hint": "Short task name" },
+        { "name": "detail", "type": "string", "label": "Detail", "hint": "One or two sentences of detail" },
+        { "name": "tag", "type": "string", "label": "Tag", "hint": "One word, like Bug, Design or API" },
+        { "name": "owner", "type": "string", "label": "Owner", "hint": "Full name, or empty" }
+      ] }
+    ] }
+  ],
+  "sample": {
+    "title": "Mobile app, sprint 22",
+    "goal": "Ship offline drafts and clear the crash backlog before the spring release.",
+    "team": "Mobile",
+    "dates": "Mar 1 – 14, 2027",
+    "end_date": "2027-03-14",
+    "done": "2/8",
+    "points": "34",
+    "columns": [
+      { "column": "To do", "cards": [
+        { "task": "Empty state for drafts", "detail": "Illustration and copy for when there are no saved drafts yet.", "tag": "Design", "owner": "Grace Whitfield" },
+        { "task": "Draft conflict banner", "detail": "Warn when a draft was edited on another device and offer to keep both.", "tag": "Feature", "owner": "" },
+        { "task": "Analytics for draft saves", "detail": "Track saves, restores and discards so we can size the feature.", "tag": "Data", "owner": "Wen Li" }
+      ] },
+      { "column": "In progress", "cards": [
+        { "task": "Offline draft storage", "detail": "Persist drafts in SQLite and sync when the connection returns.", "tag": "Feature", "owner": "Kenji Watanabe" },
+        { "task": "Crash on photo picker", "detail": "iOS 18 crash when picking more than 20 photos. Reproduced on iPhone 13.", "tag": "Bug", "owner": "Lucía Fernández" }
+      ] },
+      { "column": "Review", "cards": [
+        { "task": "Retry queue for uploads", "detail": "Exponential backoff with a cap of five tries. Needs a second reviewer.", "tag": "API", "owner": "Rafael Duarte" }
+      ] },
+      { "column": "Done", "cards": [
+        { "task": "Fix login loop on Android", "detail": "Token refresh raced with the splash screen.", "tag": "Bug", "owner": "Kenji Watanabe" },
+        { "task": "Draft autosave spec", "detail": "Autosave every 5 seconds and on backgrounding.", "tag": "Spec", "owner": "Ana Kowalczyk" }
+      ] }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short wide">
+  <div class="inner">
+    <p class="hn-eyebrow">Project board{{#team}} · {{team}}{{/team}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    <ul class="hn-meta">
+      {{#dates}}<li><b>Dates</b> {{dates}}</li>{{/dates}}
+    </ul>
+  </div>
+</header>
+<main class="hn-page wide">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?done}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:16px">
+        <div class="hn-ring good" data-value="{{done}}" style="--size:68px"><b style="font-size:15px">{{done}}</b></div>
+        <div class="hn-stat"><span class="label">Cards done</span><span class="note">this sprint</span></div>
+      </div>
+      {{/done}}
+      {{?end_date}}<div class="hn-card hn-stat"><span class="label">Days left</span><span class="value" data-countdown="{{end_date}}">—</span>{{#dates}}<span class="note">{{dates}}</span>{{/dates}}</div>{{/end_date}}
+      {{?points}}<div class="hn-card hn-stat"><span class="label">Committed</span><span class="value">{{points}}<small style="font-size:.4em;margin-left:6px;color:var(--hn-muted)">pts</small></span>{{#team}}<span class="note">{{team}} team</span>{{/team}}</div>{{/points}}
+      {{?goal}}<div class="hn-card soft hn-stat"><span class="label">Sprint goal</span><span style="font-weight:600;line-height:1.4">{{goal}}</span></div>{{/goal}}
+    </div>
+  </section>
+
+  <div class="hn-kanban hn-section" style="align-items:start;grid-auto-columns:minmax(220px,1fr)">
+    {{#columns}}
+    <section class="hn-column">
+      <h3><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--hn-accent)"></span>{{column}}</span></h3>
+      {{#cards}}
+      <article class="hn-ticket" data-open="card-{{column}}-{{@n}}" tabindex="0">
+        {{#tag}}<span class="hn-tag">{{tag}}</span>{{/tag}}
+        <div class="t" style="margin-top:8px;line-height:1.35">{{task}}</div>
+        {{#detail}}<div class="d" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{detail}}</div>{{/detail}}
+        <div class="foot" style="align-items:center;justify-content:space-between">
+          <span class="hn-more" style="margin:0">Open</span>
+          {{#owner}}<span class="hn-avatar" title="{{owner}}" style="width:26px;height:26px;font-size:10.5px">{{owner|initial}}</span>{{/owner}}
+        </div>
+      </article>
+      <dialog class="hn-modal" id="card-{{column}}-{{@n}}">
+        <header>{{#tag}}<span class="hn-tag">{{tag}}</span>{{/tag}}<h3>{{task}}</h3></header>
+        <div class="body">
+          {{#detail}}<p style="margin:0 0 18px;font-size:1.05em">{{detail}}</p>{{/detail}}
+          <ul class="hn-meta" style="margin:0">
+            <li><b>Column</b> {{column}}</li>
+            {{#owner}}<li><b>Owner</b> {{owner}}</li>{{/owner}}
+          </ul>
+        </div>
+      </dialog>
+      {{/cards}}
+      {{^cards}}<p class="hn-muted" style="margin:6px;font-size:14px">Nothing here yet.</p>{{/cards}}
+    </section>
+    {{/columns}}
+  </div>
+</main>
+</body>
+</html>

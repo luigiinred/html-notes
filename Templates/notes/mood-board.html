@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="mood board, design">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "mood-board",
+  "title": "Mood Board",
+  "category": "Creative",
+  "symbol": "paintpalette",
+  "theme": "ink",
+  "description": "A color palette, keywords, type ideas and image references for a project's look and feel.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Coastal café rebrand" },
+    { "name": "project", "type": "string", "label": "Project", "hint": "What it's for, like Brand identity" },
+    { "name": "photo", "type": "image", "label": "Hero image", "hint": "The key reference image, or empty" },
+    { "name": "status", "type": "string", "label": "Status", "hint": "In progress, In review or Done" },
+    { "name": "due", "type": "string", "label": "Due", "hint": "Presentation date as YYYY-MM-DD, or empty" },
+    { "name": "client", "type": "string", "label": "For", "hint": "Client or team, or empty" },
+    { "name": "brief", "type": "text", "label": "Brief", "hint": "Two sentences on the feeling you want" },
+    { "name": "palette", "type": "items", "label": "Palette", "fields": [
+      { "name": "hex", "type": "string", "label": "Hex", "hint": "Color as #RRGGBB" },
+      { "name": "swatch", "type": "string", "label": "Name", "hint": "A name, like Sea glass" },
+      { "name": "share", "type": "string", "label": "Share", "hint": "How much of the look it is, a percent like 30" }
+    ] },
+    { "name": "keywords", "type": "list", "label": "Keywords", "hint": "Five to eight single words for the mood" },
+    { "name": "typeface", "type": "string", "label": "Type", "hint": "Font ideas, like A warm serif with a clean grotesk" },
+    { "name": "references", "type": "items", "label": "References", "fields": [
+      { "name": "image", "type": "image", "label": "Image", "hint": "A reference picture, or empty" },
+      { "name": "caption", "type": "string", "label": "Caption", "hint": "What it is, a few words" },
+      { "name": "why", "type": "string", "label": "Why", "hint": "What you like about it, one sentence" }
+    ] },
+    { "name": "avoid", "type": "list", "label": "Avoid", "hint": "Things that are off-brief, or empty" }
+  ],
+  "sample": {
+    "title": "Salt & Rye café",
+    "project": "Brand identity · spring 2027",
+    "photo": "",
+    "status": "In progress",
+    "due": "2027-01-15",
+    "client": "Salt & Rye Bakery",
+    "brief": "Sun-bleached and unhurried, like a bakery at the end of a pier. Natural textures, honest materials, a little salt in the air.",
+    "palette": [
+      { "hex": "#E9E1D3", "share": "34", "swatch": "Flour" },
+      { "hex": "#C8B49A", "share": "20", "swatch": "Rye crust" },
+      { "hex": "#8FA8A3", "share": "16", "swatch": "Sea glass" },
+      { "hex": "#3E5C63", "share": "14", "swatch": "Harbor" },
+      { "hex": "#D2703F", "share": "6", "swatch": "Buoy" },
+      { "hex": "#2A2723", "share": "10", "swatch": "Cast iron" }
+    ],
+    "keywords": ["Weathered", "Warm", "Tactile", "Coastal", "Honest", "Slow", "Crumb"],
+    "typeface": "A soft, slightly condensed serif for the name with a plain grotesk for menus",
+    "references": [
+      { "image": "", "caption": "Linen awning, Hydra", "why": "Faded stripes that look better for the sun." },
+      { "image": "", "caption": "Hand-painted bakery sign", "why": "Imperfect lettering feels human." },
+      { "image": "", "caption": "Driftwood counter", "why": "The grain and pale grey tone." },
+      { "image": "", "caption": "Enamel cups on a shelf", "why": "Chipped edges, a single accent color." },
+      { "image": "", "caption": "Bread on parchment", "why": "Flour dust as texture." },
+      { "image": "", "caption": "Harbour at 7 a.m.", "why": "The muted blue-grey palette." }
+    ],
+    "avoid": ["Nautical clichés: anchors, rope fonts", "Glossy finishes", "Pure white"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short{{?photo}} photo{{/photo}}" style="{{^photo}}background:var(--hn-bg);color:var(--hn-ink){{/photo}}">
+  {{?photo}}<img class="hn-masthead-img" src="{{photo}}" alt="">{{/photo}}
+  <div class="inner" style="max-width:1240px">
+    <p class="hn-eyebrow">Mood board{{#project}} · {{project}}{{/project}}</p>
+    <h1 class="hn-title" style="font-size:clamp(48px,10vw,128px)">{{title}}</h1>
+    {{#brief}}<p class="hn-lede" style="font-family:var(--hn-font-display);font-size:clamp(19px,2.2vw,25px);line-height:1.4">{{brief}}</p>{{/brief}}
+  </div>
+</header>
+
+<main class="hn-page wide">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{#status}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Status</span><span><span class="hn-tag" data-status="{{status}}" style="font-size:14px;padding:5px 12px">{{status}}</span></span></div>{{/status}}
+      {{#due}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Presenting in</span><span class="value"><b data-countdown="{{due}}">—</b><small style="font-size:.4em;color:var(--hn-muted)"> days</small></span><span class="note">{{due}}</span></div>{{/due}}
+      {{#client}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">For</span><span class="value" style="font-size:1.5em;line-height:1.15">{{client}}</span></div>{{/client}}
+      {{?palette}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Palette</span><div style="display:flex;margin-top:8px">{{#palette}}<span style="width:34px;height:34px;border-radius:50%;background:{{hex}};margin-right:-8px;box-shadow:0 0 0 3px var(--hn-surface)"></span>{{/palette}}</div></div>{{/palette}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?palette}}
+    <section class="hn-card w6" data-nav="Palette" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Palette</h3><span>Sized by how much of the look each color is</span></div>
+      <div class="hn-stack" style="height:clamp(120px,18vw,220px);border-radius:var(--hn-radius);clip-path:inset(0 0 0 0 round var(--hn-radius));gap:0">{{#palette}}<i data-value="{{share}}" style="background:{{hex}}"></i>{{/palette}}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:14px;margin-top:18px">
+        {{#palette}}<div class="hn-person" style="gap:10px"><span style="width:34px;height:34px;flex:none;border-radius:50%;background:{{hex}};box-shadow:inset 0 0 0 1px rgb(0 0 0 / .08)"></span><div><div style="font-weight:650">{{swatch}}</div><code class="hn-muted" style="font-size:12.5px">{{hex}} · {{share}}%</code></div></div>{{/palette}}
+      </div>
+    </section>
+    {{/palette}}
+    {{?keywords}}
+    <section class="hn-card w4" data-nav="Keywords" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Keywords</h3></div>
+      <div style="display:flex;flex-wrap:wrap;gap:2px 16px;font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:clamp(26px,3.6vw,40px);line-height:1.15">{{#keywords}}<span>{{.}}<span style="color:var(--hn-accent-2)">.</span></span>{{/keywords}}</div>
+    </section>
+    {{/keywords}}
+    {{?typeface}}
+    <section class="hn-card" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Type</h3></div>
+      <div style="font-family:var(--hn-font-display);font-size:3.4em;line-height:1;font-weight:var(--hn-display-weight)">Aa</div>
+      <p style="margin:10px 0 0;font-size:14.5px">{{typeface}}</p>
+    </section>
+    {{/typeface}}
+    {{?references}}
+    <section class="w6" data-nav="References" style="min-width:0">
+      <div class="hn-tile-head"><h3>References</h3><span>Tap one for notes</span></div>
+      <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:18px">
+        {{#references}}
+        <figure class="hn-figure" data-open="ref-{{@n}}" style="background:transparent">
+          {{?image}}<img class="hn-photo" src="{{image}}" alt="">{{/image}}
+          {{^image}}<div class="hn-placeholder" style="aspect-ratio:4/3;border-radius:var(--hn-radius-lg)">Reference {{@n}}</div>{{/image}}
+          <figcaption style="padding:10px 2px 0"><strong style="color:var(--hn-ink);font-size:15px">{{caption}}</strong></figcaption>
+        </figure>
+        {{/references}}
+      </div>
+      {{#references}}
+      <dialog class="hn-modal" id="ref-{{@n}}">
+        <header><h3>{{caption}}</h3></header>
+        <div class="body">{{?image}}<img class="hn-photo" src="{{image}}" alt="" style="margin-bottom:14px">{{/image}}<p style="margin:0">{{why}}</p></div>
+      </dialog>
+      {{/references}}
+    </section>
+    {{/references}}
+    {{?avoid}}
+    <section class="hn-card w6" style="min-width:0;padding:22px;background:var(--hn-surface-2);border:0">
+      <div class="hn-tile-head"><h3>Avoid</h3></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">{{#avoid}}<span class="hn-tag bad" style="font-size:13px;padding:4px 11px">✕ {{.}}</span>{{/avoid}}</div>
+    </section>
+    {{/avoid}}
+  </div>
+</main>
+</body>
+</html>

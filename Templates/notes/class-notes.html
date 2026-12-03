@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="class notes{{#course}}, {{course}}{{/course}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "class-notes",
+  "title": "Class Notes",
+  "category": "Learning",
+  "symbol": "note.text",
+  "theme": "coastal",
+  "description": "Cornell-style notes: cue questions beside the notes, and a summary at the bottom.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Topic", "hint": "The lecture's topic" },
+    { "name": "course", "type": "string", "label": "Course", "hint": "Like BIO 201 or Art History" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Like Tue, Dec 1" },
+    { "name": "lecturer", "type": "string", "label": "Lecturer", "hint": "Who taught it, or empty" },
+    { "name": "understood", "type": "string", "label": "Understood", "hint": "How much made sense, a percent from 0 to 100" },
+    { "name": "length", "type": "string", "label": "Length", "hint": "Like 50 min" },
+    { "name": "next", "type": "string", "label": "Next class", "hint": "Date as YYYY-MM-DD, or empty" },
+    { "name": "rows", "type": "items", "label": "Notes", "fields": [
+      { "name": "cue", "type": "string", "label": "Cue", "hint": "A keyword or question for this note" },
+      { "name": "note", "type": "text", "label": "Note", "hint": "The note itself, one to three sentences" }
+    ] },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "Three sentences summing up the lecture in your own words" },
+    { "name": "questions", "type": "list", "label": "Questions to follow up", "hint": "Things still unclear" },
+    { "name": "reading", "type": "list", "label": "Reading", "hint": "Chapters or papers to read, or empty" }
+  ],
+  "sample": {
+    "title": "Photosynthesis: the light reactions",
+    "course": "BIO 201 · Cell Biology",
+    "date": "Tue, Dec 1",
+    "lecturer": "Prof. Adaeze Nwosu",
+    "understood": "75",
+    "length": "50 min",
+    "next": "2026-12-08",
+    "rows": [
+      { "cue": "Where does it happen?", "note": "In the thylakoid membranes of the chloroplast. The stroma around them is where the Calvin cycle happens later." },
+      { "cue": "Photosystem II", "note": "Absorbs light at 680 nm. Splits water, releasing O₂, protons and electrons. This is where the oxygen we breathe comes from." },
+      { "cue": "Electron transport chain", "note": "Electrons pass from PSII through plastoquinone and cytochrome b6f to PSI, pumping protons into the thylakoid space." },
+      { "cue": "Photosystem I", "note": "Absorbs at 700 nm and re-energises the electrons, which reduce NADP⁺ to NADPH." },
+      { "cue": "How is ATP made?", "note": "Chemiosmosis: protons flow back out through ATP synthase, which turns like a turbine to make ATP." },
+      { "cue": "Outputs", "note": "ATP and NADPH go to the Calvin cycle; O₂ is a by-product." }
+    ],
+    "summary": "The light reactions turn light energy into chemical energy. Water is split at PSII, electrons flow down a transport chain to PSI, and the proton gradient drives ATP synthase. The result is ATP and NADPH for the Calvin cycle, with oxygen released along the way.",
+    "questions": ["What is cyclic electron flow for?", "Why two photosystems instead of one?"],
+    "reading": ["Campbell Biology, ch. 10.2", "Lab handout: chlorophyll extraction"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">{{course}}</p>
+    <h1 class="hn-title" style="font-size:clamp(38px,6.5vw,76px)">{{title}}</h1>
+    <ul class="hn-meta">
+      {{#date}}<li><b>Date</b> {{date}}</li>{{/date}}
+      {{#lecturer}}<li><b>With</b> {{lecturer}}</li>{{/lecturer}}
+    </ul>
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))">
+      {{#understood}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{understood}}" style="--size:86px"><b>{{understood}}%</b></div><div class="hn-stat"><span class="label">Understood</span><span class="note">Gut check</span></div></div>{{/understood}}
+      {{#length}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Length</span><span class="value">{{length}}</span></div>{{/length}}
+      {{?questions}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Open questions</span><div style="display:flex;gap:6px;margin-top:8px">{{#questions}}<span class="hn-tag" data-status="to do">Q{{@n}}</span>{{/questions}}</div></div>{{/questions}}
+      {{#next}}<div class="hn-card hn-stat" style="min-width:0;padding:22px;background:var(--hn-accent);color:var(--hn-accent-ink);border:0"><span class="label" style="color:inherit;opacity:.75">Next class in</span><span class="value"><b data-countdown="{{next}}">—</b><small style="font-size:.4em;opacity:.75"> days</small></span></div>{{/next}}
+    </div>
+  </section>
+
+  {{?rows}}
+  <section class="hn-section" data-nav="Notes">
+    <div class="hn-card" style="min-width:0;padding:0;overflow:hidden">
+      {{#rows}}
+      <div class="hn-split" style="gap:0;align-items:stretch;border-bottom:1px solid var(--hn-line)">
+        <div style="padding:20px 24px;background:color-mix(in srgb,var(--hn-accent-soft) 55%,transparent);font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.15em;line-height:1.25;color:var(--hn-accent)">{{cue}}</div>
+        <div style="padding:20px 24px;line-height:1.6">{{note}}</div>
+      </div>
+      {{/rows}}
+      {{?summary}}
+      <div style="padding:26px 24px 28px;background:var(--hn-accent-soft)">
+        <p class="hn-eyebrow">Summary</p>
+        <p style="margin:0;font-family:var(--hn-font-display);font-size:1.25em;line-height:1.5;max-width:70ch">{{summary}}</p>
+      </div>
+      {{/summary}}
+    </div>
+  </section>
+  {{/rows}}
+
+  <div class="hn-bento">
+    {{?questions}}
+    <section class="hn-card w3" data-nav="Questions" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Still unclear</h3><span>Ask in office hours</span></div>
+      <ul class="hn-checklist">{{#questions}}<li><input type="checkbox"><span>{{.}}</span></li>{{/questions}}</ul>
+    </section>
+    {{/questions}}
+    {{?reading}}
+    <section class="hn-card w3" data-nav="Reading" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Reading</h3><span>Before next class</span></div>
+      <ul class="hn-checklist">{{#reading}}<li><input type="checkbox"><span>{{.}}</span></li>{{/reading}}</ul>
+    </section>
+    {{/reading}}
+  </div>
+</main>
+</body>
+</html>

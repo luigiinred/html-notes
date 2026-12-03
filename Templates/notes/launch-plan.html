@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, launch">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "launch-plan",
+  "title": "Launch Plan",
+  "category": "Work",
+  "symbol": "paperplane",
+  "theme": "midnight",
+  "description": "A launch dashboard: countdown, readiness and budget, phase rings and checklists, comms timeline and owners.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Launch", "hint": "Like Invoicing launch" },
+    { "name": "product", "type": "string", "label": "Product", "hint": "What's launching" },
+    { "name": "launch_date", "type": "string", "label": "Launch date", "hint": "Like Jun 18, 2027" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "One or two sentences on the launch and who it's for" },
+    { "name": "readiness", "type": "string", "label": "Readiness", "hint": "Percent of launch tasks done, a number like 70" },
+    { "name": "goal", "type": "string", "label": "Launch goal", "hint": "The number to hit, like 2,000 teams in 30 days" },
+    { "name": "phases", "type": "items", "label": "Phases", "fields": [
+      { "name": "phase", "type": "string", "label": "Phase", "hint": "Like Prep, Launch day or Follow-up" },
+      { "name": "window", "type": "string", "label": "When", "hint": "Like Jun 1 – 14" },
+      { "name": "progress", "type": "string", "label": "Progress", "hint": "Percent done for this phase, a number like 80" },
+      { "name": "tasks", "type": "list", "label": "Tasks", "hint": "Each task as a few words" }
+    ] },
+    { "name": "owners", "type": "items", "label": "Owners", "fields": [
+      { "name": "area", "type": "string", "label": "Area", "hint": "Like Engineering or Press" },
+      { "name": "owner", "type": "string", "label": "Owner", "hint": "Full name" },
+      { "name": "backup", "type": "string", "label": "Backup", "hint": "Full name, or empty" }
+    ] },
+    { "name": "budget", "type": "items", "label": "Budget", "fields": [
+      { "name": "item", "type": "string", "label": "Item", "hint": "Like Paid social or Webinar" },
+      { "name": "amount", "type": "string", "label": "Amount", "hint": "A plain number in dollars, like 12000" }
+    ] },
+    { "name": "budget_total", "type": "string", "label": "Total budget", "hint": "Short amount, like $40k" },
+    { "name": "comms", "type": "items", "label": "Comms timeline", "fields": [
+      { "name": "when", "type": "string", "label": "When", "hint": "Like Jun 18, 9:00" },
+      { "name": "channel", "type": "string", "label": "Channel", "hint": "Like Blog, Email or Social" },
+      { "name": "message", "type": "string", "label": "Message", "hint": "What goes out, in a few words" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Drafting, Scheduled or Done" }
+    ] }
+  ],
+  "sample": {
+    "title": "Invoicing launch",
+    "product": "Self-serve invoicing",
+    "launch_date": "Jun 18, 2027",
+    "readiness": "72",
+    "goal": "2,000 teams in 30 days",
+    "budget_total": "$40k",
+    "budget": [{ "item": "Paid social", "amount": "16000" }, { "item": "Launch video", "amount": "12000" }, { "item": "Webinar", "amount": "4000" }, { "item": "Swag for beta users", "amount": "8000" }],
+    "summary": "Invoicing opens to every small-business customer, with a launch post, an in-app tour and a webinar the following week.",
+    "phases": [
+      { "phase": "Prep", "window": "Jun 1 – 14", "progress": "80", "tasks": ["Finalize pricing page copy", "Record the product tour video", "Brief support with the FAQ", "Load test the PDF service", "Translate emails into French and Spanish"] },
+      { "phase": "Launch day", "window": "Jun 18", "progress": "20", "tasks": ["Flip the feature flag at 8:30", "Publish the blog post", "Send the customer email", "Post on social channels", "Watch error rates in the war room"] },
+      { "phase": "Follow-up", "window": "Jun 19 – 30", "progress": "0", "tasks": ["Host the launch webinar", "Review the first week's metrics", "Share a recap with the company", "Collect feedback from beta customers"] }
+    ],
+    "owners": [
+      { "area": "Engineering", "owner": "Rafael Duarte", "backup": "Kenji Watanabe" },
+      { "area": "Product", "owner": "Ana Kowalczyk", "backup": "" },
+      { "area": "Marketing", "owner": "Ines Moreau", "backup": "Wen Li" },
+      { "area": "Support", "owner": "Daniel Reyes", "backup": "Lucía Fernández" }
+    ],
+    "comms": [
+      { "when": "Jun 11", "channel": "Internal", "message": "All-hands demo and launch brief", "status": "Done" },
+      { "when": "Jun 18, 9:00", "channel": "Blog", "message": "Meet invoicing: get paid faster", "status": "Scheduled" },
+      { "when": "Jun 18, 9:15", "channel": "Email", "message": "Announcement to all customers", "status": "Scheduled" },
+      { "when": "Jun 18, 10:00", "channel": "Social", "message": "Launch thread with a 30-second demo", "status": "Drafting" },
+      { "when": "Jun 24", "channel": "Webinar", "message": "Live walkthrough and Q&A", "status": "Drafting" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Launch plan{{#product}} · {{product}}{{/product}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">{{#launch_date}}<li><b>Launch</b> {{launch_date}}</li>{{/launch_date}}</ul>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-bento">
+      {{?launch_date}}
+      <div class="hn-card w2 hn-stat" style="justify-content:center;background:var(--hn-accent-soft);border-color:transparent">
+        <span class="label">Days to launch</span>
+        <span class="value" data-countdown="{{launch_date}}" style="font-size:clamp(56px,8vw,84px);color:var(--hn-accent)">—</span>
+        <span class="note">{{launch_date}}</span>
+      </div>
+      {{/launch_date}}
+      <div class="hn-card w4">
+        <div class="hn-tile-head"><h3>Readiness</h3>{{#goal}}<span>Goal: {{goal}}</span>{{/goal}}</div>
+        <div class="hn-rings">
+          {{#readiness}}<figure><div class="hn-ring" data-value="{{readiness}}" style="--size:96px"><b>{{readiness}}%</b><small>overall</small></div>Everything</figure>{{/readiness}}
+          {{#phases}}<figure><div class="hn-ring good" data-value="{{progress}}" style="--size:80px"><b style="font-size:17px">{{progress}}%</b></div>{{phase}}</figure>{{/phases}}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?phases}}
+    <section class="hn-card w4" data-nav="Checklist">
+      <div class="hn-tile-head"><h3>Checklist</h3><span>By phase</span></div>
+      <div class="hn-tabs">
+        <div class="hn-tablist">{{#phases}}<button>{{phase}}</button>{{/phases}}</div>
+        {{#phases}}
+        <div class="hn-tabpanel">
+          {{#window}}<p class="hn-muted" style="margin:0 0 4px;font-size:13.5px">{{window}}</p>{{/window}}
+          <ul class="hn-checklist">{{#tasks}}<li style="padding:11px 0"><input type="checkbox"><span>{{.}}</span></li>{{/tasks}}</ul>
+        </div>
+        {{/phases}}
+      </div>
+    </section>
+    {{/phases}}
+    {{?budget}}
+    <section class="hn-card w2" data-nav="Budget">
+      <div class="hn-tile-head"><h3>Budget</h3></div>
+      <div class="hn-donut-wrap" style="flex-direction:column;align-items:stretch;gap:18px">
+        <div class="hn-donut" style="--size:136px;margin:0 auto"><div>{{#budget_total}}<b style="font-size:1.4em">{{budget_total}}</b><small>total</small>{{/budget_total}}</div></div>
+        <ul class="hn-legend" style="min-width:0;font-size:14px">{{#budget}}<li data-value="{{amount}}">{{item}}<span class="pct" style="margin-left:auto"></span></li>{{/budget}}</ul>
+      </div>
+    </section>
+    {{/budget}}
+
+    {{?comms}}
+    <section class="hn-card w3" data-nav="Comms">
+      <div class="hn-tile-head"><h3>Comms timeline</h3></div>
+      <ol class="hn-timeline">
+        {{#comms}}<li style="padding-bottom:20px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="when">{{when}}</span>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</div><div class="what">{{message}}</div>{{#channel}}<div class="detail">{{channel}}</div>{{/channel}}</li>{{/comms}}
+      </ol>
+    </section>
+    {{/comms}}
+    {{?owners}}
+    <section class="hn-card w3" data-nav="Owners">
+      <div class="hn-tile-head"><h3>Owners</h3><span>Tap for backup</span></div>
+      <div style="display:grid;gap:8px">
+        {{#owners}}
+        <div class="hn-card soft" data-open="owner-{{@n}}" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:12px 14px">
+          <span class="hn-avatar" style="width:34px;height:34px;font-size:12px">{{owner|initial}}</span>
+          <span style="flex:1;line-height:1.3"><strong>{{owner}}</strong><br><span class="hn-muted" style="font-size:13.5px">{{area}}</span></span>
+          <span class="hn-more" style="margin:0">›</span>
+        </div>
+        <dialog class="hn-modal" id="owner-{{@n}}">
+          <header><h3>{{area}}</h3></header>
+          <div class="body"><ul class="hn-meta" style="margin:0"><li><b>Owner</b> {{owner}}</li>{{#backup}}<li><b>Backup</b> {{backup}}</li>{{/backup}}</ul></div>
+        </dialog>
+        {{/owners}}
+      </div>
+    </section>
+    {{/owners}}
+  </div>
+</main>
+</body>
+</html>

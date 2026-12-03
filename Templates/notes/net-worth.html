@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="money, net worth">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "net-worth",
+  "title": "Net Worth",
+  "category": "Money",
+  "symbol": "chart.line.uptrend.xyaxis",
+  "theme": "midnight",
+  "description": "Everything you own and owe on one dashboard: the trend, where it's invested, debts being paid down, savings goals and monthly cash flow.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Our net worth" },
+    { "name": "as_of", "type": "string", "label": "As of", "hint": "Like December 2026" },
+    { "name": "net_worth", "type": "string", "label": "Net worth", "hint": "Like $412,600" },
+    { "name": "change", "type": "string", "label": "Change this year", "hint": "Like +$38,200" },
+    { "name": "assets_total", "type": "string", "label": "Total assets", "hint": "Like $596,000" },
+    { "name": "debts_total", "type": "string", "label": "Total debts", "hint": "Like $183,400" },
+    { "name": "history", "type": "items", "label": "Net worth over time", "fields": [
+      { "name": "when", "type": "string", "label": "When", "hint": "Short, like Jan or Q1 26" },
+      { "name": "value", "type": "string", "label": "Net worth", "hint": "Dollars, number only" }
+    ] },
+    { "name": "assets", "type": "items", "label": "Assets", "fields": [
+      { "name": "name", "type": "string", "label": "Account", "hint": "Like Brokerage or Home" },
+      { "name": "kind", "type": "string", "label": "Kind", "hint": "Cash, Investments, Retirement, Property or Other" },
+      { "name": "value", "type": "string", "label": "Value", "hint": "Dollars, number only" }
+    ] },
+    { "name": "allocation", "type": "items", "label": "Investment mix", "fields": [
+      { "name": "class", "type": "string", "label": "Asset class", "hint": "Like US stocks, Bonds or Cash" },
+      { "name": "value", "type": "string", "label": "Value", "hint": "Dollars, number only" }
+    ] },
+    { "name": "debts", "type": "items", "label": "Debts", "fields": [
+      { "name": "name", "type": "string", "label": "Debt", "hint": "Like Mortgage or Car loan" },
+      { "name": "balance", "type": "string", "label": "Balance", "hint": "Dollars, number only" },
+      { "name": "original", "type": "string", "label": "Started at", "hint": "Original amount, number only" },
+      { "name": "rate", "type": "string", "label": "Rate", "hint": "Like 3.1%" },
+      { "name": "payoff", "type": "string", "label": "Paid off by", "hint": "Like 2031" }
+    ] },
+    { "name": "income", "type": "string", "label": "Monthly income", "hint": "Dollars, number only" },
+    { "name": "spending", "type": "string", "label": "Monthly spending", "hint": "Dollars, number only" },
+    { "name": "saving", "type": "string", "label": "Monthly saving", "hint": "Dollars, number only" },
+    { "name": "savings_rate", "type": "string", "label": "Savings rate", "hint": "A percent number, like 24" },
+    { "name": "emergency_months", "type": "string", "label": "Emergency fund", "hint": "Months of spending covered, like 5" },
+    { "name": "emergency_goal", "type": "string", "label": "Emergency fund goal", "hint": "Months, like 6" },
+    { "name": "goals", "type": "items", "label": "Savings goals", "fields": [
+      { "name": "goal", "type": "string", "label": "Goal", "hint": "Like Japan trip" },
+      { "name": "saved", "type": "string", "label": "Saved", "hint": "Dollars, number only" },
+      { "name": "target", "type": "string", "label": "Target", "hint": "Dollars, number only" },
+      { "name": "by", "type": "string", "label": "By", "hint": "Like June 2027" }
+    ] },
+    { "name": "notes", "type": "list", "label": "Notes and next moves", "hint": "Short" }
+  ],
+  "sample": {
+    "title": "Our net worth",
+    "as_of": "December 2026",
+    "net_worth": "$412,600",
+    "change": "+$38,200",
+    "assets_total": "$596,000",
+    "debts_total": "$183,400",
+    "history": [
+      { "when": "Jan", "value": "374400" },
+      { "when": "Feb", "value": "378900" },
+      { "when": "Mar", "value": "371200" },
+      { "when": "Apr", "value": "383500" },
+      { "when": "May", "value": "389000" },
+      { "when": "Jun", "value": "386700" },
+      { "when": "Jul", "value": "394300" },
+      { "when": "Aug", "value": "398800" },
+      { "when": "Sep", "value": "396100" },
+      { "when": "Oct", "value": "403900" },
+      { "when": "Nov", "value": "408200" },
+      { "when": "Dec", "value": "412600" }
+    ],
+    "assets": [
+      { "name": "Home", "kind": "Property", "value": "385000" },
+      { "name": "401(k)s", "kind": "Retirement", "value": "118000" },
+      { "name": "Brokerage", "kind": "Investments", "value": "46000" },
+      { "name": "Roth IRAs", "kind": "Retirement", "value": "21000" },
+      { "name": "High-yield savings", "kind": "Cash", "value": "22000" },
+      { "name": "Checking", "kind": "Cash", "value": "4000" }
+    ],
+    "allocation": [
+      { "class": "US stocks", "value": "104000" },
+      { "class": "International", "value": "41000" },
+      { "class": "Bonds", "value": "26000" },
+      { "class": "Cash", "value": "26000" }
+    ],
+    "debts": [
+      { "name": "Mortgage", "balance": "168000", "original": "240000", "rate": "3.1%", "payoff": "2049" },
+      { "name": "Car loan", "balance": "11400", "original": "28000", "rate": "4.9%", "payoff": "2028" },
+      { "name": "Credit card", "balance": "4000", "original": "4000", "rate": "22%", "payoff": "This month" }
+    ],
+    "income": "9800",
+    "spending": "6600",
+    "saving": "3200",
+    "savings_rate": "33",
+    "emergency_months": "4",
+    "emergency_goal": "6",
+    "goals": [
+      { "goal": "Emergency fund", "saved": "22000", "target": "33000", "by": "June 2027" },
+      { "goal": "Japan trip", "saved": "4200", "target": "7000", "by": "April 2027" },
+      { "goal": "New car fund", "saved": "6500", "target": "20000", "by": "2029" },
+      { "goal": "Kid's college", "saved": "12000", "target": "60000", "by": "2041" }
+    ],
+    "notes": ["Pay off the credit card this month", "Raise 401(k) to 15% in January", "Rebalance: bonds are under target", "Shop car insurance before renewal"]
+  }
+}
+</script>
+<style>
+  .nw-hero .inner { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+  .nw-big { font-family: var(--hn-font-display); font-size: clamp(56px, 9vw, 104px); line-height: .95; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin: 8px 0 0; }
+  .nw-change { display: inline-flex; gap: 8px; align-items: center; margin-top: 16px; padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, var(--hn-good) 22%, transparent); font-weight: 650; }
+  .nw-split { display: grid; gap: 10px; min-width: 260px; }
+  .nw-split div { display: flex; justify-content: space-between; gap: 20px; font-variant-numeric: tabular-nums; }
+  .nw-split b { font-size: 1.25em; }
+  .nw-flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .nw-flow div { display: grid; gap: 2px; }
+  .nw-flow span { font-size: 12px; color: var(--hn-muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .nw-flow b { font-family: var(--hn-font-display); font-size: 1.4em; font-variant-numeric: tabular-nums; }
+  .nw-debt { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--hn-line); }
+  .nw-debt:last-child { border-bottom: 0; }
+  .nw-debt .track { grid-column: 1 / -1; }
+  .nw-asset td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .nw-goal { display: grid; justify-items: center; text-align: center; gap: 8px; }
+  .nw-goal .hn-ring { --size: 112px; }
+  @media (max-width: 720px) { .nw-hero .inner { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="hn-masthead short nw-hero">
+  <div class="inner">
+    <div>
+      <p class="hn-eyebrow">{{title}}{{#as_of}} · {{as_of}}{{/as_of}}</p>
+      <p class="nw-big">{{net_worth}}</p>
+      {{?change}}<div class="nw-change">▲ {{change}} this year</div>{{/change}}
+    </div>
+    <div class="nw-split">
+      {{#assets_total}}<div><span>Assets</span><b>{{assets_total}}</b></div>{{/assets_total}}
+      {{#debts_total}}<div><span>Debts</span><b>−{{debts_total}}</b></div>{{/debts_total}}
+      <nav class="hn-toc" data-auto style="margin-top:12px"></nav>
+    </div>
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview">
+    <div class="hn-bento">
+      {{?history}}
+      <article class="hn-card w4 h2">
+        <div class="hn-tile-head"><h3>Net worth</h3><span>{{history|count}} months</span></div>
+        <figure class="hn-line" style="--h:300px" data-prefix="$" data-values="{{#history}}{{value}},{{/history}}" data-labels="{{#history}}{{when}},{{/history}}"></figure>
+      </article>
+      {{/history}}
+      {{?savings_rate}}
+      <article class="hn-card w2 nw-goal">
+        <div class="hn-tile-head" style="width:100%"><h3>Savings rate</h3></div>
+        <div class="hn-ring good" data-value="{{savings_rate}}"><b>{{savings_rate}}%</b><small>saved</small></div>
+      </article>
+      {{/savings_rate}}
+      {{?emergency_months}}
+      <article class="hn-card w2 nw-goal">
+        <div class="hn-tile-head" style="width:100%"><h3>Emergency fund</h3></div>
+        <div class="hn-ring" data-value="{{emergency_months}}/{{emergency_goal}}"><b>{{emergency_months}} mo</b><small>of {{emergency_goal}}</small></div>
+      </article>
+      {{/emergency_months}}
+      {{?income}}
+      <article class="hn-card w6">
+        <div class="hn-tile-head"><h3>Each month</h3><span>${{income|number}} in</span></div>
+        <div class="hn-stack" style="height:18px"><i data-value="{{spending}}"></i><i data-value="{{saving}}"></i></div>
+        <div class="nw-flow">
+          <div><span>Income</span><b>${{income|number}}</b></div>
+          <div><span style="color:var(--hn-c1)">Spending</span><b>${{spending|number}}</b></div>
+          <div><span style="color:var(--hn-c2)">Saving</span><b>${{saving|number}}</b></div>
+        </div>
+      </article>
+      {{/income}}
+    </div>
+  </section>
+
+  <section class="hn-section" data-nav="Assets">
+    <h2 class="hn-h2">What we own</h2>
+    <div class="hn-grid two">
+      {{?assets}}
+      <article class="hn-card">
+        <div class="hn-tile-head"><h3>Assets</h3><span>{{assets_total}}</span></div>
+        <div class="hn-donut-wrap">
+          <div class="hn-donut" style="--size:150px"><div><b>{{assets_total|short}}</b><small>assets</small></div></div>
+          <ul class="hn-legend">{{#assets}}<li data-value="{{value}}">{{name}}<span class="amt">${{value|number}}</span><span class="pct"></span></li>{{/assets}}</ul>
+        </div>
+      </article>
+      {{/assets}}
+      {{?allocation}}
+      <article class="hn-card">
+        <div class="hn-tile-head"><h3>Investment mix</h3></div>
+        <div class="hn-donut-wrap">
+          <div class="hn-donut" style="--size:150px"><div><b>{{allocation|count}}</b><small>classes</small></div></div>
+          <ul class="hn-legend">{{#allocation}}<li data-value="{{value}}">{{class}}<span class="amt">${{value|number}}</span><span class="pct"></span></li>{{/allocation}}</ul>
+        </div>
+      </article>
+      {{/allocation}}
+    </div>
+    {{?assets}}
+    <details class="hn-collapse" style="margin-top:16px">
+      <summary>Every account <small>{{assets|count}} accounts</small></summary>
+      <div class="body">
+        <table class="hn-table nw-asset"><tbody>{{#assets}}<tr><td><strong>{{name}}</strong></td><td><span class="hn-tag muted">{{kind}}</span></td><td>${{value|number}}</td></tr>{{/assets}}</tbody></table>
+      </div>
+    </details>
+    {{/assets}}
+  </section>
+
+  <div class="hn-split even hn-section">
+    {{?debts}}
+    <section data-nav="Debts">
+      <h2 class="hn-h2">Paying down</h2>
+      <div class="hn-card">
+        {{#debts}}
+        <div class="nw-debt hn-bar">
+          <strong>{{name}}</strong><span style="font-variant-numeric:tabular-nums">${{balance|number}} left</span>
+          <div class="track"><div class="fill" style="background:var(--hn-good)" data-value="{{original}}"></div></div>
+          <span class="hn-muted" style="font-size:13.5px">{{rate}}{{#payoff}} · paid off {{payoff}}{{/payoff}}</span><span class="hn-muted" style="font-size:13.5px">of ${{original|number}}</span>
+        </div>
+        {{/debts}}
+      </div>
+    </section>
+    {{/debts}}
+    {{?goals}}
+    <section data-nav="Goals">
+      <h2 class="hn-h2">Saving for</h2>
+      <div class="hn-card">
+        <div class="hn-rings">{{#goals}}<figure><div class="hn-ring" style="--size:96px" data-value="{{saved}}/{{target}}"><b style="font-size:1em">${{saved|number}}</b></div><div>{{goal}}<br><span class="hn-muted" style="font-weight:500;font-size:12.5px">of ${{target|number}} · {{by}}</span></div></figure>{{/goals}}</div>
+      </div>
+    </section>
+    {{/goals}}
+  </div>
+
+  {{?notes}}
+  <section class="hn-section" data-nav="Next moves">
+    <h2 class="hn-h2">Next moves</h2>
+    <ul class="hn-checklist">{{#notes}}<li><label><input type="checkbox"> {{.}}</label></li>{{/notes}}</ul>
+  </section>
+  {{/notes}}
+</main>
+<script>
+  document.querySelectorAll(".nw-debt").forEach((row) => {
+    const fill = row.querySelector(".fill"), nums = [...row.querySelectorAll("span")].map((s) => parseFloat(s.textContent.replace(/[^\d.]/g, "")));
+    const left = nums[0], start = parseFloat(fill.dataset.value.replace(/[^\d.]/g, ""));
+    if (start > 0 && left >= 0) fill.dataset.value = Math.max(0, Math.round(((start - left) / start) * 100)) + "";
+  });
+</script>
+</body>
+</html>

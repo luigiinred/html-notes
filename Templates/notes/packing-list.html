@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="travel, packing">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "packing-list",
+  "title": "Packing List",
+  "category": "Travel & Events",
+  "symbol": "suitcase",
+  "theme": "coastal",
+  "description": "A packing board: countdown and weather up top, then every category as a column of boxes to tick.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "List name", "hint": "Like Iceland in October" },
+    { "name": "destination", "type": "string", "label": "Destination", "hint": "City or region" },
+    { "name": "departs", "type": "string", "label": "Departure", "hint": "Full date, like October 3, 2027" },
+    { "name": "nights", "type": "string", "label": "Nights", "hint": "A number, like 7" },
+    { "name": "weather", "type": "string", "label": "Weather", "hint": "Short, like Wind and showers" },
+    { "name": "temp_high", "type": "string", "label": "High", "hint": "Like 8°" },
+    { "name": "temp_low", "type": "string", "label": "Low", "hint": "Like 2°" },
+    { "name": "luggage", "type": "string", "label": "Luggage", "hint": "Like Carry-on + daypack" },
+    { "name": "essentials", "type": "list", "label": "Don't forget", "hint": "The few things you can't leave without" },
+    { "name": "groups", "type": "items", "label": "Categories", "fields": [
+      { "name": "category", "type": "string", "label": "Category", "hint": "Like Clothes, Toiletries or Tech" },
+      { "name": "bag", "type": "string", "label": "Bag", "hint": "Which bag it goes in, like Carry-on" },
+      { "name": "things", "type": "list", "label": "Things", "hint": "Each item, with a count if useful, like 3 T-shirts" }
+    ] },
+    { "name": "notes", "type": "text", "label": "Notes", "hint": "Reminders for the day you leave, or empty" }
+  ],
+  "sample": {
+    "title": "Iceland in October",
+    "destination": "Reykjavík & the Ring Road",
+    "departs": "October 3, 2027",
+    "nights": "7",
+    "weather": "Wind and showers",
+    "temp_high": "8°",
+    "temp_low": "2°",
+    "luggage": "Carry-on + daypack",
+    "essentials": ["Passport", "Driving licence", "Credit card with no FX fees", "Phone and charger", "Rain shell"],
+    "groups": [
+      { "category": "Clothes", "bag": "Carry-on", "things": ["Merino base layer, top and bottom", "2 fleece mid-layers", "Waterproof trousers", "4 pairs of wool socks", "Down jacket", "Swimsuit for the hot springs"] },
+      { "category": "Shoes", "bag": "Carry-on", "things": ["Broken-in hiking boots", "Trainers for town", "Flip-flops for pools"] },
+      { "category": "Toiletries", "bag": "Carry-on", "things": ["Travel toothbrush and paste", "SPF lip balm", "Rich moisturiser", "Contact lenses and case", "Ibuprofen"] },
+      { "category": "Tech", "bag": "Daypack", "things": ["Camera and two batteries", "Head torch", "Power bank", "Type F plug adapter", "Offline maps downloaded"] },
+      { "category": "Car and day bag", "bag": "Daypack", "things": ["Thermos", "Snacks for long drives", "Microfibre towel", "Reusable water bottle"] },
+      { "category": "Documents", "bag": "Daypack", "things": ["Car rental voucher", "Travel insurance PDF", "Northern lights tour booking"] }
+    ],
+    "notes": "Fill the thermos at the hotel each morning. Fuel is scarce on the east fjords, so top up whenever you pass a station."
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short wide">
+  <div class="inner">
+    <p class="hn-eyebrow">Packing list{{#destination}} · {{destination}}{{/destination}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    <nav class="hn-toc" data-auto></nav>
+  </div>
+</header>
+<main class="hn-page wide">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{?departs}}<div class="hn-card hn-stat"><span class="label">Days to go</span><span class="value" data-countdown="{{departs}}">—</span><span class="note">leaving {{departs}}</span></div>{{/departs}}
+      {{?nights}}<div class="hn-card hn-stat"><span class="label">Nights away</span><span class="value">{{nights}}</span><span class="note">{{destination}}</span></div>{{/nights}}
+      {{?temp_high}}<div class="hn-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div class="hn-stat"><span class="label">Weather</span><span class="value">{{temp_high}}<span class="hn-muted" style="font-size:.5em"> / {{temp_low}}</span></span><span class="note">{{weather}}</span></div><span aria-hidden="true" style="font-size:40px;line-height:1;color:var(--hn-accent)">☂︎</span></div>{{/temp_high}}
+      {{?luggage}}<div class="hn-card hn-stat"><span class="label">Bags</span><span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.45em;line-height:1.15;margin-top:4px">{{luggage}}</span></div>{{/luggage}}
+    </div>
+  </section>
+
+  <div class="hn-bento" style="grid-auto-rows:auto">
+    {{?essentials}}
+    <article class="hn-card soft w4">
+      <div class="hn-tile-head"><h3>Don't leave without</h3><span>check at the door</span></div>
+      <ul class="hn-checklist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));column-gap:24px">
+        {{#essentials}}<li style="border-bottom:0;font-weight:600"><input type="checkbox"><span>{{.}}</span></li>{{/essentials}}
+      </ul>
+    </article>
+    {{/essentials}}
+    {{?notes}}
+    <article class="hn-card w2">
+      <div class="hn-tile-head"><h3>On the day</h3></div>
+      <p style="margin:0;font-size:14.5px">{{notes}}</p>
+    </article>
+    {{/notes}}
+  </div>
+
+  {{?groups}}
+  <section class="hn-section" data-nav="Board">
+    <h2 class="hn-h2">Packing board <small>one column per category</small></h2>
+    <div class="hn-kanban" style="grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));align-items:start;overflow:visible">
+      {{#groups}}
+      <div class="hn-column">
+        <h3><span>{{category}}</span>{{#bag}}<span class="hn-tag">{{bag}}</span>{{/bag}}</h3>
+        <div class="hn-ticket" style="padding:4px 14px">
+          <ul class="hn-checklist">{{#things}}<li style="font-size:14.5px"><input type="checkbox"><span>{{.}}</span></li>{{/things}}</ul>
+        </div>
+      </div>
+      {{/groups}}
+    </div>
+  </section>
+  {{/groups}}
+</main>
+</body>
+</html>

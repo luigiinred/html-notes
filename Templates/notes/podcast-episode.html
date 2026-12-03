@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="podcast{{#show}}, {{show}}{{/show}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "podcast-episode",
+  "title": "Podcast Episode",
+  "category": "Creative",
+  "symbol": "mic",
+  "theme": "midnight",
+  "description": "Plan or publish an episode: guests, a timestamped outline, show notes and links.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Episode title", "hint": "The episode's title" },
+    { "name": "show", "type": "string", "label": "Show", "hint": "The podcast's name" },
+    { "name": "number", "type": "string", "label": "Episode", "hint": "Episode number, like 42" },
+    { "name": "date", "type": "string", "label": "Release date", "hint": "Date as YYYY-MM-DD" },
+    { "name": "status", "type": "string", "label": "Status", "hint": "To do, In progress, Scheduled or Done" },
+    { "name": "duration", "type": "string", "label": "Length", "hint": "Like 58 min" },
+    { "name": "summary", "type": "text", "label": "Summary", "hint": "Two sentences for the episode description" },
+    { "name": "guests", "type": "items", "label": "Guests", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Guest's full name" },
+      { "name": "bio", "type": "string", "label": "Bio", "hint": "One line about them" }
+    ] },
+    { "name": "outline", "type": "items", "label": "Outline", "fields": [
+      { "name": "time", "type": "string", "label": "Time", "hint": "Timestamp, like 12:40" },
+      { "name": "segment", "type": "string", "label": "Segment", "hint": "Short title for this part" },
+      { "name": "minutes", "type": "string", "label": "Minutes", "hint": "Segment length in minutes, like 12" },
+      { "name": "notes", "type": "string", "label": "Notes", "hint": "What's covered, one sentence, or empty" }
+    ] },
+    { "name": "shownotes", "type": "list", "label": "Show notes", "hint": "Key points and things mentioned" },
+    { "name": "prep", "type": "items", "label": "Production", "fields": [
+      { "name": "task", "type": "string", "label": "Task", "hint": "Like Edit audio or Write show notes" },
+      { "name": "state", "type": "string", "label": "Status", "hint": "Done, In progress or To do" }
+    ] },
+    { "name": "links", "type": "items", "label": "Links", "fields": [
+      { "name": "label", "type": "string", "label": "Label", "hint": "What the link is" },
+      { "name": "url", "type": "string", "label": "URL", "hint": "The web address" }
+    ] }
+  ],
+  "sample": {
+    "title": "The quiet science of sourdough",
+    "show": "Small Kitchens",
+    "number": "42",
+    "date": "2026-12-10",
+    "status": "In progress",
+    "duration": "58 min",
+    "summary": "Microbiologist Dr. Lena Ortiz and baker Sam Whitlock on what's actually alive in your starter, and why your bread is sour on Tuesdays and sweet on Fridays.",
+    "guests": [
+      { "name": "Lena Ortiz", "bio": "Food microbiologist at Coastal State University" },
+      { "name": "Sam Whitlock", "bio": "Owner of Rise & Crumb, a twelve-seat bakery in Astoria" }
+    ],
+    "outline": [
+      { "time": "0:00", "segment": "Cold open", "minutes": "3", "notes": "Sam's first starter, named Gerald, and how it died." },
+      { "time": "3:15", "segment": "What's in a starter?", "minutes": "15", "notes": "Wild yeast, lactic acid bacteria and the balance between them." },
+      { "time": "18:40", "segment": "Temperature is everything", "minutes": "16", "notes": "Why warm kitchens make milder bread." },
+      { "time": "34:05", "segment": "Myths, busted", "minutes": "15", "notes": "Flour brands, tap water and the hundred-year-old starter." },
+      { "time": "49:20", "segment": "Listener questions", "minutes": "7", "notes": "" },
+      { "time": "56:10", "segment": "Wrap-up and next week", "minutes": "2", "notes": "" }
+    ],
+    "shownotes": ["A starter is a community of 2–3 yeasts and dozens of bacteria species.", "At 24°C lactic bacteria dominate; at 30°C yeast does.", "Sam's go-to ratio: 1 : 5 : 5 starter, flour, water."],
+    "prep": [
+      { "task": "Record with both guests", "state": "Done" },
+      { "task": "Edit audio and level", "state": "In progress" },
+      { "task": "Write show notes", "state": "Done" },
+      { "task": "Cover art", "state": "To do" },
+      { "task": "Schedule release", "state": "To do" }
+    ],
+    "links": [
+      { "label": "Lena's starter study", "url": "https://example.org/starter-study" },
+      { "label": "Rise & Crumb bakery", "url": "https://example.org/rise-and-crumb" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short" style="background:radial-gradient(120% 90% at 85% 10%,color-mix(in srgb,var(--hn-accent-2) 55%,transparent),transparent 60%),radial-gradient(90% 80% at 0% 100%,color-mix(in srgb,var(--hn-accent) 65%,transparent),transparent 65%),var(--hn-surface);color:var(--hn-ink)">
+  <div class="inner">
+    <p class="hn-eyebrow">{{show}}{{#number}} · Episode {{number}}{{/number}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))">
+      {{#number}}<div class="hn-card hn-stat" style="min-width:0;padding:22px;background:linear-gradient(135deg,var(--hn-accent),var(--hn-accent-2));border:0;color:var(--hn-accent-ink)"><span class="label" style="color:inherit;opacity:.75">Episode</span><span class="value" style="font-size:3em">{{number}}</span></div>{{/number}}
+      {{#date}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Release in</span><span class="value"><b data-countdown="{{date}}">—</b><small style="font-size:.4em;color:var(--hn-muted)"> days</small></span><span class="note">{{date}}</span></div>{{/date}}
+      {{#duration}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Length</span><span class="value">{{duration}}</span></div>{{/duration}}
+      {{#status}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Status</span><span><span class="hn-tag" data-status="{{status}}" style="font-size:14px;padding:5px 12px">{{status}}</span></span></div>{{/status}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?outline}}
+    <section class="hn-card w4 h2" data-nav="Outline" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Run of show</h3><span>Open a segment for notes</span></div>
+      {{#outline}}<details class="hn-collapse"><summary><span style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:13px;color:var(--hn-accent);min-width:3.6em">{{time}}</span><span style="flex:1">{{segment}}</span>{{#minutes}}<small>{{minutes}} min</small>{{/minutes}}</summary><div class="body hn-muted">{{notes}}{{^notes}}No notes yet.{{/notes}}</div></details>{{/outline}}
+    </section>
+    <section class="hn-card" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Runtime</h3><span>By segment</span></div>
+      <div class="hn-donut-wrap" style="flex-direction:column;align-items:stretch">
+        <div class="hn-donut" style="--size:150px;margin:0 auto"><div><b>{{duration}}</b><small>total</small></div></div>
+        <ul class="hn-legend" style="font-size:13.5px">{{#outline}}<li data-value="{{minutes}}">{{segment}} <span class="pct"></span></li>{{/outline}}</ul>
+      </div>
+    </section>
+    {{/outline}}
+    {{?prep}}
+    <section class="hn-card" data-nav="Production" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Production</h3></div>
+      <ul class="hn-list">{{#prep}}<li style="align-items:center"><span class="grow">{{task}}</span><span class="hn-tag" data-status="{{state}}">{{state}}</span></li>{{/prep}}</ul>
+    </section>
+    {{/prep}}
+    {{?guests}}
+    <section class="hn-card w3" data-nav="Guests" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Guests</h3></div>
+      <div style="display:grid;gap:14px">{{#guests}}<div class="hn-person"><span class="hn-avatar" style="background:linear-gradient(135deg,var(--hn-accent),var(--hn-accent-2))">{{name|initial}}</span><div><div style="font-weight:700">{{name}}</div><div class="hn-muted" style="font-size:13.5px">{{bio}}</div></div></div>{{/guests}}</div>
+    </section>
+    {{/guests}}
+    {{?shownotes}}
+    <section class="hn-card w3" data-nav="Show notes" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Show notes</h3></div>
+      <ul class="hn-bullets" style="font-size:14.5px">{{#shownotes}}<li>{{.}}</li>{{/shownotes}}</ul>
+      {{?links}}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">{{#links}}<a class="hn-button" href="{{url}}">{{label}} ↗</a>{{/links}}</div>{{/links}}
+    </section>
+    {{/shownotes}}
+  </div>
+</main>
+</body>
+</html>

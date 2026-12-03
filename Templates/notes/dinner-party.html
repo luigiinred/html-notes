@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="dinner party, food, hosting">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "dinner-party",
+  "title": "Dinner Party",
+  "category": "Food & Home",
+  "symbol": "wineglass",
+  "theme": "midnight",
+  "description": "A printed-style menu, guests and their dietary needs, a cooking countdown to serving time, and the drinks.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Dinner", "hint": "Like Autumn Supper at Ours" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Full date, like Saturday, November 7, 2027" },
+    { "name": "serve_time", "type": "string", "label": "Dinner is served", "hint": "Like 8:00 pm" },
+    { "name": "summary", "type": "text", "label": "The evening", "hint": "One or two sentences on the mood" },
+    { "name": "guest_count", "type": "string", "label": "Guests", "hint": "A number, like 6" },
+    { "name": "bottles", "type": "string", "label": "Bottles", "hint": "Bottles of wine to have in, a number like 6" },
+    { "name": "menu", "type": "items", "label": "Menu", "fields": [
+      { "name": "course", "type": "string", "label": "Course", "hint": "Like To start, Main or Dessert" },
+      { "name": "dish", "type": "string", "label": "Dish", "hint": "The dish's name" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "A make-ahead or plating note, or empty" },
+      { "name": "pairing", "type": "string", "label": "Pairing", "hint": "The wine or drink with it, or empty" }
+    ] },
+    { "name": "guests", "type": "items", "label": "Guests", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Guest's name" },
+      { "name": "diet", "type": "string", "label": "Dietary needs", "hint": "Like Vegetarian or No nuts, or empty" }
+    ] },
+    { "name": "countdown", "type": "items", "label": "Cooking countdown", "fields": [
+      { "name": "time", "type": "string", "label": "Time", "hint": "Clock time or offset, like 6:30 pm or −90 min" },
+      { "name": "task", "type": "string", "label": "Task", "hint": "What to do then" }
+    ] },
+    { "name": "drinks", "type": "list", "label": "Drinks", "hint": "Aperitifs, wines and soft drinks to have in" }
+  ],
+  "sample": {
+    "title": "Autumn Supper at Ours",
+    "date": "Saturday, November 7, 2027",
+    "guest_count": "6",
+    "bottles": "6",
+    "serve_time": "8:00 pm",
+    "summary": "Six friends, candles on the long table, and a slow-braised main that does the work while we drink on the sofa.",
+    "menu": [
+      { "course": "To start", "dish": "Burrata with roast grapes, thyme and grilled sourdough", "note": "Roast the grapes at 5; serve at room temperature", "pairing": "Crémant de Loire" },
+      { "course": "Main", "dish": "Red wine–braised short ribs, soft polenta, gremolata", "note": "Braise the day before; reheat covered for 40 min", "pairing": "Barbera d'Alba 2021" },
+      { "course": "On the side", "dish": "Charred broccolini with chili and lemon", "note": "Last thing before serving, 6 minutes", "pairing": "" },
+      { "course": "Dessert", "dish": "Olive oil cake, poached pears, crème fraîche", "note": "Bake in the morning", "pairing": "Moscato d'Asti" }
+    ],
+    "guests": [
+      { "name": "Nadia Hassan", "diet": "Pescatarian" },
+      { "name": "Tom Reilly", "diet": "" },
+      { "name": "Ines Dubois", "diet": "No dairy" },
+      { "name": "Kofi Mensah", "diet": "" },
+      { "name": "Maren Olsen", "diet": "Gluten-free" },
+      { "name": "Jae Park", "diet": "" }
+    ],
+    "countdown": [
+      { "time": "Fri", "task": "Braise the short ribs and chill overnight" },
+      { "time": "11:00 am", "task": "Bake the olive oil cake, poach the pears" },
+      { "time": "5:00 pm", "task": "Roast the grapes, make gremolata, set the table" },
+      { "time": "6:45 pm", "task": "Short ribs into a 160°C oven, covered" },
+      { "time": "7:00 pm", "task": "Guests arrive, crémant and burrata on the sofa" },
+      { "time": "7:40 pm", "task": "Start the polenta, stir every few minutes" },
+      { "time": "7:52 pm", "task": "Char the broccolini" },
+      { "time": "8:00 pm", "task": "Dinner is served" }
+    ],
+    "drinks": ["Crémant de Loire, 2 bottles", "Barbera d'Alba, 3 bottles", "Moscato d'Asti, 1 bottle", "Sparkling water and limes", "Ginger beer for Nadia", "Espresso after dessert"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner" style="text-align:center">
+    <p class="hn-eyebrow" style="letter-spacing:.34em">Dinner party{{#date}} · {{date}}{{/date}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede" style="margin-left:auto;margin-right:auto">{{summary}}</p>{{/summary}}
+    <nav class="hn-toc" data-auto style="justify-content:center"></nav>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{?date}}<div class="hn-card hn-stat"><span class="label">Days to go</span><span class="value" data-countdown="{{date}}">—</span><span class="note">{{date}}</span></div>{{/date}}
+      {{?serve_time}}<div class="hn-card hn-stat" style="background:var(--hn-accent);color:var(--hn-accent-ink);border-color:transparent"><span class="label" style="color:inherit;opacity:.75">Dinner is served</span><span class="value">{{serve_time}}</span><span class="note" style="color:inherit;opacity:.8">countdown below</span></div>{{/serve_time}}
+      {{?guest_count}}<div class="hn-card hn-stat"><span class="label">At the table</span><span class="value">{{guest_count}}</span><span style="display:flex;margin-top:6px">{{#guests}}<span class="hn-avatar" title="{{name}}" style="width:26px;height:26px;font-size:9.5px;margin-right:-6px;box-shadow:0 0 0 2px var(--hn-surface)">{{name|initial}}</span>{{/guests}}</span></div>{{/guest_count}}
+      {{?bottles}}<div class="hn-card hn-stat"><span class="label">Bottles</span><span class="value">{{bottles}}</span><span class="note">wine to have in</span></div>{{/bottles}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?menu}}
+    <article class="hn-card w3 h2" data-nav="Menu" style="text-align:center;padding:32px 24px;outline:1px solid var(--hn-line);outline-offset:-10px">
+      <p class="hn-eyebrow" style="letter-spacing:.4em">Menu</p>
+      <div style="color:var(--hn-accent-2);letter-spacing:.6em">· · ·</div>
+      {{#menu}}
+      <div data-open="course-{{@n}}" style="padding:16px 0">
+        <div class="hn-muted" style="font-size:11.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase">{{course}}</div>
+        <div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:1.25em;line-height:1.25;margin-top:6px;text-wrap:balance">{{dish}}</div>
+        {{#pairing}}<div style="margin-top:4px;font-style:italic;color:var(--hn-accent);font-size:14.5px">with {{pairing}}</div>{{/pairing}}
+      </div>
+      <dialog class="hn-modal" id="course-{{@n}}" style="text-align:left">
+        <header><h3>{{course}}</h3></header>
+        <div class="body">
+          <p style="font-family:var(--hn-font-display);font-size:1.25em;margin:0 0 14px">{{dish}}</p>
+          {{#note}}<div class="hn-callout"><span class="icon">⏲</span><div><strong>Cook's note</strong><div>{{note}}</div></div></div>{{/note}}
+          {{#pairing}}<p class="hn-muted" style="margin:14px 0 0">Pour: <strong style="color:var(--hn-ink)">{{pairing}}</strong></p>{{/pairing}}
+        </div>
+      </dialog>
+      {{/menu}}
+      <p class="hn-muted" style="font-size:12.5px;margin:6px 0 0">Tap a course for the cook's notes</p>
+    </article>
+    {{/menu}}
+    {{?countdown}}
+    <article class="hn-card w3 h2">
+      <div class="hn-tile-head"><h3>Cooking countdown</h3><span>{{#serve_time}}to {{serve_time}}{{/serve_time}}</span></div>
+      <ol class="hn-timeline">
+        {{#countdown}}<li style="padding-bottom:18px"><div class="when">{{time}}</div><div class="what" style="font-weight:500;font-size:15px">{{task}}</div></li>{{/countdown}}
+      </ol>
+    </article>
+    {{/countdown}}
+    {{?guests}}
+    <article class="hn-card w3">
+      <div class="hn-tile-head"><h3>Guests and dietary needs</h3><span>{{guest_count}} guests</span></div>
+      <ul class="hn-list">
+        {{#guests}}<li style="align-items:center;gap:12px;padding:9px 0"><span class="hn-avatar" style="width:32px;height:32px;font-size:12px">{{name|initial}}</span><span class="grow" style="font-weight:600">{{name}}</span>{{#diet}}<span class="hn-tag">{{diet}}</span>{{/diet}}{{^diet}}<span class="hn-tag muted">Eats anything</span>{{/diet}}</li>{{/guests}}
+      </ul>
+    </article>
+    {{/guests}}
+    {{?drinks}}
+    <article class="hn-card soft w3">
+      <div class="hn-tile-head"><h3>The bar</h3><span>to have in</span></div>
+      <ul class="hn-checklist">{{#drinks}}<li style="font-size:15px"><input type="checkbox"><span>{{.}}</span></li>{{/drinks}}</ul>
+    </article>
+    {{/drinks}}
+  </div>
+</main>
+</body>
+</html>

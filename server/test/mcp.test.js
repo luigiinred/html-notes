@@ -50,7 +50,7 @@ test("initialize negotiates a version and lists tools", async () => {
   assert.equal((await post({ jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
 
   const { result: list } = await rpc("tools/list");
-  assert.deepEqual(list.tools.map((tool) => tool.name), ["library_overview", "search_notes", "list_notes", "read_note", "write_note", "delete_note"]);
+  assert.deepEqual(list.tools.map((tool) => tool.name), ["library_overview", "search_notes", "list_notes", "read_note", "write_note", "delete_note", "list_comments", "add_comment", "reply_to_comment", "resolve_comment"]);
 });
 
 test("overview, search, and list see app tags, pins, and collections", async () => {
@@ -95,4 +95,26 @@ test("bad paths and unknown methods are errors", async () => {
   assert.equal((await call("write_note", { path: ".htmlnotes/library.json", content: "{}" })).isError, true);
   assert.equal((await call("read_note", { path: "../etc/passwd.txt" })).isError, true);
   assert.equal((await rpc("nope")).error.code, -32601);
+});
+
+test("comments can be added, answered, and resolved in the app's format", async () => {
+  const added = (await call("add_comment", { path: "Dashboards/Garden.html", quote: "bed three", text: "Water it tonight?" })).structuredContent;
+  assert.match(added.id, /^[0-9A-F-]{36}$/);
+
+  const replied = (await call("reply_to_comment", { id: added.id.toLowerCase(), text: "Scheduled for 8pm." })).structuredContent;
+  assert.deepEqual(replied.messages.map((m) => m.text), ["Water it tonight?", "Scheduled for 8pm."]);
+  assert.match(replied.messages[1].date, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+
+  const open = (await call("list_comments", { path: "Dashboards/Garden.html" })).structuredContent.comments;
+  assert.equal(open.length, 1);
+
+  await call("resolve_comment", { id: added.id });
+  assert.equal((await call("list_comments")).structuredContent.comments.length, 0);
+  assert.equal((await call("list_comments", { include_resolved: true })).structuredContent.comments[0].resolved, true);
+
+  const missing = await call("reply_to_comment", { id: "nope", text: "hi" });
+  assert.equal(missing.isError, true);
+
+  const { result } = await rpc("tools/call", { name: "read_note", arguments: { path: "Plans/Weekend.md" } });
+  assert.equal(result.structuredContent.pinned, true, "existing metadata survives comment writes");
 });

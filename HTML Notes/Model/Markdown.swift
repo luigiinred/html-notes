@@ -298,7 +298,11 @@ enum Markdown {
         s = TextTools.escapeHTML(s)
 
         s = TextTools.replace(s, "!\\[([^\\]]*)\\]\\(([^)\\s]+)(?:\\s+&quot;[^&]*&quot;)?\\)") { g in
-            "<img src=\"\(g[2])\" alt=\"\(g[1])\">"
+            let ext = (g[2].components(separatedBy: "?")[0] as NSString).pathExtension
+            if !ext.isEmpty, Embed.kind(ofExtension: ext) != .image {
+                return Embed.html(path: g[2].removingPercentEncoding ?? g[2], name: g[1].isEmpty ? ((g[2] as NSString).lastPathComponent) : g[1])
+            }
+            return "<img src=\"\(g[2])\" alt=\"\(g[1])\">"
         }
         s = TextTools.replace(s, "\\[([^\\]]+)\\]\\(([^)\\s]+)(?:\\s+&quot;[^&]*&quot;)?\\)") { g in
             "<a href=\"\(g[2])\">\(g[1])</a>"

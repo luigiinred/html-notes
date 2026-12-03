@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="money, budget">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "monthly-budget",
+  "title": "Monthly Budget",
+  "category": "Money",
+  "symbol": "chart.pie",
+  "theme": "studio",
+  "description": "A budget planner: income vs. spending, a category donut, planned vs. actual, savings rate, a spending trend and bills due.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like December budget" },
+    { "name": "month", "type": "string", "label": "Month", "hint": "Like December 2026" },
+    { "name": "income", "type": "string", "label": "Income", "hint": "Take-home pay as a plain number, like 5400" },
+    { "name": "spent", "type": "string", "label": "Spent", "hint": "Total spent as a plain number, like 4120" },
+    { "name": "saved", "type": "string", "label": "Saved", "hint": "Moved to savings this month, plain number, like 900" },
+    { "name": "rate", "type": "string", "label": "Savings rate", "hint": "Saved as a percent of income, a number like 17" },
+    { "name": "categories", "type": "items", "label": "Categories", "fields": [
+      { "name": "category", "type": "string", "label": "Category", "hint": "Like Groceries or Rent" },
+      { "name": "planned", "type": "string", "label": "Planned", "hint": "Plain number, like 600" },
+      { "name": "actual", "type": "string", "label": "Actual", "hint": "Plain number, like 540" }
+    ] },
+    { "name": "trend", "type": "items", "label": "Spending by month", "fields": [
+      { "name": "label", "type": "string", "label": "Month", "hint": "Short month, like Jul" },
+      { "name": "amount", "type": "string", "label": "Spent", "hint": "Plain number, like 3980" }
+    ] },
+    { "name": "bills", "type": "items", "label": "Bills", "fields": [
+      { "name": "bill", "type": "string", "label": "Bill", "hint": "Like Rent or Phone" },
+      { "name": "due", "type": "string", "label": "Due", "hint": "Like Dec 1" },
+      { "name": "amount", "type": "string", "label": "Amount", "hint": "Plain number, like 1800" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Paid, Scheduled or Due" }
+    ] },
+    { "name": "goal", "type": "string", "label": "Savings goal", "hint": "What you're saving for, like Japan trip" },
+    { "name": "target", "type": "string", "label": "Goal amount", "hint": "Plain number, like 4000" },
+    { "name": "progress", "type": "string", "label": "Saved toward goal", "hint": "Plain number, like 2650" },
+    { "name": "notes", "type": "list", "label": "Notes", "hint": "Observations or changes for next month" }
+  ],
+  "sample": {
+    "title": "December budget",
+    "month": "December 2026",
+    "income": "5400",
+    "spent": "3980",
+    "saved": "920",
+    "rate": "17",
+    "categories": [
+      { "category": "Rent", "planned": "1800", "actual": "1800" },
+      { "category": "Groceries", "planned": "600", "actual": "540" },
+      { "category": "Gifts", "planned": "500", "actual": "640" },
+      { "category": "Eating out", "planned": "250", "actual": "310" },
+      { "category": "Fun", "planned": "300", "actual": "275" },
+      { "category": "Utilities", "planned": "220", "actual": "205" },
+      { "category": "Transport", "planned": "180", "actual": "120" },
+      { "category": "Health", "planned": "150", "actual": "90" }
+    ],
+    "trend": [
+      { "label": "Jul", "amount": "3720" }, { "label": "Aug", "amount": "4150" }, { "label": "Sep", "amount": "3610" },
+      { "label": "Oct", "amount": "3840" }, { "label": "Nov", "amount": "3560" }, { "label": "Dec", "amount": "3980" }
+    ],
+    "bills": [
+      { "bill": "Rent", "due": "Dec 1", "amount": "1800", "status": "Paid" },
+      { "bill": "Electric & gas", "due": "Dec 8", "amount": "128", "status": "Paid" },
+      { "bill": "Internet", "due": "Dec 14", "amount": "60", "status": "Scheduled" },
+      { "bill": "Phone", "due": "Dec 18", "amount": "45", "status": "Scheduled" },
+      { "bill": "Credit card", "due": "Dec 22", "amount": "612", "status": "Due" },
+      { "bill": "Renters insurance", "due": "Dec 28", "amount": "17", "status": "Due" }
+    ],
+    "goal": "Japan trip in April",
+    "target": "4000",
+    "progress": "2650",
+    "notes": ["Gifts ran over; start a December sinking fund in September next year.", "Eating out crept up with holiday parties, fine for one month.", "Move the $60 transport surplus straight into the Japan fund."]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Budget planner{{#month}} · {{month}}{{/month}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{#income}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Income</span><span class="value">${{income|number}}</span><span class="note">Take-home</span></div>{{/income}}
+      {{#spent}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Spent</span><span class="value">${{spent|number}}</span><div class="hn-bar" style="margin-top:6px"><div class="track" style="height:6px"><div class="fill" data-value="{{spent}}/{{income}}"></div></div></div></div>{{/spent}}
+      {{#saved}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Saved</span><span class="value up">${{saved|number}}</span><span class="note">Moved to savings</span></div>{{/saved}}
+      {{#rate}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring good" data-value="{{rate}}" style="--size:88px"><b>{{rate}}%</b><small>rate</small></div><div class="hn-stat"><span class="label">Savings rate</span><span class="note">Of income</span></div></div>{{/rate}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?categories}}
+    <section class="hn-card w3" data-nav="Spending" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Where it went</h3><span>By category</span></div>
+      <div class="hn-donut-wrap">
+        <div class="hn-donut"><div><b>${{spent|number}}</b><small>spent</small></div></div>
+        <ul class="hn-legend">{{#categories}}<li data-value="{{actual}}">{{category}} <span class="amt">${{actual|number}}</span><span class="pct"></span></li>{{/categories}}</ul>
+      </div>
+    </section>
+    <section class="hn-card w3" data-nav="Plan" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Planned vs. actual</h3><span>Bar fills toward plan</span></div>
+      <div class="hn-progress" style="gap:16px">
+        {{#categories}}<div class="hn-bar"><div class="row"><strong>{{category}}</strong><span style="font-variant-numeric:tabular-nums">${{actual|number}} <span class="hn-muted">/ ${{planned|number}}</span></span></div><div class="track"><div class="fill" data-value="{{actual}}/{{planned}}"></div></div></div>{{/categories}}
+      </div>
+    </section>
+    {{/categories}}
+
+    {{?trend}}
+    <section class="hn-card w4" data-nav="Trend" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Spending trend</h3><span>Last months</span></div>
+      <figure class="hn-line" data-prefix="$" data-values="{{#trend}}{{amount}},{{/trend}}" data-labels="{{#trend}}{{label}},{{/trend}}" style="margin:0"></figure>
+    </section>
+    {{/trend}}
+
+    {{?target}}
+    <section class="hn-card soft" data-nav="Goal" style="min-width:0;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+      <div class="hn-tile-head" style="width:100%;margin:0"><h3>Savings goal</h3><span>${{target|number}}</span></div>
+      <div class="hn-ring" data-value="{{progress}}/{{target}}" style="--size:130px"><b>${{progress|number}}</b><small>saved</small></div>
+      <strong style="font-family:var(--hn-font-display);font-size:1.15em">{{goal}}</strong>
+    </section>
+    {{/target}}
+
+    {{?bills}}
+    <section class="hn-card w4" data-nav="Bills" style="min-width:0;padding:0;overflow:hidden">
+      <div class="hn-tile-head" style="padding:24px 24px 0"><h3>Bills this month</h3><span>Paid · scheduled · due</span></div>
+      <table class="hn-table">
+        <tbody>{{#bills}}<tr><td><strong>{{bill}}</strong></td><td class="hn-muted" style="white-space:nowrap">{{due}}</td><td class="num">${{amount|number}}</td><td style="text-align:right"><span class="hn-tag" data-status="{{status}}">{{status}}</span></td></tr>{{/bills}}</tbody>
+      </table>
+    </section>
+    {{/bills}}
+
+    {{?notes}}
+    <section class="hn-card" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Notes</h3><span>For next month</span></div>
+      <ul class="hn-bullets" style="font-size:14.5px">{{#notes}}<li>{{.}}</li>{{/notes}}</ul>
+    </section>
+    {{/notes}}
+  </div>
+</main>
+</body>
+</html>

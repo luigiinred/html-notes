@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="wedding, plan">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "wedding-plan",
+  "title": "Wedding Planner",
+  "category": "Travel & Events",
+  "symbol": "heart",
+  "theme": "paper",
+  "description": "A planning dashboard: countdown, RSVPs, budget charts, vendors, the to-do timeline and the day-of schedule.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Couple", "hint": "Like Ana & James" },
+    { "name": "date", "type": "string", "label": "Wedding date", "hint": "Like Saturday, September 18, 2027" },
+    { "name": "venue", "type": "string", "label": "Venue", "hint": "Venue name and town" },
+    { "name": "vision", "type": "text", "label": "Vision", "hint": "One or two sentences on the feel of the day" },
+    { "name": "photo", "type": "image", "label": "Photo", "hint": "An engagement photo or the venue" },
+    { "name": "invited", "type": "string", "label": "Guests invited", "hint": "A number, like 140" },
+    { "name": "rsvp_yes", "type": "string", "label": "RSVP yes", "hint": "A number" },
+    { "name": "rsvp_no", "type": "string", "label": "RSVP no", "hint": "A number" },
+    { "name": "rsvp_waiting", "type": "string", "label": "Not replied", "hint": "A number" },
+    { "name": "guest_groups", "type": "items", "label": "Guests by group", "fields": [
+      { "name": "group", "type": "string", "label": "Group", "hint": "Like Ana's family or College friends" },
+      { "name": "count", "type": "string", "label": "Guests", "hint": "A number" }
+    ] },
+    { "name": "budget_total", "type": "string", "label": "Total budget", "hint": "Like $38,000" },
+    { "name": "budget_spent", "type": "string", "label": "Spent so far", "hint": "Like $22,300" },
+    { "name": "budget", "type": "items", "label": "Budget by category", "fields": [
+      { "name": "category", "type": "string", "label": "Category", "hint": "Like Venue & catering" },
+      { "name": "planned", "type": "string", "label": "Planned", "hint": "Dollars, number only, like 18000" },
+      { "name": "spent", "type": "string", "label": "Spent", "hint": "Dollars so far, number only" }
+    ] },
+    { "name": "payments", "type": "items", "label": "Spending by month", "fields": [
+      { "name": "month", "type": "string", "label": "Month", "hint": "Short, like Jan" },
+      { "name": "amount", "type": "string", "label": "Paid", "hint": "Dollars, number only" }
+    ] },
+    { "name": "phases", "type": "items", "label": "Planning progress", "fields": [
+      { "name": "phase", "type": "string", "label": "Area", "hint": "Like Vendors, Attire, Guests, Day-of" },
+      { "name": "done", "type": "string", "label": "Tasks done", "hint": "A number" },
+      { "name": "total", "type": "string", "label": "Tasks total", "hint": "A number" }
+    ] },
+    { "name": "next_up", "type": "list", "label": "Next up", "hint": "The next few to-dos, short" },
+    { "name": "vendors", "type": "items", "label": "Vendors", "fields": [
+      { "name": "role", "type": "string", "label": "Role", "hint": "Like Photographer or Florist" },
+      { "name": "vendor", "type": "string", "label": "Vendor", "hint": "Business or person's name" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Booked, Deposit paid, Quoting or To find" },
+      { "name": "cost", "type": "string", "label": "Cost", "hint": "Like $4,800" },
+      { "name": "contact", "type": "string", "label": "Contact", "hint": "Phone or email" },
+      { "name": "notes", "type": "text", "label": "Notes", "hint": "What's agreed, what's left" }
+    ] },
+    { "name": "milestones", "type": "items", "label": "Milestones", "fields": [
+      { "name": "when", "type": "string", "label": "When", "hint": "Like 6 months out or March 2027" },
+      { "name": "task", "type": "string", "label": "Milestone", "hint": "Like Mail invitations" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Done, In progress or To do" }
+    ] },
+    { "name": "schedule", "type": "items", "label": "Day-of schedule", "fields": [
+      { "name": "time", "type": "string", "label": "Time", "hint": "Like 4:30 pm" },
+      { "name": "event", "type": "string", "label": "What happens", "hint": "Like Ceremony in the orchard" }
+    ] },
+    { "name": "palette", "type": "list", "label": "Color palette", "hint": "Hex colors like #C9A66B" }
+  ],
+  "sample": {
+    "title": "Ana & James",
+    "date": "Saturday, September 18, 2027",
+    "venue": "Stone Barns, Pocantico Hills",
+    "vision": "A long harvest table under the trees, candlelight, and a dance floor that doesn't empty until midnight.",
+    "photo": "",
+    "invited": "140",
+    "rsvp_yes": "86",
+    "rsvp_no": "12",
+    "rsvp_waiting": "42",
+    "guest_groups": [
+      { "group": "Ana's family", "count": "38" },
+      { "group": "James's family", "count": "34" },
+      { "group": "Friends", "count": "48" },
+      { "group": "Work", "count": "20" }
+    ],
+    "budget_total": "$38,000",
+    "budget_spent": "$22,300",
+    "budget": [
+      { "category": "Venue & catering", "planned": "18000", "spent": "14000" },
+      { "category": "Photo & video", "planned": "5000", "spent": "2500" },
+      { "category": "Music", "planned": "6000", "spent": "3000" },
+      { "category": "Flowers", "planned": "4000", "spent": "0" },
+      { "category": "Attire", "planned": "3500", "spent": "2800" },
+      { "category": "Other", "planned": "1500", "spent": "0" }
+    ],
+    "payments": [
+      { "month": "Oct", "amount": "6000" },
+      { "month": "Nov", "amount": "2500" },
+      { "month": "Dec", "amount": "1800" },
+      { "month": "Jan", "amount": "4000" },
+      { "month": "Feb", "amount": "5200" },
+      { "month": "Mar", "amount": "2800" }
+    ],
+    "phases": [
+      { "phase": "Vendors", "done": "7", "total": "10" },
+      { "phase": "Guests", "done": "5", "total": "8" },
+      { "phase": "Attire", "done": "3", "total": "6" },
+      { "phase": "Day-of", "done": "1", "total": "9" }
+    ],
+    "next_up": ["Book the florist", "Order the cake tasting", "Finalize the menu with catering", "Send reminders to 42 guests"],
+    "vendors": [
+      { "role": "Venue", "vendor": "Stone Barns Center", "status": "Booked", "cost": "$18,000", "contact": "events@example.com", "notes": "Includes catering for 140, tables and linens. Final headcount due 3 weeks out." },
+      { "role": "Photographer", "vendor": "Lena Ito Studio", "status": "Deposit paid", "cost": "$5,000", "contact": "(555) 010-0142", "notes": "8 hours plus an engagement shoot in May. Balance due a month before." },
+      { "role": "Band", "vendor": "The Ambassadors", "status": "Booked", "cost": "$6,000", "contact": "(555) 010-0190", "notes": "First dance: 'At Last'. Send the do-not-play list by August." },
+      { "role": "Florist", "vendor": "Wild Stem", "status": "Quoting", "cost": "$4,000", "contact": "hello@example.com", "notes": "Wants the palette and table count before a final quote." },
+      { "role": "Cake", "vendor": "To decide", "status": "To find", "cost": "$900", "contact": "", "notes": "Two bakeries to try in April." },
+      { "role": "Officiant", "vendor": "Rev. Carla Moore", "status": "Booked", "cost": "$400", "contact": "(555) 010-0117", "notes": "Meeting in June to go over the vows." }
+    ],
+    "milestones": [
+      { "when": "12 months out", "task": "Book venue and photographer", "status": "Done" },
+      { "when": "9 months out", "task": "Save-the-dates and dress shopping", "status": "Done" },
+      { "when": "6 months out", "task": "Tasting, florist and cake", "status": "In progress" },
+      { "when": "3 months out", "task": "Mail invitations, finalize menu", "status": "To do" },
+      { "when": "1 month out", "task": "Seating chart and final headcount", "status": "To do" },
+      { "when": "1 week out", "task": "Final payments and welcome bags", "status": "To do" }
+    ],
+    "schedule": [
+      { "time": "2:00 pm", "event": "Hair, makeup and first look" },
+      { "time": "4:30 pm", "event": "Ceremony in the orchard" },
+      { "time": "5:15 pm", "event": "Cocktails on the lawn" },
+      { "time": "6:30 pm", "event": "Dinner at the long table" },
+      { "time": "8:00 pm", "event": "First dance, then the band" },
+      { "time": "11:45 pm", "event": "Sparkler send-off" }
+    ],
+    "palette": ["#7A8B6F", "#C9A66B", "#E8D9C5", "#B5653F", "#3E3A36"]
+  }
+}
+</script>
+<style>
+  .wd-hero { text-align: center; align-items: center; }
+  .wd-hero .inner { max-width: 860px; }
+  .wd-hero .hn-title { font-style: italic; font-weight: 500; font-size: clamp(52px, 10vw, 118px); }
+  .wd-count { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 26px; padding: 10px 22px; border-radius: 999px; background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 600; }
+  .wd-count b { font-family: var(--hn-font-display); font-size: 1.6em; font-variant-numeric: tabular-nums; }
+  .hn-section:has(> .wd-kpis) { container-type: inline-size; }
+  .wd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @container (min-width: 980px) { .wd-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .wd-kpis .hn-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .wd-kpis .hn-ring { --size: 64px; flex: none; }
+  .wd-kpis .hn-stat { min-width: 0; }
+  .wd-kpis .hn-ring b { font-size: 1.05em; }
+  .wd-vendor { cursor: pointer; display: grid; gap: 8px; align-content: start; }
+  .wd-vendor .who { font-family: var(--hn-font-display); font-size: 1.25em; line-height: 1.2; }
+  .wd-vendor .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .wd-mile { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  .wd-swatch { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 0; border-radius: 14px; overflow: hidden; height: 92px; }
+</style>
+</head>
+<body>
+<header class="hn-masthead wd-hero{{?photo}} photo{{/photo}}">
+  {{?photo}}<img class="hn-masthead-img" src="{{photo}}" alt="">{{/photo}}
+  <div class="inner">
+    <p class="hn-eyebrow" style="letter-spacing:.38em">The wedding of</p>
+    <h1 class="hn-title">{{title}}</h1>
+    <p style="margin:14px 0 0;font-family:var(--hn-font-display);font-size:1.35em">{{date}}{{#venue}} · {{venue}}{{/venue}}</p>
+    {{?date}}<div class="wd-count"><b data-countdown="{{date}}">—</b> days to go</div>{{/date}}
+    <nav class="hn-toc" data-auto style="justify-content:center;margin-top:30px"></nav>
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview">
+    <div class="hn-grid wd-kpis">
+      {{?invited}}<div class="hn-card hn-stat"><div><span class="label">Invited</span><br><span class="value">{{invited}}</span></div></div>{{/invited}}
+      {{?rsvp_yes}}<div class="hn-card"><div class="hn-stat"><span class="label">Coming</span><span class="value">{{rsvp_yes}}</span></div><div class="hn-ring good" data-value="{{rsvp_yes}}/{{invited}}"></div></div>{{/rsvp_yes}}
+      {{?budget_spent}}<div class="hn-card"><div class="hn-stat"><span class="label">Spent</span><span class="value">{{budget_spent}}</span><span class="note">of {{budget_total}}</span></div><div class="hn-ring" data-value="{{budget_spent}}/{{budget_total}}"></div></div>{{/budget_spent}}
+      {{?vendors}}<div class="hn-card hn-stat"><div><span class="label">Vendors</span><br><span class="value">{{vendors|count}}</span></div></div>{{/vendors}}
+    </div>
+  </section>
+
+  <section class="hn-section">
+    <div class="hn-bento">
+      {{?budget}}
+      <article class="hn-card w3 h2">
+        <div class="hn-tile-head"><h3>Where the budget goes</h3><span>{{budget_total}} planned</span></div>
+        <div class="hn-donut-wrap">
+          <div class="hn-donut"><div><b>{{budget_total|short}}</b><small>planned</small></div></div>
+          <ul class="hn-legend">{{#budget}}<li data-value="{{planned}}">{{category}}<span class="amt">${{planned|number}}</span><span class="pct"></span></li>{{/budget}}</ul>
+        </div>
+      </article>
+      {{/budget}}
+      {{?rsvp_yes}}
+      <article class="hn-card w3">
+        <div class="hn-tile-head"><h3>RSVPs</h3><span>{{invited}} invited</span></div>
+        <div class="hn-stack"><i data-value="{{rsvp_yes}}"></i><i data-value="{{rsvp_no}}"></i><i data-value="{{rsvp_waiting}}"></i></div>
+        <ul class="hn-legend" style="grid-template-columns:repeat(3,auto);margin-top:16px">
+          <li style="--c:var(--hn-c1)">Yes <span class="amt">{{rsvp_yes}}</span></li>
+          <li style="--c:var(--hn-c2)">No <span class="amt">{{rsvp_no}}</span></li>
+          <li style="--c:var(--hn-c6)">Waiting <span class="amt">{{rsvp_waiting}}</span></li>
+        </ul>
+      </article>
+      {{/rsvp_yes}}
+      {{?payments}}
+      <article class="hn-card w3">
+        <div class="hn-tile-head"><h3>Paid each month</h3><span>{{budget_spent}} so far</span></div>
+        <div class="hn-chart" style="height:150px">{{#payments}}<div><i data-value="{{amount}}"></i><span>{{month}}</span></div>{{/payments}}</div>
+      </article>
+      {{/payments}}
+      {{?phases}}
+      <article class="hn-card w4">
+        <div class="hn-tile-head"><h3>Planning progress</h3><span>tasks done</span></div>
+        <div class="hn-rings">{{#phases}}<figure><div class="hn-ring" data-value="{{done}}/{{total}}"><b>{{done}}/{{total}}</b></div>{{phase}}</figure>{{/phases}}</div>
+      </article>
+      {{/phases}}
+      {{?next_up}}
+      <article class="hn-card soft w2">
+        <div class="hn-tile-head"><h3>Next up</h3></div>
+        <ul class="hn-checklist">{{#next_up}}<li><label><input type="checkbox"> {{.}}</label></li>{{/next_up}}</ul>
+      </article>
+      {{/next_up}}
+      {{?guest_groups}}
+      <article class="hn-card w3">
+        <div class="hn-tile-head"><h3>Guests by group</h3></div>
+        <div class="hn-donut-wrap">
+          <div class="hn-donut" style="--size:130px"><div><b>{{invited}}</b><small>guests</small></div></div>
+          <ul class="hn-legend">{{#guest_groups}}<li data-value="{{count}}">{{group}}<span class="amt">{{count}}</span></li>{{/guest_groups}}</ul>
+        </div>
+      </article>
+      {{/guest_groups}}
+      {{?budget}}
+      <article class="hn-card w3">
+        <div class="hn-tile-head"><h3>Spent vs. planned</h3></div>
+        <div class="hn-progress" style="gap:14px">{{#budget}}<div class="hn-bar"><div class="row"><span>{{category}}</span><span class="hn-muted" style="font-variant-numeric:tabular-nums">${{spent|number}} / ${{planned|number}}</span></div><div class="track"><div class="fill" data-value="{{spent}}/{{planned}}"></div></div></div>{{/budget}}</div>
+      </article>
+      {{/budget}}
+    </div>
+  </section>
+
+  {{?vendors}}
+  <section class="hn-section" data-nav="Vendors">
+    <h2 class="hn-h2">Vendors <small>tap one for details</small></h2>
+    <div class="hn-grid three">
+      {{#vendors}}
+      <article class="hn-card wd-vendor" data-open="vendor-{{@n}}">
+        <p class="hn-eyebrow" style="margin:0">{{role}}</p>
+        <div class="who">{{vendor}}</div>
+        <div class="foot"><span class="hn-tag" data-status="{{status}}">{{status}}</span><strong style="font-variant-numeric:tabular-nums">{{cost}}</strong></div>
+      </article>
+      {{/vendors}}
+    </div>
+    {{#vendors}}
+    <dialog class="hn-modal" id="vendor-{{@n}}">
+      <header><h3>{{vendor}}</h3><button class="close" aria-label="Close">×</button></header>
+      <div class="body">
+        <p class="hn-eyebrow" style="margin-top:0">{{role}}</p>
+        <p><span class="hn-tag" data-status="{{status}}">{{status}}</span>{{#cost}} <strong style="margin-left:8px">{{cost}}</strong>{{/cost}}</p>
+        {{#contact}}<p class="hn-muted">{{contact}}</p>{{/contact}}
+        {{#notes}}<p style="margin-bottom:0">{{notes}}</p>{{/notes}}
+      </div>
+    </dialog>
+    {{/vendors}}
+  </section>
+  {{/vendors}}
+
+  <div class="hn-split even hn-section">
+    {{?milestones}}
+    <section data-nav="Timeline">
+      <h2 class="hn-h2">Timeline</h2>
+      <ol class="hn-timeline">
+        {{#milestones}}<li><div class="when">{{when}}</div><div class="wd-mile"><div class="what">{{task}}</div>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</div></li>{{/milestones}}
+      </ol>
+    </section>
+    {{/milestones}}
+    {{?schedule}}
+    <section data-nav="The day">
+      <h2 class="hn-h2">The day</h2>
+      <details class="hn-collapse" open>
+        <summary>Run of show <small>{{schedule|count}} moments</small></summary>
+        <div class="body">
+          <ol class="hn-timeline">{{#schedule}}<li><div class="when">{{time}}</div><div class="what">{{event}}</div></li>{{/schedule}}</ol>
+        </div>
+      </details>
+    </section>
+    {{/schedule}}
+  </div>
+
+  {{?vision}}
+  <section class="hn-section" data-nav="The look">
+    <h2 class="hn-h2">The look</h2>
+    <div class="hn-split">
+      {{?palette}}<div class="wd-swatch">{{#palette}}<span style="background:{{.}}"></span>{{/palette}}</div>{{/palette}}
+      <blockquote class="hn-quote" style="margin:0">{{vision}}</blockquote>
+    </div>
+  </section>
+  {{/vision}}
+</main>
+</body>
+</html>

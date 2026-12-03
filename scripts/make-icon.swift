@@ -4,8 +4,11 @@ let size: CGFloat = 1024
 let image = NSImage(size: NSSize(width: size, height: size))
 image.lockFocus()
 let ctx = NSGraphicsContext.current!.cgContext
-let colors = [NSColor(srgbRed: 0.42, green: 0.47, blue: 0.98, alpha: 1).cgColor,
-              NSColor(srgbRed: 0.20, green: 0.17, blue: 0.62, alpha: 1).cgColor] as CFArray
+// Pass --preview for the orange Preview build icon.
+let preview = CommandLine.arguments.contains("--preview")
+let colors = (preview
+    ? [NSColor(srgbRed: 1.0, green: 0.66, blue: 0.25, alpha: 1).cgColor, NSColor(srgbRed: 0.86, green: 0.33, blue: 0.10, alpha: 1).cgColor]
+    : [NSColor(srgbRed: 0.42, green: 0.47, blue: 0.98, alpha: 1).cgColor, NSColor(srgbRed: 0.20, green: 0.17, blue: 0.62, alpha: 1).cgColor]) as CFArray
 let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors, locations: [0, 1])!
 ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: size), end: CGPoint(x: size, y: 0), options: [])
 
@@ -32,5 +35,9 @@ for (i, width) in [300.0, 380.0, 240.0].enumerated() {
     ctx.setFillColor(NSColor(srgbRed: 0.30, green: 0.32, blue: 0.85, alpha: 0.28).cgColor); ctx.fillPath()
 }
 image.unlockFocus()
-let rep = NSBitmapImageRep(data: image.tiffRepresentation!)!
+let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+NSGraphicsContext.saveGraphicsState()
+NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+image.draw(in: NSRect(x: 0, y: 0, width: size, height: size))
+NSGraphicsContext.restoreGraphicsState()
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[1]))

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="health, private">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "health-log",
+  "title": "Health Log",
+  "category": "Health",
+  "symbol": "heart.text.square",
+  "theme": "garden",
+  "description": "A calm, private record of symptoms, medications and appointments, with questions for your next visit.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Health log, autumn 2026" },
+    { "name": "period", "type": "string", "label": "Period", "hint": "Like Oct – Dec 2026" },
+    { "name": "summary", "type": "text", "label": "How you've been", "hint": "Two sentences on how you've been feeling overall" },
+    { "name": "calm", "type": "string", "label": "Symptom-free days", "hint": "Days without symptoms this period, like 64" },
+    { "name": "days", "type": "string", "label": "Days in period", "hint": "Like 92" },
+    { "name": "sleep", "type": "string", "label": "Average sleep", "hint": "Hours, like 7.2" },
+    { "name": "visit", "type": "string", "label": "Next appointment", "hint": "Date as YYYY-MM-DD" },
+    { "name": "medications", "type": "items", "label": "Medications", "fields": [
+      { "name": "medicine", "type": "string", "label": "Medicine", "hint": "Name of the medicine or supplement" },
+      { "name": "dose", "type": "string", "label": "Dose", "hint": "Like 10 mg" },
+      { "name": "schedule", "type": "string", "label": "When", "hint": "Like Every morning with food" }
+    ] },
+    { "name": "symptoms", "type": "items", "label": "Symptoms", "fields": [
+      { "name": "date", "type": "string", "label": "Date", "hint": "Like Nov 21" },
+      { "name": "symptom", "type": "string", "label": "Symptom", "hint": "Short, like Headache" },
+      { "name": "severity", "type": "string", "label": "Severity", "hint": "A number from 1 (mild) to 5 (severe)" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "Triggers, timing or what helped, or empty" }
+    ] },
+    { "name": "appointments", "type": "items", "label": "Appointments", "fields": [
+      { "name": "date", "type": "string", "label": "Date", "hint": "Like Dec 9, 14:30" },
+      { "name": "with", "type": "string", "label": "With", "hint": "Doctor or clinic" },
+      { "name": "purpose", "type": "string", "label": "Purpose", "hint": "Like Annual check-up" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Scheduled, To do or Done" }
+    ] },
+    { "name": "questions", "type": "list", "label": "Questions for next visit", "hint": "Things to ask your doctor" }
+  ],
+  "sample": {
+    "title": "Health log, autumn 2026",
+    "period": "Oct – Dec 2026",
+    "calm": "64",
+    "days": "92",
+    "sleep": "7.2",
+    "visit": "2026-12-09",
+    "summary": "Mostly steady. Headaches have eased since cutting back on late coffee, and sleep is better with the new routine.",
+    "medications": [
+      { "medicine": "Vitamin D", "dose": "1000 IU", "schedule": "Every morning with breakfast" },
+      { "medicine": "Cetirizine", "dose": "10 mg", "schedule": "As needed for allergies" },
+      { "medicine": "Magnesium glycinate", "dose": "200 mg", "schedule": "Evenings, before bed" }
+    ],
+    "symptoms": [
+      { "date": "Nov 28", "symptom": "Tension headache", "severity": "2", "note": "After a long screen day; eased with a walk and water." },
+      { "date": "Nov 19", "symptom": "Lower back stiffness", "severity": "3", "note": "Following the move; better after stretching for three days." },
+      { "date": "Nov 4", "symptom": "Poor sleep", "severity": "2", "note": "Woke at 4 a.m. twice this week." },
+      { "date": "Oct 22", "symptom": "Migraine", "severity": "4", "note": "Bright lights at the conference; lay down in the dark for two hours." }
+    ],
+    "appointments": [
+      { "date": "Oct 2, 10:00", "with": "Dr. Okafor, Elm Street Clinic", "purpose": "Migraine follow-up", "status": "Done" },
+      { "date": "Dec 9, 14:30", "with": "Dr. Okafor, Elm Street Clinic", "purpose": "Annual check-up and blood work", "status": "Scheduled" },
+      { "date": "Jan 15, 9:00", "with": "Riverside Physio", "purpose": "Back assessment", "status": "To do" }
+    ],
+    "questions": ["Is it worth testing vitamin D levels again?", "Stretches for the lower back I can do at my desk", "Should I keep a migraine diary?"]
+  }
+}
+</script>
+</head>
+<body>
+<main class="hn-page">
+  <header class="hn-hero" style="margin-bottom:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <p class="hn-eyebrow" style="margin:0">Health log{{#period}} · {{period}}{{/period}}</p>
+      <span class="hn-chip" style="color:var(--hn-muted)">🔒 Private</span>
+    </div>
+    <h1 class="hn-title" style="margin-top:14px;font-size:clamp(34px,5.5vw,56px)">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+  </header>
+
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))">
+      {{#days}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring good" data-value="{{calm}}/{{days}}" style="--size:88px"><b>{{calm}}</b><small>of {{days}}</small></div><div class="hn-stat"><span class="label">Symptom-free</span><span class="note">Days this period</span></div></div>{{/days}}
+      {{#sleep}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Average sleep</span><span class="value">{{sleep}}h</span><div class="hn-bar" style="margin-top:6px"><div class="track" style="height:6px"><div class="fill" data-value="{{sleep}}/9"></div></div></div></div>{{/sleep}}
+      {{#visit}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Next visit in</span><span class="value"><b data-countdown="{{visit}}">—</b><small style="font-size:.4em;color:var(--hn-muted)"> days</small></span><span class="note">{{visit}}</span></div>{{/visit}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?symptoms}}
+    <section class="hn-card w4" data-nav="Symptoms" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Symptom severity</h3><span>1 mild · 5 severe</span></div>
+      <div class="hn-chart" style="height:170px">{{#symptoms}}<div><i data-value="{{severity}}"></i><span>{{date}}</span></div>{{/symptoms}}</div>
+      <div style="margin-top:16px">
+        {{#symptoms}}<details class="hn-collapse"><summary><span style="flex:1">{{symptom}}</span><small>{{date}} · {{severity}}/5</small></summary><div class="body hn-muted">{{note}}</div></details>{{/symptoms}}
+      </div>
+    </section>
+    {{/symptoms}}
+    {{?medications}}
+    <section class="hn-card" data-nav="Medications" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Medications</h3></div>
+      <ul class="hn-list">{{#medications}}<li style="flex-direction:column;gap:2px;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><strong>{{medicine}}</strong><span style="color:var(--hn-accent);font-weight:700;white-space:nowrap">{{dose}}</span></div><span class="hn-muted" style="font-size:13.5px">{{schedule}}</span></li>{{/medications}}</ul>
+    </section>
+    {{/medications}}
+    {{?appointments}}
+    <section class="hn-card w3" data-nav="Appointments" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Appointments</h3></div>
+      <ol class="hn-timeline">{{#appointments}}<li><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="when">{{date}}</span>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</div><div class="what">{{purpose}}</div><div class="detail">{{with}}</div></li>{{/appointments}}</ol>
+    </section>
+    {{/appointments}}
+    {{?questions}}
+    <section class="hn-card soft w3" data-nav="Questions" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>For the next visit</h3></div>
+      <ul class="hn-checklist">{{#questions}}<li><input type="checkbox"><span>{{.}}</span></li>{{/questions}}</ul>
+    </section>
+    {{/questions}}
+  </div>
+</main>
+</body>
+</html>

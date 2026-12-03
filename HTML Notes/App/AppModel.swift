@@ -11,18 +11,36 @@ final class AppModel {
     private(set) var library: Library
     var sidebarSelection: SidebarItem? = .all
     var selectedNotePath: String?
+    var selectedExample: String?
     var showQuickOpen = false
     var showSettings = false
     var showAppleNotesImport = false
+    var showTemplates = false
+    var showStyleSetup = false
     /// A note just created here opens in edit mode once.
     var editRequestPath: String?
+    /// Notes left by following links, for Back.
+    var noteBackStack: [String] = []
 
     @ObservationIgnored private var pollTask: Task<Void, Never>?
+    @ObservationIgnored private let indexer = NoteIndexer()
 
     init(location: LibraryLocation? = nil, library: Library? = nil) {
         let location = location ?? LibraryLocation()
         self.location = location
         self.library = library ?? Library(root: location.url)
+    }
+
+    func openNote(_ path: String) {
+        guard path != selectedNotePath else { return }
+        if let current = selectedNotePath { noteBackStack.append(current) }
+        selectedNotePath = path
+    }
+
+    func goBack() {
+        while let previous = noteBackStack.popLast() {
+            if library.note(at: previous) != nil { selectedNotePath = previous; return }
+        }
     }
 
     var currentFolder: String {
@@ -37,6 +55,7 @@ final class AppModel {
                 guard let self else { return }
                 await library.refresh()
                 await sync.sync(library)
+                await indexer.update(from: library)
                 try? await Task.sleep(for: .seconds(3))
             }
         }

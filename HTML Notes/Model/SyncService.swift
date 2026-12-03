@@ -130,7 +130,7 @@ final class SyncService {
 }
 
 enum Keychain {
-    private static let service = "com.luigiinred.htmlnotes"
+    private static let service = Bundle.main.bundleIdentifier ?? "com.luigiinred.htmlnotes"
 
     static func read(_ account: String) -> String? {
         let query: [String: Any] = [

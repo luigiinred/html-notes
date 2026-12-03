@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, meeting">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "meeting-notes",
+  "title": "Meeting Notes",
+  "category": "Work",
+  "symbol": "person.3",
+  "theme": "studio",
+  "description": "A meeting dashboard: agenda progress, decisions, an action board with owners and due dates, and notes tucked away.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Meeting", "hint": "Like Q3 pricing review" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Like Tue, Mar 9, 2027" },
+    { "name": "time", "type": "string", "label": "Time", "hint": "Like 10:00 – 10:45" },
+    { "name": "duration", "type": "string", "label": "Length", "hint": "Like 45 min" },
+    { "name": "location", "type": "string", "label": "Where", "hint": "Room or call name, or empty" },
+    { "name": "purpose", "type": "text", "label": "Purpose", "hint": "One sentence on why the group met" },
+    { "name": "covered", "type": "string", "label": "Agenda covered", "hint": "Topics covered out of total, like 3/4" },
+    { "name": "next_meeting", "type": "string", "label": "Next meeting", "hint": "Date as YYYY-MM-DD, or empty" },
+    { "name": "attendees", "type": "items", "label": "Attendees", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "First and last name" },
+      { "name": "role", "type": "string", "label": "Role", "hint": "Short role or team, like Design" }
+    ] },
+    { "name": "agenda", "type": "list", "label": "Agenda", "hint": "Each topic as a few words" },
+    { "name": "decisions", "type": "list", "label": "Decisions", "hint": "Each decision as one clear sentence" },
+    { "name": "actions", "type": "items", "label": "Action items", "fields": [
+      { "name": "task", "type": "string", "label": "Task", "hint": "What needs doing, starting with a verb" },
+      { "name": "owner", "type": "string", "label": "Owner", "hint": "Who owns it" },
+      { "name": "due", "type": "string", "label": "Due", "hint": "Like Mar 12, or empty" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "To do, In progress or Done" }
+    ] },
+    { "name": "notes", "type": "text", "label": "Notes", "hint": "What was discussed, in a few short paragraphs" }
+  ],
+  "sample": {
+    "title": "Q3 pricing review",
+    "date": "Tue, Mar 9, 2027",
+    "time": "10:00 – 10:45",
+    "duration": "45 min",
+    "location": "Fjord room",
+    "purpose": "Agree on the new Team plan price and how we tell existing customers before the April renewal cycle.",
+    "covered": "4/4",
+    "next_meeting": "2027-03-16",
+    "attendees": [
+      { "name": "Maya Lindqvist", "role": "Product" },
+      { "name": "Theo Okafor", "role": "Finance" },
+      { "name": "Ines Moreau", "role": "Marketing" },
+      { "name": "Daniel Reyes", "role": "Support" }
+    ],
+    "agenda": ["Churn data from the winter cohort", "Team plan price options", "Grandfathering existing accounts", "Customer email timeline"],
+    "decisions": ["Team plan moves to $14 per seat from May 1.", "Accounts older than 12 months keep their current price until renewal.", "Annual plans get a two-month discount instead of 15% off."],
+    "actions": [
+      { "task": "Draft the customer email with a sample invoice", "owner": "Ines Moreau", "due": "Mar 12", "status": "In progress" },
+      { "task": "Update the billing config and run it in staging", "owner": "Theo Okafor", "due": "Mar 16", "status": "To do" },
+      { "task": "Write a support macro for price questions", "owner": "Daniel Reyes", "due": "Mar 18", "status": "To do" },
+      { "task": "Share the final plan with the leadership team", "owner": "Maya Lindqvist", "due": "Mar 10", "status": "Done" }
+    ],
+    "notes": "Churn on the Team plan sits at 3.1% a month, mostly accounts under five seats. Theo walked through three price points; $14 per seat keeps margin flat while undercutting the two closest competitors.\nSupport flagged that the last price change drove a spike in tickets about invoices, so the email needs a worked example of the new bill."
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Meeting notes{{#date}} · {{date}}{{/date}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#purpose}}<p class="hn-lede">{{purpose}}</p>{{/purpose}}
+    <ul class="hn-meta">
+      {{#time}}<li><b>Time</b> {{time}}</li>{{/time}}
+      {{#location}}<li><b>Where</b> {{location}}</li>{{/location}}
+    </ul>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      {{?covered}}
+      <div class="hn-card" style="display:flex;align-items:center;gap:16px">
+        <div class="hn-ring good" data-value="{{covered}}" style="--size:68px"><b style="font-size:15px">{{covered}}</b></div>
+        <div class="hn-stat"><span class="label">Agenda</span><span class="note">topics covered</span></div>
+      </div>
+      {{/covered}}
+      {{?duration}}
+      <div class="hn-card hn-stat"><span class="label">Length</span><span class="value">{{duration}}</span>{{#time}}<span class="note">{{time}}</span>{{/time}}</div>
+      {{/duration}}
+      {{?next_meeting}}
+      <div class="hn-card hn-stat"><span class="label">Next meeting</span><span class="value"><b data-countdown="{{next_meeting}}" style="font:inherit">—</b><small style="font-size:.4em;margin-left:6px;color:var(--hn-muted)">days</small></span><span class="note">{{next_meeting}}</span></div>
+      {{/next_meeting}}
+      {{?attendees}}
+      <div class="hn-card hn-stat" data-open="people" tabindex="0">
+        <span class="label">Attendees</span>
+        <div style="display:flex;margin:6px 0 2px">{{#attendees}}<span class="hn-avatar" title="{{name}}" style="width:34px;height:34px;font-size:11.5px;margin-right:-5px;box-shadow:0 0 0 2px var(--hn-surface)">{{name|initial}}</span>{{/attendees}}</div>
+        <span class="hn-more" style="margin-top:4px">See who came</span>
+      </div>
+      {{/attendees}}
+    </div>
+  </section>
+
+  <div class="hn-bento hn-section">
+    {{?decisions}}
+    <section class="hn-card w4" data-nav="Decisions">
+      <div class="hn-tile-head"><h3>Decisions</h3><span>Agreed in the room</span></div>
+      <div style="display:grid;gap:10px">
+        {{#decisions}}
+        <div class="hn-card soft" style="display:flex;gap:14px;align-items:baseline;padding:14px 16px">
+          <span class="hn-chip accent" style="font-weight:700;font-size:12px;padding:3px 9px">D{{@n}}</span>
+          <span style="font-weight:550">{{.}}</span>
+        </div>
+        {{/decisions}}
+      </div>
+    </section>
+    {{/decisions}}
+    {{?agenda}}
+    <section class="hn-card w2" data-nav="Agenda">
+      <div class="hn-tile-head"><h3>Agenda</h3>{{#covered}}<span>{{covered}} covered</span>{{/covered}}</div>
+      <ol class="hn-steps">
+        {{#agenda}}<li style="padding-bottom:14px;padding-top:5px;font-weight:550;font-size:15px">{{.}}</li>{{/agenda}}
+      </ol>
+    </section>
+    {{/agenda}}
+
+    {{?actions}}
+    <section class="hn-card w6" data-nav="Actions">
+      <div class="hn-tile-head"><h3>Action items</h3><span>Tick them off as they land</span></div>
+      <ul class="hn-checklist">
+        {{#actions}}
+        <li style="align-items:center;padding:13px 0;flex-wrap:wrap;gap:10px 12px">
+          <input type="checkbox"><span style="flex:1 1 240px;font-weight:550">{{task}}</span>
+          <span style="display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap">
+            {{#owner}}<span class="hn-person" style="gap:8px;font-size:14px"><span class="hn-avatar" style="width:26px;height:26px;font-size:10.5px">{{owner|initial}}</span>{{owner}}</span>{{/owner}}
+            {{#due}}<span class="hn-chip" style="font-size:12.5px"><b>Due</b> {{due}}</span>{{/due}}
+            {{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}
+          </span>
+        </li>
+        {{/actions}}
+      </ul>
+    </section>
+    {{/actions}}
+
+    {{?notes}}
+    <section class="w6" data-nav="Notes">
+      <details class="hn-collapse">
+        <summary>Discussion notes <small>Open for the full write-up</small></summary>
+        <div class="body hn-prose"><p style="margin:0">{{notes}}</p></div>
+      </details>
+    </section>
+    {{/notes}}
+  </div>
+
+  {{?attendees}}
+  <dialog class="hn-modal" id="people">
+    <header><h3>Attendees</h3></header>
+    <div class="body" style="display:grid;gap:14px">
+      {{#attendees}}
+      <div class="hn-person"><span class="hn-avatar" style="width:40px;height:40px;font-size:14px">{{name|initial}}</span><span style="line-height:1.3"><strong>{{name}}</strong>{{#role}}<br><span class="hn-muted" style="font-size:14px">{{role}}</span>{{/role}}</span></div>
+      {{/attendees}}
+    </div>
+  </dialog>
+  {{/attendees}}
+</main>
+</body>
+</html>

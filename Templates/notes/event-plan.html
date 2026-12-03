@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="event, party">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "event-plan",
+  "title": "Event Plan",
+  "category": "Travel & Events",
+  "symbol": "party.popper",
+  "theme": "sunset",
+  "description": "A party dashboard: countdown, RSVPs and budget up top, the run of the day, the guest board and supplies.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Event", "hint": "Like Maya's 30th on the Roof" },
+    { "name": "occasion", "type": "string", "label": "Occasion", "hint": "Like Birthday, Launch party or Reunion" },
+    { "name": "date", "type": "string", "label": "Date", "hint": "Full date, like Saturday, June 12, 2027" },
+    { "name": "time", "type": "string", "label": "Time", "hint": "Like 7 – 11 pm" },
+    { "name": "venue", "type": "string", "label": "Venue", "hint": "Place name and area" },
+    { "name": "summary", "type": "text", "label": "The idea", "hint": "One or two sentences on the vibe" },
+    { "name": "invited", "type": "string", "label": "Invited", "hint": "A number, like 50" },
+    { "name": "coming", "type": "string", "label": "Coming", "hint": "A number of yes RSVPs, like 38" },
+    { "name": "budget_total", "type": "string", "label": "Budget", "hint": "Dollars, number only, like 1800" },
+    { "name": "spent", "type": "string", "label": "Spent so far", "hint": "Dollars, number only, like 1200" },
+    { "name": "timeline", "type": "items", "label": "Run of the day", "fields": [
+      { "name": "time", "type": "string", "label": "Time", "hint": "Like 6:30 pm" },
+      { "name": "moment", "type": "string", "label": "What happens", "hint": "Short, like Doors open" },
+      { "name": "detail", "type": "string", "label": "Detail", "hint": "Who or what's needed, or empty" }
+    ] },
+    { "name": "guests", "type": "items", "label": "Guests", "fields": [
+      { "name": "name", "type": "string", "label": "Name", "hint": "Guest or household" },
+      { "name": "rsvp", "type": "string", "label": "RSVP", "hint": "Confirmed, Maybe or Declined" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "Plus-one, dietary need or job, or empty" }
+    ] },
+    { "name": "budget", "type": "items", "label": "Budget lines", "fields": [
+      { "name": "item", "type": "string", "label": "Item", "hint": "Like Venue, Food or Decorations" },
+      { "name": "cost", "type": "string", "label": "Cost", "hint": "Dollars, number only, like 250" }
+    ] },
+    { "name": "supplies", "type": "list", "label": "Supplies", "hint": "Things to buy, borrow or bring" }
+  ],
+  "sample": {
+    "title": "Maya's 30th on the Roof",
+    "occasion": "Birthday",
+    "date": "Saturday, June 12, 2027",
+    "time": "7 – 11:30 pm",
+    "venue": "The Hartley rooftop, Silver Lake",
+    "summary": "Golden-hour drinks, a taco truck and a surprise slideshow of ten years of bad haircuts. Dress code: something orange.",
+    "invited": "50",
+    "coming": "38",
+    "budget_total": "1800",
+    "spent": "1175",
+    "timeline": [
+      { "time": "4:00 pm", "moment": "Set-up crew arrives", "detail": "Jess and Omar bring lights and the speaker" },
+      { "time": "6:45 pm", "moment": "Guests arrive", "detail": "Spritz station open" },
+      { "time": "7:30 pm", "moment": "Maya walks in", "detail": "Lights down, everyone yells" },
+      { "time": "8:00 pm", "moment": "Taco truck opens", "detail": "Tacos Delta, 3 hours" },
+      { "time": "9:15 pm", "moment": "Toasts and slideshow", "detail": "Priya on the mic, 10 minutes max" },
+      { "time": "9:30 pm", "moment": "Cake", "detail": "Olive oil cake from Gjusta" },
+      { "time": "11:30 pm", "moment": "Last song", "detail": "Rooftop closes at midnight" }
+    ],
+    "guests": [
+      { "name": "Priya Raman", "rsvp": "Confirmed", "note": "Toast and slideshow" },
+      { "name": "Jess Ito", "rsvp": "Confirmed", "note": "Set-up crew" },
+      { "name": "Daniel Ortiz", "rsvp": "Confirmed", "note": "Vegan" },
+      { "name": "Hana Kim", "rsvp": "Maybe", "note": "Back from Seoul that day" },
+      { "name": "Leo Fischer", "rsvp": "Confirmed", "note": "Plus one" },
+      { "name": "Chris Bell", "rsvp": "Declined", "note": "Sending a video" }
+    ],
+    "budget": [
+      { "item": "Rooftop rental", "cost": "450" },
+      { "item": "Taco truck", "cost": "620" },
+      { "item": "Drinks", "cost": "310" },
+      { "item": "Cake", "cost": "95" },
+      { "item": "Decorations", "cost": "80" }
+    ],
+    "supplies": ["Orange balloons and string lights", "Bluetooth speaker", "Prosecco, Aperol and soda", "Ice, 6 bags", "Candles and matches", "Projector and HDMI cable", "Polaroid film"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead">
+  <div class="inner">
+    <p class="hn-eyebrow">You're invited{{#occasion}} · {{occasion}}{{/occasion}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{#date}}<li><b>When</b> {{date}}{{#time}}, {{time}}{{/time}}</li>{{/date}}
+      {{#venue}}<li><b>Where</b> {{venue}}</li>{{/venue}}
+    </ul>
+    <nav class="hn-toc" data-auto></nav>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))">
+      {{?date}}<div class="hn-card hn-stat" style="background:var(--hn-accent);color:var(--hn-accent-ink);border-color:transparent"><span class="label" style="color:inherit;opacity:.8">Days to go</span><span class="value" data-countdown="{{date}}">—</span><span class="note" style="color:inherit;opacity:.85">{{date}}</span></div>{{/date}}
+      {{?coming}}<div class="hn-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="hn-stat"><span class="label">Coming</span><span class="value">{{coming}}</span><span class="note">of {{invited}} invited</span></div><div class="hn-ring good" data-value="{{coming}}/{{invited}}" style="--size:72px"><small>RSVP</small></div></div>{{/coming}}
+      {{?spent}}<div class="hn-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="hn-stat"><span class="label">Spent</span><span class="value">${{spent|number}}</span><span class="note">of ${{budget_total|number}}</span></div><div class="hn-ring" data-value="{{spent}}/{{budget_total}}" style="--size:72px"><small>spent</small></div></div>{{/spent}}
+      {{?time}}<div class="hn-card hn-stat"><span class="label">Party hours</span><span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.6em;line-height:1.1;margin-top:4px">{{time}}</span><span class="note">{{venue}}</span></div>{{/time}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?budget}}
+    <article class="hn-card w3">
+      <div class="hn-tile-head"><h3>Where the money goes</h3><span>${{budget_total|number}} budget</span></div>
+      <div class="hn-donut-wrap">
+        <div class="hn-donut" style="--size:150px"><div><b>${{spent|number}}</b><small>spent</small></div></div>
+        <ul class="hn-legend">{{#budget}}<li data-value="{{cost}}">{{item}}<span class="amt">${{cost|number}}</span><span class="pct"></span></li>{{/budget}}</ul>
+      </div>
+    </article>
+    {{/budget}}
+    {{?supplies}}
+    <article class="hn-card soft w3">
+      <div class="hn-tile-head"><h3>Supplies</h3><span>buy, borrow or bring</span></div>
+      <ul class="hn-checklist">{{#supplies}}<li><input type="checkbox"><span>{{.}}</span></li>{{/supplies}}</ul>
+    </article>
+    {{/supplies}}
+  </div>
+
+  {{?timeline}}
+  <section class="hn-section" data-nav="Run of day">
+    <h2 class="hn-h2">Run of the day</h2>
+    <div class="hn-card" style="padding:6px 24px">
+      <ol style="list-style:none;margin:0;padding:0">
+        {{#timeline}}
+        <li style="display:grid;grid-template-columns:minmax(76px,130px) minmax(0,1fr);gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--hn-line);align-items:baseline">
+          <span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.3em;letter-spacing:var(--hn-display-tracking);color:var(--hn-accent);font-variant-numeric:tabular-nums;white-space:nowrap">{{time}}</span>
+          <div><div style="font-weight:650">{{moment}}</div>{{#detail}}<div class="hn-muted" style="font-size:14px">{{detail}}</div>{{/detail}}</div>
+        </li>
+        {{/timeline}}
+      </ol>
+    </div>
+  </section>
+  {{/timeline}}
+
+  {{?guests}}
+  <section class="hn-section" data-nav="Guests">
+    <h2 class="hn-h2">Guest board{{#coming}} <small>{{coming}} of {{invited}} coming</small>{{/coming}}</h2>
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px">
+      {{#guests}}
+      <div class="hn-card flat hn-person" style="padding:14px 16px;gap:12px">
+        <span class="hn-avatar" style="width:40px;height:40px;font-size:14px">{{name|initial}}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:650">{{name}}</div>{{#note}}<div class="hn-muted" style="font-size:13.5px">{{note}}</div>{{/note}}</div>
+        {{#rsvp}}<span class="hn-tag" data-status="{{rsvp}}">{{rsvp}}</span>{{/rsvp}}
+      </div>
+      {{/guests}}
+    </div>
+  </section>
+  {{/guests}}
+</main>
+</body>
+</html>

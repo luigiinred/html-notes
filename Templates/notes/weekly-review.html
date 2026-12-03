@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="weekly review">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "weekly-review",
+  "title": "Weekly Review",
+  "category": "Personal",
+  "symbol": "calendar.badge.checkmark",
+  "theme": "studio",
+  "description": "Look back on the week: wins, lessons, a few numbers, your energy by day and next week's priorities.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Week 49 review" },
+    { "name": "week", "type": "string", "label": "Week", "hint": "Date range, like Nov 30 – Dec 6, 2026" },
+    { "name": "headline", "type": "text", "label": "The week in a sentence", "hint": "One sentence on how the week went" },
+    { "name": "rating", "type": "string", "label": "Rating", "hint": "How the week felt, a number from 1 to 5" },
+    { "name": "done", "type": "string", "label": "Tasks done", "hint": "How many planned tasks you finished, like 18" },
+    { "name": "planned", "type": "string", "label": "Tasks planned", "hint": "How many you planned, like 24" },
+    { "name": "stats", "type": "items", "label": "Numbers", "fields": [
+      { "name": "label", "type": "string", "label": "Label", "hint": "Like Workouts or Hours of deep work" },
+      { "name": "value", "type": "string", "label": "Value", "hint": "Short, like 4 or 12h" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "Context, like 1 more than last week, or empty" }
+    ] },
+    { "name": "wins", "type": "list", "label": "Wins", "hint": "Things that went well, each one sentence" },
+    { "name": "lessons", "type": "list", "label": "Lessons", "hint": "What you learned or would do differently" },
+    { "name": "energy", "type": "items", "label": "Energy by day", "fields": [
+      { "name": "day", "type": "string", "label": "Day", "hint": "Short day name, like Mon" },
+      { "name": "level", "type": "string", "label": "Energy", "hint": "A number from 1 to 10" }
+    ] },
+    { "name": "priorities", "type": "list", "label": "Next week's priorities", "hint": "Three to five clear priorities" }
+  ],
+  "sample": {
+    "title": "Week 49 review",
+    "week": "Nov 30 – Dec 6, 2026",
+    "headline": "A strong, focused week that ran out of steam on Thursday; protecting mornings paid off.",
+    "rating": "4",
+    "done": "18",
+    "planned": "24",
+    "stats": [
+      { "label": "Deep work", "value": "14h", "note": "+3h on last week" },
+      { "label": "Workouts", "value": "4", "note": "Goal was 4" },
+      { "label": "Pages read", "value": "186", "note": "Finished The Overstory" }
+    ],
+    "wins": [
+      "Presented the Q1 roadmap and got sign-off with only small changes.",
+      "Kept phone out of the bedroom five nights out of seven.",
+      "Cooked at home every weekday; the Sunday prep really worked.",
+      "Called Grandma Rosa for her birthday and talked for an hour."
+    ],
+    "lessons": [
+      "Back-to-back meetings on Thursday wiped me out; leave a gap after lunch.",
+      "Saying no to the extra committee felt awkward for a minute and great for a week.",
+      "Late coffee costs me the next morning."
+    ],
+    "energy": [
+      { "day": "Mon", "level": "7" }, { "day": "Tue", "level": "8" }, { "day": "Wed", "level": "8" },
+      { "day": "Thu", "level": "4" }, { "day": "Fri", "level": "6" }, { "day": "Sat", "level": "9" }, { "day": "Sun", "level": "7" }
+    ],
+    "priorities": [
+      "Draft the hiring plan for the design role",
+      "Block 9–11 every morning for deep work",
+      "Book the dentist and renew the passport",
+      "Two long runs, one with Priya"
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Weekly review{{#week}} · {{week}}{{/week}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#headline}}<p class="hn-lede">{{headline}}</p>{{/headline}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))">
+      {{#planned}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{done}}/{{planned}}" style="--size:86px"><b>{{done}}</b><small>of {{planned}}</small></div><div class="hn-stat"><span class="label">Tasks</span><span class="note">Planned and done</span></div></div>{{/planned}}
+      {{#stats}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">{{label}}</span><span class="value">{{value}}</span>{{#note}}<span class="note">{{note}}</span>{{/note}}</div>{{/stats}}
+      {{#rating}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Week rating</span><span class="value">{{rating}}<small style="font-size:.45em;color:var(--hn-muted)">/5</small></span><span class="hn-rating" data-value="{{rating}}"></span></div>{{/rating}}
+    </div>
+  </section>
+
+  <div class="hn-bento">
+    {{?energy}}
+    <section class="hn-card w4" data-nav="Energy" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Energy by day</h3><span>Out of 10</span></div>
+      <div class="hn-chart" style="height:200px">{{#energy}}<div><i data-value="{{level}}"></i><span>{{day}}</span></div>{{/energy}}</div>
+    </section>
+    {{/energy}}
+    {{?priorities}}
+    <section class="hn-card h2" data-nav="Next week" style="min-width:0;padding:24px;border:2px solid var(--hn-accent)">
+      <div class="hn-tile-head"><h3>Next week</h3><span>Priorities</span></div>
+      <ul class="hn-checklist">{{#priorities}}<li><input type="checkbox"><span><strong>{{.}}</strong></span></li>{{/priorities}}</ul>
+    </section>
+    {{/priorities}}
+    {{?wins}}
+    <section class="hn-card w4" data-nav="Wins" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Wins</h3><span>What went well</span></div>
+      <ol class="hn-steps">{{#wins}}<li style="padding-bottom:14px">{{.}}</li>{{/wins}}</ol>
+    </section>
+    {{/wins}}
+    {{?lessons}}
+    <section class="hn-card soft w6" data-nav="Lessons" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Lessons</h3><span>Do differently</span></div>
+      <div class="hn-grid three">{{#lessons}}<div style="display:flex;gap:12px"><span style="font-family:var(--hn-font-display);font-weight:800;font-size:1.6em;line-height:1;color:var(--hn-accent)">{{@n}}</span><span>{{.}}</span></div>{{/lessons}}</div>
+    </section>
+    {{/lessons}}
+  </div>
+</main>
+</body>
+</html>

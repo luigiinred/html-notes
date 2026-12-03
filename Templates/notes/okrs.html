@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="work, okrs, goals">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "okrs",
+  "title": "OKRs",
+  "category": "Work",
+  "symbol": "scope",
+  "theme": "coastal",
+  "description": "An OKR dashboard: overall progress, days left, a ring per objective, then key results with progress bars and confidence.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Team and period, like Growth team Q2 OKRs" },
+    { "name": "period", "type": "string", "label": "Period", "hint": "Like Q2 2027" },
+    { "name": "team", "type": "string", "label": "Team", "hint": "Team name" },
+    { "name": "mission", "type": "text", "label": "Focus", "hint": "One sentence on what matters most this period" },
+    { "name": "overall", "type": "string", "label": "Overall progress", "hint": "Percent done across all objectives, a number like 58" },
+    { "name": "period_end", "type": "string", "label": "Period ends", "hint": "Last day as YYYY-MM-DD" },
+    { "name": "objectives", "type": "items", "label": "Objectives", "fields": [
+      { "name": "objective", "type": "string", "label": "Objective", "hint": "Inspiring and short, like Make onboarding effortless" },
+      { "name": "owner", "type": "string", "label": "Owner", "hint": "Full name" },
+      { "name": "confidence", "type": "string", "label": "Confidence", "hint": "Out of 10, like 7/10" },
+      { "name": "progress", "type": "string", "label": "Progress", "hint": "Percent done for this objective, a number like 60" },
+      { "name": "results", "type": "items", "label": "Key results", "fields": [
+        { "name": "result", "type": "string", "label": "Key result", "hint": "Measurable, like Raise activation from 40% to 55%" },
+        { "name": "progress", "type": "string", "label": "Progress", "hint": "Percent done as a number, like 60" },
+        { "name": "current", "type": "string", "label": "Current", "hint": "Where it is now, like 48%" }
+      ] }
+    ] }
+  ],
+  "sample": {
+    "title": "Growth team Q2 OKRs",
+    "period": "Q2 2027",
+    "team": "Growth",
+    "overall": "58",
+    "period_end": "2027-06-30",
+    "mission": "Get new teams to their first real result in a day, then keep them coming back every week.",
+    "objectives": [
+      { "objective": "Make onboarding effortless", "owner": "Jonah Adeyemi", "confidence": "8/10", "progress": "68", "results": [
+        { "result": "Raise day-1 activation from 40% to 55%", "progress": "62", "current": "49%" },
+        { "result": "Cut median setup time to under 10 minutes", "progress": "80", "current": "11 min" },
+        { "result": "Ship guided templates for the top 5 use cases", "progress": "3/5", "current": "3 of 5" }
+      ] },
+      { "objective": "Turn trials into paying teams", "owner": "Ines Moreau", "confidence": "6/10", "progress": "60", "results": [
+        { "result": "Lift trial-to-paid conversion from 9% to 12%", "progress": "35", "current": "10.1%" },
+        { "result": "Launch annual billing with a two-month discount", "progress": "100", "current": "Live" }
+      ] },
+      { "objective": "Build habits that last", "owner": "Wen Li", "confidence": "5/10", "progress": "45", "results": [
+        { "result": "Grow weekly active teams by 20%", "progress": "25", "current": "+5%" },
+        { "result": "Send a weekly digest to every workspace", "progress": "50", "current": "Beta" },
+        { "result": "Keep month-2 retention above 70%", "progress": "90", "current": "72%" }
+      ] }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Objectives & key results{{#period}} · {{period}}{{/period}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#mission}}<p class="hn-lede">{{mission}}</p>{{/mission}}
+    <ul class="hn-meta">
+      {{#team}}<li><b>Team</b> {{team}}</li>{{/team}}
+    </ul>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-bento">
+      {{?overall}}
+      <div class="hn-card w2" style="display:flex;align-items:center;gap:18px">
+        <div class="hn-ring" data-value="{{overall}}" style="--size:96px"><b>{{overall}}%</b><small>overall</small></div>
+        <div class="hn-stat">{{#period_end}}<span class="label">Days left</span><span class="value" data-countdown="{{period_end}}">—</span>{{/period_end}}{{#period}}<span class="note">{{period}}</span>{{/period}}</div>
+      </div>
+      {{/overall}}
+      <div class="hn-card w4">
+        <div class="hn-tile-head"><h3>By objective</h3><span>Tap a ring to jump</span></div>
+        <div class="hn-rings" style="justify-content:space-around">
+          {{#objectives}}<figure><a href="#s-o{{@n}}" style="color:inherit;text-decoration:none;display:grid;justify-items:center;gap:10px"><div class="hn-ring good" data-value="{{progress}}" style="--size:76px"><b style="font-size:16px">{{progress}}%</b></div><span style="max-width:16ch;font-size:13.5px;line-height:1.3">O{{@n}} · {{objective}}</span></a></figure>{{/objectives}}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {{#objectives}}
+  <section class="hn-section" data-nav="O{{@n}}">
+    <article class="hn-card" style="padding:clamp(20px,3.5vw,34px)">
+      <div class="hn-split" style="gap:clamp(20px,4vw,44px)">
+        <div>
+          <span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:64px;line-height:.9;color:var(--hn-accent);letter-spacing:-.04em">O{{@n}}</span>
+          <h2 class="hn-h2" style="font-size:1.75em;margin:14px 0 16px;text-wrap:balance">{{objective}}</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            {{#owner}}<span class="hn-chip"><span class="hn-avatar" style="width:20px;height:20px;font-size:9px">{{owner|initial}}</span>{{owner}}</span>{{/owner}}
+            {{#confidence}}<span class="hn-chip" style="background:var(--hn-accent-soft);border-color:transparent"><b>Confidence</b> {{confidence}}</span>{{/confidence}}
+          </div>
+        </div>
+        <div class="hn-progress" style="gap:22px;align-content:center">
+          {{#results}}
+          <div class="hn-bar">
+            <div class="row" style="gap:16px;align-items:baseline"><span style="font-weight:550"><span class="hn-muted" style="font-weight:700;margin-right:8px">KR{{@n}}</span>{{result}}</span>{{#current}}<strong style="white-space:nowrap;font-variant-numeric:tabular-nums">{{current}}</strong>{{/current}}</div>
+            <div class="track" style="height:8px"><div class="fill" data-value="{{progress}}"></div></div>
+          </div>
+          {{/results}}
+        </div>
+      </div>
+    </article>
+  </section>
+  {{/objectives}}
+</main>
+</body>
+</html>

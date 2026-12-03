@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="goals{{#year}}, {{year}}{{/year}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "year-goals",
+  "title": "Year Goals",
+  "category": "Personal",
+  "symbol": "target",
+  "theme": "midnight",
+  "description": "A word for the year, life areas as tiles with goals and progress, and milestones by quarter.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like 2027, the year of roots" },
+    { "name": "year", "type": "string", "label": "Year", "hint": "Like 2027" },
+    { "name": "word", "type": "string", "label": "Word of the year", "hint": "One word, like Roots" },
+    { "name": "vision", "type": "text", "label": "Vision", "hint": "Two sentences on what a great year looks like" },
+    { "name": "overall", "type": "string", "label": "Overall progress", "hint": "Percent of the year's goals done, a number from 0 to 100" },
+    { "name": "deadline", "type": "string", "label": "Year ends", "hint": "Last day of the year, like 2027-12-31" },
+    { "name": "areas", "type": "items", "label": "Life areas", "fields": [
+      { "name": "area", "type": "string", "label": "Area", "hint": "Like Health, Work, Money or Friends" },
+      { "name": "intention", "type": "string", "label": "Intention", "hint": "A short phrase for this area, like Strong and rested" },
+      { "name": "goals", "type": "list", "label": "Goals", "hint": "Two or three specific goals" },
+      { "name": "progress", "type": "string", "label": "Progress", "hint": "Percent done so far, a number from 0 to 100" }
+    ] },
+    { "name": "milestones", "type": "items", "label": "Milestones", "fields": [
+      { "name": "quarter", "type": "string", "label": "When", "hint": "Like Q1 or By June" },
+      { "name": "milestone", "type": "string", "label": "Milestone", "hint": "One concrete checkpoint" },
+      { "name": "status", "type": "string", "label": "Status", "hint": "Done, In progress or To do" }
+    ] },
+    { "name": "letgo", "type": "list", "label": "Letting go of", "hint": "Habits or commitments to leave behind" }
+  ],
+  "sample": {
+    "title": "2027, the year of roots",
+    "year": "2027",
+    "word": "Roots",
+    "overall": "31",
+    "deadline": "2027-12-31",
+    "vision": "Fewer, deeper things. A body that feels strong, a home that feels like ours, and friendships I actually show up for.",
+    "areas": [
+      { "area": "Health", "intention": "Strong and rested", "goals": ["Run the Riverside half marathon in October", "Lights out by 23:00 on weeknights", "Strength training twice a week"], "progress": "35" },
+      { "area": "Work", "intention": "Depth over noise", "goals": ["Lead the new onboarding project end to end", "Give one talk at a meetup"], "progress": "20" },
+      { "area": "Money", "intention": "Calm and ahead", "goals": ["Six months of expenses saved", "Max out the retirement account", "One no-spend month"], "progress": "55" },
+      { "area": "Home", "intention": "A place to stay", "goals": ["Finish the garden beds", "Host dinner once a month"], "progress": "10" },
+      { "area": "Friends & family", "intention": "Show up", "goals": ["A monthly call with each sibling", "Plan the reunion trip with the Ortiz cousins"], "progress": "40" },
+      { "area": "Learning", "intention": "Hands and head", "goals": ["Conversational Spanish by summer", "A pottery course at the community studio"], "progress": "25" }
+    ],
+    "milestones": [
+      { "quarter": "Q1", "milestone": "Emergency fund at three months; pottery course booked", "status": "Done" },
+      { "quarter": "Q2", "milestone": "First 15 km run; garden beds planted", "status": "In progress" },
+      { "quarter": "Q3", "milestone": "Reunion trip; talk submitted to the meetup", "status": "To do" },
+      { "quarter": "Q4", "milestone": "Half marathon done; year-end review with Sam", "status": "To do" }
+    ],
+    "letgo": ["Saying yes before checking my calendar", "Doomscrolling in bed", "Keeping score with friends"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">The year ahead{{#year}} · {{year}}{{/year}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#vision}}<p class="hn-lede">{{vision}}</p>{{/vision}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{#word}}<div class="hn-card hn-stat" style="min-width:0;padding:22px;background:linear-gradient(135deg,var(--hn-accent),var(--hn-accent-2));border:0;color:var(--hn-accent-ink)"><span class="label" style="color:inherit;opacity:.75">Word of the year</span><span class="value" style="font-size:2.6em">{{word}}</span></div>{{/word}}
+      {{#overall}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{overall}}" style="--size:90px"><b>{{overall}}%</b><small>done</small></div><div class="hn-stat"><span class="label">Overall</span><span class="note">Across every area</span></div></div>{{/overall}}
+      {{#deadline}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Days left</span><span class="value"><b data-countdown="{{deadline}}">—</b></span><span class="note">Until the year ends</span></div>{{/deadline}}
+    </div>
+  </section>
+
+  {{?areas}}
+  <section class="hn-section" data-nav="Areas">
+    <div class="hn-card" style="min-width:0;padding:26px">
+      <div class="hn-tile-head"><h3>Progress by area</h3><span>Tap an area for its goals</span></div>
+      <div class="hn-rings">
+        {{#areas}}<figure data-open="area-{{@n}}"><div class="hn-ring" data-value="{{progress}}"><b>{{progress}}%</b></div><figcaption>{{area}}</figcaption></figure>{{/areas}}
+      </div>
+    </div>
+    <div class="hn-bento" style="margin-top:16px">
+      {{#areas}}
+      <article class="hn-card w3" data-open="area-{{@n}}" style="min-width:0;padding:22px;display:flex;flex-direction:column;gap:10px">
+        <div class="hn-tile-head" style="margin:0"><h3 style="color:var(--hn-accent);text-transform:uppercase;letter-spacing:.1em;font-size:12px">{{area}}</h3><span>{{progress}}%</span></div>
+        <div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);letter-spacing:var(--hn-display-tracking);font-size:1.45em;line-height:1.1">{{intention}}</div>
+        <div class="hn-muted" style="font-size:14px;flex:1">{{#goals}}<div style="padding:2px 0">→ {{.}}</div>{{/goals}}</div>
+        <div class="hn-bar"><div class="track" style="height:8px"><div class="fill" data-value="{{progress}}"></div></div></div>
+      </article>
+      {{/areas}}
+    </div>
+    {{#areas}}
+    <dialog class="hn-modal" id="area-{{@n}}">
+      <header><h3>{{area}}</h3></header>
+      <div class="body">
+        <p class="hn-lede" style="margin:0 0 16px;font-size:1.05em">{{intention}}</p>
+        <ul class="hn-checklist">{{#goals}}<li><input type="checkbox"><span>{{.}}</span></li>{{/goals}}</ul>
+        <div class="hn-bar" style="margin-top:18px"><div class="row"><span>Progress</span><strong>{{progress}}%</strong></div><div class="track"><div class="fill" data-value="{{progress}}"></div></div></div>
+      </div>
+    </dialog>
+    {{/areas}}
+  </section>
+  {{/areas}}
+
+  <div class="hn-bento hn-section">
+    {{?milestones}}
+    <section class="hn-card w4" data-nav="Milestones" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Milestones</h3><span>By quarter</span></div>
+      <ol class="hn-timeline">{{#milestones}}<li><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span class="when">{{quarter}}</span>{{#status}}<span class="hn-tag" data-status="{{status}}">{{status}}</span>{{/status}}</div><div style="margin-top:4px">{{milestone}}</div></li>{{/milestones}}</ol>
+    </section>
+    {{/milestones}}
+    {{?letgo}}
+    <section class="hn-card soft" data-nav="Let go" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Letting go of</h3></div>
+      <ul class="hn-bullets">{{#letgo}}<li style="text-decoration:line-through;text-decoration-color:var(--hn-accent-2)">{{.}}</li>{{/letgo}}</ul>
+    </section>
+    {{/letgo}}
+  </div>
+</main>
+</body>
+</html>

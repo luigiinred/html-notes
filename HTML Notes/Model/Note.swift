@@ -36,6 +36,20 @@ struct LibraryMetadata: Codable, Hashable, Sendable {
     var version = 1
     var notes: [String: NoteMeta] = [:]
     var collections: [NoteCollection] = []
+    /// Comment threads by note path.
+    var comments: [String: [NoteComment]] = [:]
+    var memory = AgentMemory()
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        notes = try container.decodeIfPresent([String: NoteMeta].self, forKey: .notes) ?? [:]
+        collections = try container.decodeIfPresent([NoteCollection].self, forKey: .collections) ?? []
+        comments = try container.decodeIfPresent([String: [NoteComment]].self, forKey: .comments) ?? [:]
+        memory = (try? container.decodeIfPresent(AgentMemory.self, forKey: .memory)) ?? AgentMemory()
+    }
 }
 
 struct Note: Identifiable, Hashable, Sendable {
@@ -63,6 +77,28 @@ enum SidebarItem: Hashable, Codable, Sendable {
     case tag(String)
     case collection(UUID)
     case kind(NoteKind)
+    case examples(ExampleSet)
+    case openItems
+}
+
+enum ExampleSet: String, Hashable, Codable, Sendable, CaseIterable {
+    case templates, snippets, themes
+
+    var title: String {
+        switch self {
+        case .templates: "Templates"
+        case .snippets: "Components"
+        case .themes: "Themes"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .templates: "square.grid.2x2"
+        case .snippets: "puzzlepiece.extension"
+        case .themes: "paintpalette"
+        }
+    }
 }
 
 struct FolderNode: Identifiable, Hashable {

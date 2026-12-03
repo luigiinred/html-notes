@@ -5,6 +5,10 @@ struct AgentPanel: View {
     @Environment(AppModel.self) private var model
     @State private var draft = ""
     @FocusState private var focused: Bool
+    @AppStorage("settingsPane") private var settingsPane = SettingsPane.library
+    #if os(macOS)
+    @Environment(\.openSettings) private var openSettingsWindow
+    #endif
 
     private var agent: AgentChat { model.agent }
     private var note: Note? { model.selectedNotePath.flatMap(model.library.note(at:)) }
@@ -37,7 +41,8 @@ struct AgentPanel: View {
                     }
                 }
                 Divider()
-                Button("Agent Settings…", systemImage: "gearshape") { model.showSettings = true }
+                Button("Agent Settings…", systemImage: "gearshape") { openSettings(.agent) }
+                Button("Memory…", systemImage: "brain.head.profile") { openSettings(.memory) }
             } label: {
                 Label(agentLabel, systemImage: agent.engine.symbol)
                     .font(.caption)
@@ -54,6 +59,15 @@ struct AgentPanel: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
+    }
+
+    private func openSettings(_ pane: SettingsPane) {
+        settingsPane = pane
+        #if os(macOS)
+        openSettingsWindow()
+        #else
+        model.showSettings = true
+        #endif
     }
 
     private var agentLabel: String {
@@ -206,6 +220,8 @@ private struct AgentItemView: View {
     static func symbol(for text: String) -> String {
         if text.hasPrefix("Edited") || text.hasPrefix("Wrote") { return "pencil" }
         if text.hasPrefix("Searched") || text.hasPrefix("Listed") { return "magnifyingglass" }
+        if text.hasPrefix("Remembered") || text.hasPrefix("Updated memory") || text.hasPrefix("Forgot") { return "brain.head.profile" }
+        if text.contains("comment") { return "text.bubble" }
         return "doc.text"
     }
 }

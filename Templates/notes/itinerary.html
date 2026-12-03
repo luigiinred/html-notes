@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="travel, itinerary">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "itinerary",
+  "title": "Trip Itinerary",
+  "category": "Travel & Events",
+  "symbol": "airplane",
+  "theme": "coastal",
+  "description": "Day-by-day plans with times and places, plus stays, bookings and a packing list.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Trip", "hint": "Like Lisbon Long Weekend" },
+    { "name": "destination", "type": "string", "label": "Destination", "hint": "City and country" },
+    { "name": "dates", "type": "string", "label": "Dates", "hint": "Like May 8 – 11, 2027" },
+    { "name": "travelers", "type": "string", "label": "Travelers", "hint": "Who's going" },
+    { "name": "photo", "type": "image", "label": "Cover photo", "hint": "A photo of the destination" },
+    { "name": "summary", "type": "text", "label": "Overview", "hint": "One or two sentences about the trip" },
+    { "name": "days", "type": "items", "label": "Days", "fields": [
+      { "name": "day", "type": "string", "label": "Day", "hint": "Like Fri, May 8" },
+      { "name": "theme", "type": "string", "label": "Theme", "hint": "A short name for the day, like Old town and fado" },
+      { "name": "plans", "type": "items", "label": "Plans", "fields": [
+        { "name": "time", "type": "string", "label": "Time", "hint": "Like 9:00 or Evening" },
+        { "name": "activity", "type": "string", "label": "Activity", "hint": "What you'll do" },
+        { "name": "place", "type": "string", "label": "Place", "hint": "Where, or empty" }
+      ] }
+    ] },
+    { "name": "bookings", "type": "items", "label": "Stays and bookings", "fields": [
+      { "name": "kind", "type": "string", "label": "Kind", "hint": "Flight, Hotel, Train, Tour…" },
+      { "name": "detail", "type": "string", "label": "Detail", "hint": "Name, times, address" },
+      { "name": "reference", "type": "string", "label": "Reference", "hint": "Confirmation code, or empty" }
+    ] },
+    { "name": "packing", "type": "list", "label": "Packing list", "hint": "Things to bring" }
+  ],
+  "sample": {
+    "title": "Lisbon Long Weekend", "destination": "Lisbon, Portugal", "dates": "May 8 – 11, 2027", "travelers": "Sam & Alex", "photo": "",
+    "summary": "Tiled streets, pastéis de nata and one day out to Sintra's palaces.",
+    "days": [
+      { "day": "Fri, May 8", "theme": "Arrive and wander Alfama", "plans": [
+        { "time": "14:10", "activity": "Land at LIS, metro to the hotel", "place": "Aeroporto" },
+        { "time": "17:00", "activity": "Miradouro de Santa Luzia at golden hour", "place": "Alfama" },
+        { "time": "20:30", "activity": "Dinner and fado", "place": "Tasca do Chico" } ] },
+      { "day": "Sat, May 9", "theme": "Sintra day trip", "plans": [
+        { "time": "9:00", "activity": "Train from Rossio", "place": "Rossio Station" },
+        { "time": "10:30", "activity": "Pena Palace and gardens", "place": "Sintra" },
+        { "time": "15:00", "activity": "Quinta da Regaleira's initiation well", "place": "Sintra" } ] },
+      { "day": "Sun, May 10", "theme": "Belém and the river", "plans": [
+        { "time": "10:00", "activity": "Pastéis de Belém, early to beat the line", "place": "Belém" },
+        { "time": "11:30", "activity": "Jerónimos Monastery", "place": "Belém" },
+        { "time": "19:00", "activity": "Sunset at LX Factory", "place": "Alcântara" } ] }
+    ],
+    "bookings": [
+      { "kind": "Flight", "detail": "TP 224 · May 8, 08:05 → 14:10", "reference": "K7Q2LM" },
+      { "kind": "Hotel", "detail": "Memmo Alfama · 3 nights", "reference": "88213" },
+      { "kind": "Train", "detail": "Rossio → Sintra, buy on the day", "reference": "" }
+    ],
+    "packing": ["Comfortable walking shoes", "Light jacket for evenings", "Power adapter (Type F)", "Sunscreen"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead">
+  {{?photo}}<img class="hn-masthead-img" src="{{photo}}" alt="">{{/photo}}
+  <div class="inner">
+    <p class="hn-eyebrow">{{destination}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{?summary}}<p class="hn-lede">{{summary}}</p>{{/summary}}
+    <ul class="hn-meta">
+      {{?dates}}<li><b>When</b> {{dates}}</li>{{/dates}}
+      {{?travelers}}<li><b>Who</b> {{travelers}}</li>{{/travelers}}
+    </ul>
+    <nav class="hn-toc" data-auto></nav>
+  </div>
+</header>
+<main class="hn-page">
+  <section class="hn-section" data-nav="Days" style="margin-top:0">
+    <h2 class="hn-h2">Day by day <small>Tap a day for the full plan</small></h2>
+    <div class="hn-grid two">
+      {{#days}}
+      <article class="hn-card" data-open="day-{{@n}}">
+        <p class="hn-eyebrow">Day {{@n}} · {{day}}</p>
+        <h3 class="hn-h3" style="font-family:var(--hn-font-display);font-size:1.4em;line-height:1.2">{{theme}}</h3>
+        <ol class="hn-timeline" style="margin-top:16px">
+          {{#plans}}<li><div class="when">{{time}}</div><div class="what">{{activity}}</div>{{?place}}<div class="detail">{{place}}</div>{{/place}}</li>{{/plans}}
+        </ol>
+        <span class="hn-more">Open day {{@n}} →</span>
+      </article>
+      <dialog class="hn-modal" id="day-{{@n}}">
+        <header><div><p class="hn-eyebrow" style="margin:0 0 4px">Day {{@n}} · {{day}}</p><h3>{{theme}}</h3></div></header>
+        <div class="body">
+          <ul class="hn-list">
+            {{#plans}}<li><span class="lead">{{time}}</span><span class="grow"><strong>{{activity}}</strong>{{?place}}<br><span class="hn-muted">{{place}}</span>{{/place}}</span></li>{{/plans}}
+          </ul>
+        </div>
+      </dialog>
+      {{/days}}
+    </div>
+  </section>
+
+  {{?bookings}}
+  <section class="hn-section" data-nav="Bookings">
+    <h2 class="hn-h2">Stays &amp; bookings</h2>
+    <div class="hn-grid three">
+      {{#bookings}}
+      <article class="hn-card">
+        <p class="hn-eyebrow">{{kind}}</p>
+        <div style="font-weight:600;font-size:1.05em">{{detail}}</div>
+        {{?reference}}<div style="margin-top:12px"><span class="hn-chip"><b>Ref</b> <code>{{reference}}</code></span></div>{{/reference}}
+      </article>
+      {{/bookings}}
+    </div>
+  </section>
+  {{/bookings}}
+
+  {{?packing}}
+  <section class="hn-section" data-nav="Packing">
+    <h2 class="hn-h2">Packing</h2>
+    <div class="hn-card flat"><ul class="hn-checklist" style="columns:2 240px;column-gap:32px">{{#packing}}<li style="break-inside:avoid"><input type="checkbox"><span>{{.}}</span></li>{{/packing}}</ul></div>
+  </section>
+  {{/packing}}
+</main>
+</body>
+</html>

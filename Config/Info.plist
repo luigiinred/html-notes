@@ -25,5 +25,9 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>HTML Notes connects to your own sync server on the local network.</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>com.luigiinred.htmlnotes.viewNote</string>
+	</array>
 </dict>
 </plist>

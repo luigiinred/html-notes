@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="habits">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "habit-tracker",
+  "title": "Habit Tracker",
+  "category": "Personal",
+  "symbol": "checkmark.circle",
+  "theme": "garden",
+  "description": "A week of habits as a dot grid, with streak notes and a small reward for showing up.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Habits, first week of December" },
+    { "name": "week", "type": "string", "label": "Week", "hint": "Date range, like Nov 30 – Dec 6" },
+    { "name": "focus", "type": "text", "label": "Focus", "hint": "One sentence on why these habits matter right now" },
+    { "name": "completed", "type": "string", "label": "Check-ins done", "hint": "Total habit check-ins this week, like 31" },
+    { "name": "possible", "type": "string", "label": "Check-ins possible", "hint": "Habits times seven days, like 42" },
+    { "name": "best", "type": "string", "label": "Best streak", "hint": "Longest current streak in days, like 23" },
+    { "name": "habits", "type": "items", "label": "Habits", "fields": [
+      { "name": "habit", "type": "string", "label": "Habit", "hint": "Short, like Read 20 pages" },
+      { "name": "target", "type": "string", "label": "Target", "hint": "Like Daily or 3× a week" },
+      { "name": "mon", "type": "string", "label": "Mon", "hint": "yes if done, otherwise empty" },
+      { "name": "tue", "type": "string", "label": "Tue", "hint": "yes if done, otherwise empty" },
+      { "name": "wed", "type": "string", "label": "Wed", "hint": "yes if done, otherwise empty" },
+      { "name": "thu", "type": "string", "label": "Thu", "hint": "yes if done, otherwise empty" },
+      { "name": "fri", "type": "string", "label": "Fri", "hint": "yes if done, otherwise empty" },
+      { "name": "sat", "type": "string", "label": "Sat", "hint": "yes if done, otherwise empty" },
+      { "name": "sun", "type": "string", "label": "Sun", "hint": "yes if done, otherwise empty" }
+    ] },
+    { "name": "streaks", "type": "items", "label": "Streak notes", "fields": [
+      { "name": "streak", "type": "string", "label": "Streak", "hint": "Like 12 days" },
+      { "name": "about", "type": "string", "label": "About", "hint": "Which habit and how it's going, one sentence" }
+    ] },
+    { "name": "reward", "type": "string", "label": "Reward", "hint": "A small treat for a good week, or empty" }
+  ],
+  "sample": {
+    "title": "Habits, first week of December",
+    "week": "Nov 30 – Dec 6",
+    "completed": "31",
+    "possible": "42",
+    "best": "23",
+    "focus": "Winter is coming in dark and early, so this week is about light, movement and going to bed on time.",
+    "habits": [
+      { "habit": "Morning walk outside", "target": "Daily", "mon": "yes", "tue": "yes", "wed": "yes", "thu": "", "fri": "yes", "sat": "yes", "sun": "yes" },
+      { "habit": "Read 20 pages", "target": "Daily", "mon": "yes", "tue": "", "wed": "yes", "thu": "yes", "fri": "yes", "sat": "", "sun": "yes" },
+      { "habit": "Strength session", "target": "3× a week", "mon": "yes", "tue": "", "wed": "yes", "thu": "", "fri": "", "sat": "yes", "sun": "" },
+      { "habit": "No screens after 22:00", "target": "Weeknights", "mon": "yes", "tue": "yes", "wed": "", "thu": "yes", "fri": "", "sat": "", "sun": "yes" },
+      { "habit": "Two litres of water", "target": "Daily", "mon": "yes", "tue": "yes", "wed": "yes", "thu": "yes", "fri": "yes", "sat": "yes", "sun": "yes" },
+      { "habit": "Practise Spanish", "target": "Daily", "mon": "", "tue": "yes", "wed": "yes", "thu": "", "fri": "yes", "sat": "yes", "sun": "" }
+    ],
+    "streaks": [
+      { "streak": "23 days", "about": "Water, the easiest win: the big bottle on the desk does all the work." },
+      { "streak": "5 days", "about": "Morning walk; missed Thursday for the early train, back on it Friday." },
+      { "streak": "Best yet", "about": "Three strength sessions in one week for the first time since summer." }
+    ],
+    "reward": "New running gloves from the shop on Fenwick Street"
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">Habit tracker{{#week}} · {{week}}{{/week}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#focus}}<p class="hn-lede">{{focus}}</p>{{/focus}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))">
+      {{#possible}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring good" id="habit-ring" data-value="{{completed}}/{{possible}}" style="--size:90px"><b>{{completed}}</b><small>of {{possible}}</small></div><div class="hn-stat"><span class="label">Check-ins</span><span class="note">This week</span></div></div>{{/possible}}
+      {{#best}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Best streak</span><span class="value">{{best}}<small style="font-size:.4em;color:var(--hn-muted)"> days</small></span><span class="note">Keep it going</span></div>{{/best}}
+      {{#reward}}<div class="hn-card hn-stat soft" style="min-width:0;padding:22px"><span class="label">Reward</span><span style="font-weight:650;font-size:1.05em;line-height:1.35">{{reward}}</span></div>{{/reward}}
+    </div>
+  </section>
+
+  <section class="hn-section" data-nav="This week">
+    <div class="hn-card" style="min-width:0;padding:clamp(14px,3vw,28px)">
+      <div class="hn-tile-head"><h3>This week</h3><span>Tap a day to check in</span></div>
+      <div style="overflow-x:auto">
+        <table class="hn-toggles" id="habit-week" data-ring="#habit-ring" style="width:100%;border-collapse:separate;border-spacing:0 6px;font-variant-numeric:tabular-nums">
+          <thead>
+            <tr style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hn-muted)">
+              <th style="text-align:left;padding:0 8px 6px 0;font-weight:700">Habit</th>
+              <th style="width:clamp(24px,7vw,44px);padding-bottom:6px">M</th><th style="width:clamp(24px,7vw,44px);padding-bottom:6px">T</th><th style="width:clamp(24px,7vw,44px);padding-bottom:6px">W</th><th style="width:clamp(24px,7vw,44px);padding-bottom:6px">T</th><th style="width:clamp(24px,7vw,44px);padding-bottom:6px">F</th><th style="width:clamp(24px,7vw,44px);padding-bottom:6px">S</th><th style="width:clamp(24px,7vw,44px);padding-bottom:6px">S</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#habits}}
+            <tr>
+              <td style="padding:10px 10px 10px 0;border-top:1px solid var(--hn-line);min-width:7em"><div style="font-weight:650;line-height:1.25">{{habit}}</div>{{#target}}<div class="hn-muted" style="font-size:12.5px;margin-top:2px">{{target}}</div>{{/target}}</td>
+              <td style="text-align:center;padding:0 1px;border-top:1px solid var(--hn-line)"><button type="button" class="hn-day" aria-label="Mon"{{?mon}} data-on{{/mon}}></button></td>
+              <td style="text-align:center;padding:0 1px;border-top:1px solid var(--hn-line)"><button type="button" class="hn-day" aria-label="Tue"{{?tue}} data-on{{/tue}}></button></td>
+              <td style="text-align:center;padding:0 1px;border-top:1px solid var(--hn-line)"><button type="button" class="hn-day" aria-label="Wed"{{?wed}} data-on{{/wed}}></button></td>
+              <td style="text-align:center;padding:0 1px;border-top:1px solid var(--hn-line)"><button type="button" class="hn-day" aria-label="Thu"{{?thu}} data-on{{/thu}}></button></td>
+              <td style="text-align:center;padding:0 1px;border-top:1px solid var(--hn-line)"><button type="button" class="hn-day" aria-label="Fri"{{?fri}} data-on{{/fri}}></button></td>
+              <td style="text-align:center;padding:0 1px;border-top:1px solid var(--hn-line)"><button type="button" class="hn-day" aria-label="Sat"{{?sat}} data-on{{/sat}}></button></td>
+              <td style="text-align:center;padding:0 1px;border-top:1px solid var(--hn-line)"><button type="button" class="hn-day" aria-label="Sun"{{?sun}} data-on{{/sun}}></button></td>
+            </tr>
+            {{/habits}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {{?streaks}}
+  <section class="hn-section" data-nav="Streaks">
+    <h2 class="hn-h2">Streak notes</h2>
+    <div class="hn-grid three">
+      {{#streaks}}<article class="hn-card soft" style="min-width:0;padding:24px"><div style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:2em;line-height:1;color:var(--hn-accent)">{{streak}}</div><p style="margin:10px 0 0">{{about}}</p></article>{{/streaks}}
+    </div>
+  </section>
+  {{/streaks}}
+
+</main>
+</body>
+</html>

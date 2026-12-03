@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="meal plan, food">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "meal-plan",
+  "title": "Meal Plan",
+  "category": "Food & Home",
+  "symbol": "calendar",
+  "theme": "studio",
+  "description": "A week of breakfasts, lunches and dinners, with the grocery list and weekend prep that go with it.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Plan name", "hint": "Like Week of March 8" },
+    { "name": "week_of", "type": "string", "label": "Week", "hint": "Like Mar 8 – 14" },
+    { "name": "focus", "type": "text", "label": "Focus", "hint": "One sentence on the week's goal, like more vegetables and quick dinners" },
+    { "name": "home_dinners", "type": "string", "label": "Dinners at home", "hint": "Out of seven, like 6/7" },
+    { "name": "grocery_budget", "type": "string", "label": "Grocery budget", "hint": "Dollars, number only, like 140" },
+    { "name": "prep_time", "type": "string", "label": "Weekend prep", "hint": "Like 2 h" },
+    { "name": "days", "type": "items", "label": "Days", "fields": [
+      { "name": "day", "type": "string", "label": "Day", "hint": "Short day name, like Mon" },
+      { "name": "breakfast", "type": "string", "label": "Breakfast", "hint": "Short dish name" },
+      { "name": "lunch", "type": "string", "label": "Lunch", "hint": "Short dish name" },
+      { "name": "dinner", "type": "string", "label": "Dinner", "hint": "Short dish name" },
+      { "name": "minutes", "type": "string", "label": "Dinner minutes", "hint": "Cooking time for dinner, number only, like 25" }
+    ] },
+    { "name": "groceries", "type": "list", "label": "Grocery list", "hint": "Everything to buy for the week, with amounts" },
+    { "name": "prep", "type": "list", "label": "Prep ahead", "hint": "Weekend prep steps that save time later" }
+  ],
+  "sample": {
+    "title": "Week of March 8",
+    "week_of": "Mar 8 – 14",
+    "focus": "Mostly plants, dinners under 30 minutes, and one big batch of soup to carry lunches.",
+    "home_dinners": "6/7",
+    "grocery_budget": "140",
+    "prep_time": "2 h",
+    "days": [
+      { "day": "Mon", "breakfast": "Overnight oats with berries", "lunch": "Tomato lentil soup", "dinner": "Sheet-pan gnocchi and peppers", "minutes": "25" },
+      { "day": "Tue", "breakfast": "Greek yogurt and granola", "lunch": "Tomato lentil soup", "dinner": "Black bean tacos with slaw", "minutes": "15" },
+      { "day": "Wed", "breakfast": "Overnight oats with berries", "lunch": "Leftover taco bowls", "dinner": "Miso salmon, rice and greens", "minutes": "20" },
+      { "day": "Thu", "breakfast": "Peanut butter toast and banana", "lunch": "Chickpea salad sandwich", "dinner": "Coconut chickpea curry", "minutes": "30" },
+      { "day": "Fri", "breakfast": "Greek yogurt and granola", "lunch": "Curry leftovers", "dinner": "Homemade pizza night", "minutes": "40" },
+      { "day": "Sat", "breakfast": "Spinach and feta omelette", "lunch": "Farmers' market picnic", "dinner": "Dinner out", "minutes": "0" },
+      { "day": "Sun", "breakfast": "Buttermilk pancakes", "lunch": "Big grain salad", "dinner": "Roast chicken and potatoes", "minutes": "75" }
+    ],
+    "groceries": ["2 bags baby spinach", "1 kg red lentils", "2 cans black beans", "2 cans chickpeas", "2 salmon fillets", "1 whole chicken", "1 kg Greek yogurt", "Rolled oats", "Frozen berries", "6 eggs", "Feta", "Corn tortillas", "Red cabbage", "3 bell peppers", "Coconut milk", "Pizza dough"],
+    "prep": ["Make the tomato lentil soup and portion into four jars", "Shred the cabbage and mix the slaw dressing", "Soak oats for Monday and Wednesday", "Cook a big pot of rice and freeze half"]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short wide">
+  <div class="inner">
+    <p class="hn-eyebrow">Meal plan{{#week_of}} · {{week_of}}{{/week_of}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#focus}}<p class="hn-lede">{{focus}}</p>{{/focus}}
+    <nav class="hn-toc" data-auto></nav>
+  </div>
+</header>
+<main class="hn-page wide">
+  <section class="hn-section" data-nav="Overview" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">
+      {{?home_dinners}}<div class="hn-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div class="hn-stat"><span class="label">Dinners at home</span><span class="value">{{home_dinners}}</span><span class="note">this week</span></div><div class="hn-ring good" data-value="{{home_dinners}}" style="--size:72px"><small>home</small></div></div>{{/home_dinners}}
+      {{?grocery_budget}}<div class="hn-card hn-stat"><span class="label">Grocery budget</span><span class="value">${{grocery_budget|number}}</span><span class="note">one big shop</span></div>{{/grocery_budget}}
+      {{?prep_time}}<div class="hn-card hn-stat"><span class="label">Weekend prep</span><span class="value">{{prep_time}}</span><span class="note">saves weeknights</span></div>{{/prep_time}}
+      {{?week_of}}<div class="hn-card hn-stat"><span class="label">Week</span><span class="value" style="font-size:1.7em">{{week_of}}</span><span class="note">7 days planned</span></div>{{/week_of}}
+    </div>
+  </section>
+
+  {{?days}}
+  <section class="hn-section" data-nav="The week" style="margin-top:8px">
+    <h2 class="hn-h2">The week</h2>
+    <div class="hn-week">
+      {{#days}}
+      <section style="display:flex;flex-direction:column;gap:14px;padding:16px 14px">
+        <h4 style="display:flex;justify-content:space-between;align-items:baseline;margin:0">{{day}}<span class="hn-muted" style="font-size:20px;letter-spacing:0;font-family:var(--hn-font-display);font-weight:var(--hn-display-weight)">{{@n}}</span></h4>
+        {{#breakfast}}<div><div class="hn-muted" style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Breakfast</div><p style="margin:2px 0 0">{{breakfast}}</p></div>{{/breakfast}}
+        {{#lunch}}<div><div class="hn-muted" style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Lunch</div><p style="margin:2px 0 0">{{lunch}}</p></div>{{/lunch}}
+        {{#dinner}}<div style="margin-top:auto;padding:10px 12px;border-radius:calc(var(--hn-radius) * .7);background:var(--hn-accent-soft)"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hn-accent)">Dinner</div><p style="margin:2px 0 0;font-weight:650">{{dinner}}</p></div>{{/dinner}}
+      </section>
+      {{/days}}
+    </div>
+  </section>
+  {{/days}}
+
+  <div class="hn-bento">
+    {{?days}}
+    <article class="hn-card w3">
+      <div class="hn-tile-head"><h3>Dinner cooking time</h3><span>minutes per night</span></div>
+      <div class="hn-chart" style="height:190px">{{#days}}<div><i data-value="{{minutes}}"></i><span><strong style="color:var(--hn-ink)">{{minutes}}</strong><br>{{day}}</span></div>{{/days}}</div>
+    </article>
+    {{/days}}
+    {{?prep}}
+    <article class="hn-card soft w3" data-nav="Prep">
+      <div class="hn-tile-head"><h3>Prep ahead</h3><span>{{prep_time}}</span></div>
+      <ol class="hn-steps">{{#prep}}<li style="font-size:15px">{{.}}</li>{{/prep}}</ol>
+    </article>
+    {{/prep}}
+  </div>
+
+  {{?groceries}}
+  <section class="hn-section" data-nav="Groceries">
+    <details class="hn-collapse" open>
+      <summary>Grocery list <small>{{#grocery_budget}}about ${{grocery_budget|number}}{{/grocery_budget}}</small></summary>
+      <div class="body"><ul class="hn-checklist" style="columns:4 200px;column-gap:28px">{{#groceries}}<li style="break-inside:avoid"><input type="checkbox"><span>{{.}}</span></li>{{/groceries}}</ul></div>
+    </details>
+  </section>
+  {{/groceries}}
+</main>
+</body>
+</html>

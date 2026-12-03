@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="study{{#subject}}, {{subject}}{{/subject}}">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "study-guide",
+  "title": "Study Guide",
+  "category": "Learning",
+  "symbol": "graduationcap",
+  "theme": "garden",
+  "description": "Topics with how confident you feel, key terms, and practice questions with answers you reveal.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Midterm study guide" },
+    { "name": "subject", "type": "string", "label": "Subject", "hint": "Like Macroeconomics" },
+    { "name": "exam", "type": "string", "label": "Exam date", "hint": "Like Dec 11, 2026, or empty" },
+    { "name": "ready", "type": "string", "label": "Overall readiness", "hint": "A percent from 0 to 100" },
+    { "name": "hours", "type": "string", "label": "Hours studied", "hint": "Like 9" },
+    { "name": "overview", "type": "text", "label": "Overview", "hint": "One or two sentences on what the exam covers" },
+    { "name": "topics", "type": "items", "label": "Topics", "fields": [
+      { "name": "topic", "type": "string", "label": "Topic", "hint": "Like Inflation" },
+      { "name": "confidence", "type": "string", "label": "Confidence", "hint": "How ready you feel, a number from 0 to 100" },
+      { "name": "points", "type": "list", "label": "Key points", "hint": "Two or three things to remember" }
+    ] },
+    { "name": "terms", "type": "items", "label": "Key terms", "fields": [
+      { "name": "term", "type": "string", "label": "Term", "hint": "The word or phrase" },
+      { "name": "definition", "type": "string", "label": "Definition", "hint": "One clear sentence" }
+    ] },
+    { "name": "questions", "type": "items", "label": "Practice questions", "fields": [
+      { "name": "question", "type": "string", "label": "Question", "hint": "An exam-style question" },
+      { "name": "answer", "type": "text", "label": "Answer", "hint": "A short model answer" }
+    ] },
+    { "name": "tips", "type": "list", "label": "Exam tips", "hint": "Short reminders for exam day, or empty" }
+  ],
+  "sample": {
+    "title": "Macro midterm study guide",
+    "subject": "ECON 102 · Macroeconomics",
+    "exam": "Dec 11, 2026",
+    "ready": "64",
+    "hours": "9",
+    "overview": "Chapters 5–9: measuring the economy, inflation, unemployment, and the basics of monetary policy.",
+    "topics": [
+      { "topic": "GDP", "confidence": "85", "points": ["C + I + G + (X − M)", "Real vs. nominal: adjust with the GDP deflator", "Excludes transfers and used goods"] },
+      { "topic": "Inflation", "confidence": "70", "points": ["CPI tracks a fixed basket", "Demand-pull vs. cost-push", "Hurts savers and fixed incomes"] },
+      { "topic": "Unemployment", "confidence": "60", "points": ["Frictional, structural, cyclical", "Natural rate excludes cyclical", "Discouraged workers aren't counted"] },
+      { "topic": "Monetary policy", "confidence": "40", "points": ["Open market operations are the main tool", "Lower rates raise borrowing and spending", "Money multiplier = 1 ÷ reserve ratio"] }
+    ],
+    "terms": [
+      { "term": "GDP deflator", "definition": "Nominal GDP divided by real GDP, times 100; a broad measure of price levels." },
+      { "term": "Stagflation", "definition": "High inflation together with high unemployment and slow growth." },
+      { "term": "Natural rate of unemployment", "definition": "Unemployment when the economy is at full employment: frictional plus structural." },
+      { "term": "Open market operations", "definition": "The central bank buying or selling government bonds to change the money supply." },
+      { "term": "Real interest rate", "definition": "The nominal interest rate minus the inflation rate." },
+      { "term": "Fiscal policy", "definition": "Government use of spending and taxes to influence the economy." }
+    ],
+    "questions": [
+      { "question": "Nominal GDP is $22T and real GDP is $20T. What is the GDP deflator?", "answer": "22 ÷ 20 × 100 = 110, so prices are 10% higher than in the base year." },
+      { "question": "Why doesn't the unemployment rate count discouraged workers?", "answer": "They've stopped looking for work, so they aren't in the labour force. This can make the rate look better than conditions really are." },
+      { "question": "What happens to the money supply when the central bank buys bonds?", "answer": "It rises. The bank pays for the bonds with new reserves, which banks can lend out, multiplied through the banking system." }
+    ],
+    "tips": ["Show the formula before the numbers for partial credit.", "Bring a calculator and a spare pencil.", "Skip and come back to the essay question."]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short">
+  <div class="inner">
+    <p class="hn-eyebrow">{{subject}}</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#overview}}<p class="hn-lede">{{overview}}</p>{{/overview}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))">
+      {{#exam}}<div class="hn-card hn-stat" style="min-width:0;padding:22px;background:var(--hn-accent);color:var(--hn-accent-ink);border:0"><span class="label" style="color:inherit;opacity:.75">Exam in</span><span class="value"><b data-countdown="{{exam}}">—</b><small style="font-size:.4em;opacity:.75"> days</small></span><span class="note" style="color:inherit;opacity:.8">{{exam}}</span></div>{{/exam}}
+      {{#ready}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring" data-value="{{ready}}" style="--size:86px"><b>{{ready}}%</b></div><div class="hn-stat"><span class="label">Ready</span><span class="note">Overall</span></div></div>{{/ready}}
+      {{#hours}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Hours studied</span><span class="value">{{hours}}h</span></div>{{/hours}}
+    </div>
+  </section>
+
+  {{?topics}}
+  <section class="hn-section" data-nav="Topics">
+    <div class="hn-card" style="min-width:0;padding:26px">
+      <div class="hn-tile-head"><h3>Readiness by topic</h3><span>Tap a topic for key points</span></div>
+      <div class="hn-rings">{{#topics}}<figure data-open="topic-{{@n}}"><div class="hn-ring" data-value="{{confidence}}"><b>{{confidence}}%</b></div><figcaption>{{topic}}</figcaption></figure>{{/topics}}</div>
+    </div>
+    {{#topics}}
+    <dialog class="hn-modal" id="topic-{{@n}}">
+      <header><h3>{{topic}}</h3></header>
+      <div class="body">
+        <div class="hn-bar" style="margin-bottom:16px"><div class="row"><span>Confidence</span><strong>{{confidence}}%</strong></div><div class="track"><div class="fill" data-value="{{confidence}}"></div></div></div>
+        <ul class="hn-bullets">{{#points}}<li>{{.}}</li>{{/points}}</ul>
+      </div>
+    </dialog>
+    {{/topics}}
+  </section>
+  {{/topics}}
+
+  <div class="hn-bento">
+    {{?questions}}
+    <section class="hn-card w3" data-nav="Practice" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Practice questions</h3><span>Try first, then open</span></div>
+      {{#questions}}<details class="hn-collapse"><summary><span style="flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--hn-accent-soft);color:var(--hn-accent);font-size:13px">{{@n}}</span><span style="flex:1">{{question}}</span></summary><div class="body"><div style="padding:12px 14px;border-radius:calc(var(--hn-radius) * .7);background:var(--hn-surface-2)">{{answer}}</div></div></details>{{/questions}}
+    </section>
+    {{/questions}}
+    {{?terms}}
+    <section class="hn-card w3" data-nav="Key terms" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>Key terms</h3><span>Open to check yourself</span></div>
+      {{#terms}}<details class="hn-collapse"><summary><span style="flex:1;color:var(--hn-accent)">{{term}}</span></summary><div class="body">{{definition}}</div></details>{{/terms}}
+    </section>
+    {{/terms}}
+    {{?tips}}
+    <section class="hn-card soft w6" style="min-width:0;padding:24px">
+      <div class="hn-tile-head"><h3>On exam day</h3></div>
+      <div class="hn-grid three">{{#tips}}<div style="display:flex;gap:10px"><span style="color:var(--hn-accent);font-weight:800">✓</span><span>{{.}}</span></div>{{/tips}}</div>
+    </section>
+    {{/tips}}
+  </div>
+</main>
+</body>
+</html>

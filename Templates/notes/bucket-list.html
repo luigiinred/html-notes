@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="tags" content="bucket list">
+<!-- htmlnotes:style -->
+<script type="application/json" id="htmlnotes-template">
+{
+  "id": "bucket-list",
+  "title": "Bucket List",
+  "category": "Personal",
+  "symbol": "mountain.2",
+  "theme": "coastal",
+  "description": "Big and small things to do someday, grouped by kind, with where and what's already done.",
+  "fields": [
+    { "name": "title", "type": "string", "label": "Title", "hint": "Like Before I'm 40" },
+    { "name": "tagline", "type": "text", "label": "Tagline", "hint": "One sentence about the list" },
+    { "name": "photo", "type": "image", "label": "Cover photo", "hint": "A place that inspires you, or empty" },
+    { "name": "total", "type": "string", "label": "Total dreams", "hint": "How many are on the list, like 22" },
+    { "name": "completed", "type": "string", "label": "Done so far", "hint": "How many are done, like 4" },
+    { "name": "deadline", "type": "string", "label": "Deadline", "hint": "When you want them done, like 2031-06-01, or empty" },
+    { "name": "next", "type": "string", "label": "Up next", "hint": "The one you'll plan next, or empty" },
+    { "name": "dreams", "type": "items", "label": "Dreams", "fields": [
+      { "name": "dream", "type": "string", "label": "Dream", "hint": "Short, like See the northern lights" },
+      { "name": "category", "type": "string", "label": "Kind", "hint": "Like Travel, Adventure, Skill or Food" },
+      { "name": "where", "type": "string", "label": "Where", "hint": "A place, or empty" },
+      { "name": "note", "type": "string", "label": "Note", "hint": "One sentence on why or how, or empty" },
+      { "name": "done", "type": "string", "label": "Done", "hint": "yes if already done, otherwise empty" }
+    ] }
+  ],
+  "sample": {
+    "title": "Before I'm 40",
+    "tagline": "Twenty-two things, some huge, some tiny, all worth the effort. Four down.",
+    "photo": "",
+    "total": "22",
+    "completed": "4",
+    "deadline": "2031-06-01",
+    "next": "Swim with whale sharks in Ningaloo, planned for next April",
+    "dreams": [
+      { "dream": "See the northern lights", "category": "Travel", "where": "Tromsø, Norway", "note": "Go in February, stay three nights to beat the clouds.", "done": "yes" },
+      { "dream": "Swim with whale sharks", "category": "Adventure", "where": "Ningaloo Reef, Australia", "note": "Season is March to July.", "done": "" },
+      { "dream": "Learn to throw a pot on the wheel", "category": "Skill", "where": "Clayhouse Studio", "note": "Ten-week evening course.", "done": "yes" },
+      { "dream": "Walk the Camino Portugués", "category": "Adventure", "where": "Porto to Santiago", "note": "About 260 km, two weeks.", "done": "" },
+      { "dream": "Eat at a night market in Taipei", "category": "Food", "where": "Raohe Street, Taipei", "note": "Pepper buns first.", "done": "" },
+      { "dream": "Run a marathon", "category": "Challenge", "where": "Berlin", "note": "Flat and fast; apply for the ballot in October.", "done": "" },
+      { "dream": "Sleep under the stars in the desert", "category": "Travel", "where": "Wadi Rum, Jordan", "note": "", "done": "yes" },
+      { "dream": "Write and bind a small book of poems", "category": "Creative", "where": "", "note": "Twelve poems, hand-stitched, gifts for family.", "done": "" },
+      { "dream": "Learn to sail", "category": "Skill", "where": "Lake Garda", "note": "Get the day skipper certificate.", "done": "yes" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+<header class="hn-masthead short{{?photo}} photo{{/photo}}">
+  {{?photo}}<img class="hn-masthead-img" src="{{photo}}" alt="">{{/photo}}
+  <div class="inner">
+    <p class="hn-eyebrow">Bucket list</p>
+    <h1 class="hn-title">{{title}}</h1>
+    {{#tagline}}<p class="hn-lede">{{tagline}}</p>{{/tagline}}
+  </div>
+</header>
+
+<main class="hn-page">
+  <section class="hn-section" style="margin-top:0">
+    <div class="hn-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))">
+      {{#total}}<div class="hn-card" style="min-width:0;padding:18px 22px;display:flex;align-items:center;gap:16px"><div class="hn-ring good" data-value="{{completed}}/{{total}}" style="--size:88px"><b>{{completed}}</b><small>of {{total}}</small></div><div class="hn-stat"><span class="label">Done</span><span class="note">Dreams ticked off</span></div></div>{{/total}}
+      {{#deadline}}<div class="hn-card hn-stat" style="min-width:0;padding:22px"><span class="label">Days to go</span><span class="value"><b data-countdown="{{deadline}}">—</b></span><span class="note">Until {{deadline}}</span></div>{{/deadline}}
+      {{#next}}<div class="hn-card hn-stat" style="min-width:0;padding:22px;background:var(--hn-accent);color:var(--hn-accent-ink);border:0"><span class="label" style="color:inherit;opacity:.75">Up next</span><span style="font-family:var(--hn-font-display);font-weight:var(--hn-display-weight);font-size:1.4em;line-height:1.2">{{next}}</span></div>{{/next}}
+    </div>
+  </section>
+
+  {{?dreams}}
+  <section class="hn-section" data-nav="Board">
+    <div class="hn-tile-head"><h3 style="font-size:1.3em;font-family:var(--hn-font-display)">The board</h3><span>Tap a card for details</span></div>
+    <div class="hn-kanban" style="grid-auto-columns:minmax(min(280px,85vw),1fr)">
+      <div class="hn-column">
+        <h3>Someday</h3>
+        {{#dreams}}{{^done}}<article class="hn-ticket" data-open="dream-{{@n}}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="hn-tag">{{category}}</span><span class="hn-muted" style="font-size:12px">№ {{@n}}</span></div><div class="t" style="margin-top:8px;font-family:var(--hn-font-display);font-size:1.15em">{{dream}}</div>{{#where}}<div class="d">⌖ {{where}}</div>{{/where}}</article>{{/done}}{{/dreams}}
+      </div>
+      <div class="hn-column">
+        <h3>Done ✓</h3>
+        {{#dreams}}{{?done}}<article class="hn-ticket" data-open="dream-{{@n}}" style="background:var(--hn-accent-soft);border-color:transparent"><div style="display:flex;justify-content:space-between;gap:8px"><span class="hn-tag good">{{category}}</span><span class="hn-muted" style="font-size:12px">№ {{@n}}</span></div><div class="t" style="margin-top:8px;font-family:var(--hn-font-display);font-size:1.15em">{{dream}}</div>{{#where}}<div class="d">⌖ {{where}}</div>{{/where}}</article>{{/done}}{{/dreams}}
+      </div>
+    </div>
+    {{#dreams}}
+    <dialog class="hn-modal" id="dream-{{@n}}">
+      <header><h3>{{dream}}</h3></header>
+      <div class="body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><span class="hn-tag">{{category}}</span>{{?done}}<span class="hn-tag good">Done</span>{{/done}}{{^done}}<span class="hn-tag muted">Someday</span>{{/done}}</div>
+        {{#where}}<p style="margin:0 0 8px;font-weight:600;color:var(--hn-accent)">⌖ {{where}}</p>{{/where}}
+        {{#note}}<p style="margin:0">{{note}}</p>{{/note}}
+      </div>
+    </dialog>
+    {{/dreams}}
+  </section>
+  {{/dreams}}
+</main>
+</body>
+</html>

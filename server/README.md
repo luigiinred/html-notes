@@ -57,6 +57,10 @@ curl -X PUT --data-binary @dashboard.html -H "Authorization: Bearer $NOTES_TOKEN
 | `read_note` | A note's source, title, tags, and hash. |
 | `write_note` | Creates or replaces a note. Pass `expected_hash` from `read_note` so it won't overwrite edits from another device. |
 | `delete_note` | Moves a note to the server's trash. |
+| `list_comments` | Comment threads on a note, or every open thread in the library. |
+| `add_comment` | Starts a thread on a quoted passage of a note. |
+| `reply_to_comment` | Replies in a thread. |
+| `resolve_comment` | Resolves or reopens a thread. |
 
 Add it to Claude Code:
 
