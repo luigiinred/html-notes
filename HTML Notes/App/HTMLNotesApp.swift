@@ -38,7 +38,7 @@ struct HTMLNotesApp: App {
                     .keyboardShortcut("k")
                 Button(model.showAgent ? "Hide Agent" : "Show Agent") { model.showAgent.toggle() }
                     .keyboardShortcut("a", modifiers: [.command, .option])
-                Button("Refresh Library") { Task { await model.library.refresh() } }
+                Button("Refresh and Sync") { Task { await model.refreshNow() } }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
                 #if os(macOS)
                 Button("Show Library in Finder") { Platform.reveal(model.location.url) }

@@ -91,6 +91,7 @@ struct NoteListView: View {
             }
         }
         .navigationTitle(model.library.title(for: scope))
+        .refreshable { await model.refreshNow() }
         #if os(iOS)
         .modifier(ListSearch(query: $query, focused: $searchFocused, compact: sizeClass == .compact))
         #endif

@@ -73,6 +73,14 @@ final class AppModel {
         }
     }
 
+    /// Pull to refresh: rescans the folder, which also asks iCloud for missing files, then syncs with the server.
+    func refreshNow() async {
+        await library.refresh()
+        await sync.sync(library, force: true)
+        await library.refresh()
+        widgets.schedule(from: library)
+    }
+
     func stopWatching() {
         pollTask?.cancel()
         pollTask = nil
