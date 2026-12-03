@@ -138,6 +138,9 @@ struct AgentPanel: View {
                 .font(.body)
                 .lineLimit(1...8)
                 .padding(.vertical, 6)
+                #if os(iOS)
+                .padding(.horizontal, 6)
+                #endif
                 .focused($focused)
                 .onSubmit { send(draft) }
             HStack(spacing: 10) {
@@ -204,8 +207,9 @@ struct AgentPanel: View {
             }
         }
         #if os(iOS)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 22)
+        .padding(.top, 20)
+        .padding(.bottom, 16)
         .background(.primary.opacity(0.05), in: Self.composerShape)
         .overlay(Self.composerShape.stroke(.primary.opacity(0.1)))
         .padding(8)

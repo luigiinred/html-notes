@@ -55,7 +55,7 @@ struct RootView: View {
                 .presentationDetents([.medium, .large])
         }
         .overlay(alignment: .bottomTrailing) {
-            if !model.showAgent, !floatingAgent || model.selectedNotePath != nil {
+            if !model.showAgent, !model.isSearchingList {
                 AgentFloatingButton()
                     .padding(.trailing, 20)
                     .padding(.bottom, 8)

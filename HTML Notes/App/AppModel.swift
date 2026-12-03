@@ -10,6 +10,7 @@ final class AppModel {
     let agent = AgentChat()
     private let widgets = WidgetPublisher()
     var showAgent = false
+    var isSearchingList = false
     var columns: NavigationSplitViewVisibility = .all
     private(set) var library: Library
     var sidebarSelection: SidebarItem? = .all

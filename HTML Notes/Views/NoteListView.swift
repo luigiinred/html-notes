@@ -91,8 +91,8 @@ struct NoteListView: View {
             }
         }
         .navigationTitle(model.library.title(for: scope))
-        #if !os(macOS)
-        .searchable(text: $query, prompt: "Search")
+        #if os(iOS)
+        .modifier(ListSearch(query: $query, focused: $searchFocused, compact: sizeClass == .compact))
         #endif
         .toolbar { toolbar }
         .fileImporter(isPresented: $importing, allowedContentTypes: NoteKind.importableTypes, allowsMultipleSelection: true) { result in
@@ -168,11 +168,6 @@ struct NoteListView: View {
         #if !os(macOS)
         ToolbarItem(placement: .secondaryAction) {
             Button("Quick Open", systemImage: "command") { model.showQuickOpen = true }
-        }
-        DefaultToolbarItem(kind: .search, placement: .bottomBar)
-        if sizeClass == .compact {
-            ToolbarSpacer(.fixed, placement: .bottomBar)
-            ToolbarItem(placement: .bottomBar) { AgentButton() }
         }
         #endif
     }
@@ -276,3 +271,50 @@ struct NoteActionsMenu: View {
         }
     }
 }
+
+#if os(iOS)
+/// On iPhone the search bar sits at the bottom, leaving room on its right for the floating agent button.
+private struct ListSearch: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Binding var query: String
+    var focused: FocusState<Bool>.Binding
+    let compact: Bool
+
+    func body(content: Content) -> some View {
+        if compact {
+            content
+                .safeAreaInset(edge: .bottom, spacing: 0) { bar }
+                .onChange(of: focused.wrappedValue) { _, isFocused in
+                    withAnimation(.snappy) { model.isSearchingList = isFocused }
+                }
+                .onDisappear { model.isSearchingList = false }
+        } else {
+            content.searchable(text: $query, prompt: "Search")
+        }
+    }
+
+    private var bar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("Search", text: $query)
+                .focused(focused)
+                .submitLabel(.search)
+            if !query.isEmpty || focused.wrappedValue {
+                Button("Cancel", systemImage: "xmark.circle.fill") {
+                    query = ""
+                    focused.wrappedValue = false
+                }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 18)
+        .frame(height: 56)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .padding(.leading, 20)
+        .padding(.trailing, model.isSearchingList ? 20 : 20 + 56 + 12)
+        .padding(.bottom, 8)
+    }
+}
+#endif
