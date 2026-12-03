@@ -167,18 +167,22 @@ struct CreateNoteIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<NoteEntity> & ProvidesDialog {
         let library = model.library.loadedForIntents()
+        let note = try Self.create(title: title, text: text, format: format, folder: folder, in: library)
+        return .result(value: library.entity(for: note), dialog: "Created “\(note.title)” in HTML Notes.")
+    }
+
+    @MainActor
+    static func create(title: String, text: String?, format: NoteFormat, folder: String?, in library: Library) throws -> Note {
         let body = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let folderPath = (folder ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
-        guard !folderPath.contains("..") else { throw NoteIntentError.badFolder }
-        let note: Note
+        let folderPath = try cleanFolder(folder)
+        try ensureFolder(folderPath, in: library)
         switch format {
         case .markdown:
             let content = "# \(title)\n\n" + (body.isEmpty ? "" : body + "\n")
-            note = try library.createNote(kind: .markdown, title: title, in: folderPath, content: content)
+            return try library.createNote(kind: .markdown, title: title, in: folderPath, content: content)
         case .html:
-            note = try library.createNote(kind: .html, title: title, in: folderPath, content: Self.page(title: title, body: body))
+            return try library.createNote(kind: .html, title: title, in: folderPath, content: page(title: title, body: body))
         }
-        return .result(value: library.entity(for: note), dialog: "Created “\(note.title)” in HTML Notes.")
     }
 
     static func page(title: String, body: String) -> String {

@@ -1,14 +1,14 @@
 import AppIntents
 import Foundation
 
-private func cleanFolder(_ raw: String?) throws -> String {
+func cleanFolder(_ raw: String?) throws -> String {
     let path = (raw ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
     guard !path.split(separator: "/").contains("..") else { throw NoteIntentError.badFolder }
     return path
 }
 
 @MainActor
-private func ensureFolder(_ path: String, in library: Library) throws {
+func ensureFolder(_ path: String, in library: Library) throws {
     guard !path.isEmpty, !library.folders.contains(path) else { return }
     var parent = ""
     for part in path.split(separator: "/").map(String.init) {
@@ -97,12 +97,17 @@ struct MoveNoteIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<NoteEntity> & ProvidesDialog {
         let library = model.library.loadedForIntents()
-        guard library.note(at: note.id) != nil else { throw NoteIntentError.missing }
+        let moved = try Self.move(note.id, to: folder, in: library)
+        if model.selectedNotePath == note.id { model.selectedNotePath = moved.path }
+        return .result(value: library.entity(for: moved), dialog: "Moved “\(moved.title)” to \(moved.folder.isEmpty ? "the top level" : moved.folder).")
+    }
+
+    @MainActor
+    static func move(_ path: String, to folder: String?, in library: Library) throws -> Note {
+        guard library.note(at: path) != nil else { throw NoteIntentError.missing }
         let target = try cleanFolder(folder)
         try ensureFolder(target, in: library)
-        let moved = try library.move(note.id, toFolder: target)
-        if model.selectedNotePath == note.id { model.selectedNotePath = moved.path }
-        return .result(value: library.entity(for: moved), dialog: "Moved “\(moved.title)” to \(target.isEmpty ? "the top level" : target).")
+        return try library.move(path, toFolder: target)
     }
 }
 
