@@ -5,7 +5,6 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @Namespace private var agentZoom
     private var floatingAgent: Bool { sizeClass == .compact }
     #else
     private let floatingAgent = false
@@ -54,12 +53,10 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { model.showAgent && floatingAgent }, set: { model.showAgent = $0 })) {
             AgentPanel()
                 .presentationDetents([.medium, .large])
-                .navigationTransition(.zoom(sourceID: "agent", in: agentZoom))
         }
         .overlay(alignment: .bottomTrailing) {
             if !model.showAgent, !floatingAgent || model.selectedNotePath != nil {
                 AgentFloatingButton()
-                    .matchedTransitionSource(id: "agent", in: agentZoom)
                     .padding(.trailing, 20)
                     .padding(.bottom, 8)
                     .transition(.scale.combined(with: .opacity))
