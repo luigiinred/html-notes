@@ -78,7 +78,7 @@ struct NoteListView: View {
                     } description: {
                         Text("Create a note, or drop HTML, Markdown, or text files here.")
                     } actions: {
-                        Button("New Note") { model.createNote(.markdown) }
+                        Button("New Note") { model.createNote(.html) }
                             .buttonStyle(.glassProminent)
                     }
                 } else {
@@ -144,15 +144,15 @@ struct NoteListView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
             Menu {
+                Button("HTML Page", systemImage: NoteKind.html.symbol) { model.createNote(.html) }
                 Button("Markdown Note", systemImage: NoteKind.markdown.symbol) { model.createNote(.markdown) }
-                Button("HTML Note", systemImage: NoteKind.html.symbol) { model.createNote(.html) }
                 Button("From Template…", systemImage: "square.grid.2x2") { model.showTemplates = true }
                 Divider()
                 Button("Import Files…", systemImage: "square.and.arrow.down") { importing = true }
             } label: {
                 Label("New Note", systemImage: "square.and.pencil")
             } primaryAction: {
-                model.createNote(.markdown)
+                model.createNote(.html)
             }
         }
         ToolbarItem(placement: .secondaryAction) {

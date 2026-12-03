@@ -75,7 +75,12 @@ struct NoteDetailView: View {
                 load()
                 if let initialMode { mode = initialMode } else if note.kind == .markdown { mode = .edit }
                 if model.editRequestPath == note.path {
-                    mode = note.kind == .markdown || sizeClass == .compact ? .edit : .split
+                    if note.kind == .html {
+                        mode = .preview
+                        pageEditing = true
+                    } else {
+                        mode = .edit
+                    }
                     model.editRequestPath = nil
                     if note.kind == .markdown { markdownFocus = MarkdownTitle.split(text).title.isEmpty ? .title : .body }
                 }

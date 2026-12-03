@@ -129,9 +129,19 @@ struct ReadNoteIntent: AppIntent {
     }
 }
 
+enum NoteFormat: String, AppEnum {
+    case markdown, html
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Note Format"
+    static let caseDisplayRepresentations: [NoteFormat: DisplayRepresentation] = [
+        .markdown: "Markdown",
+        .html: "HTML page",
+    ]
+}
+
 struct CreateNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Create Note"
-    static let description = IntentDescription("Creates a Markdown note.")
+    static let description = IntentDescription("Creates a note in HTML Notes: Markdown text, or an HTML page such as a dashboard, plan or today view. For HTML, Text can be a full HTML document or a fragment for the page body.")
 
     @Parameter(title: "Title", requestValueDialog: "What should the note be called?")
     var title: String
@@ -139,13 +149,16 @@ struct CreateNoteIntent: AppIntent {
     @Parameter(title: "Text", inputOptions: .init(multiline: true))
     var text: String?
 
+    @Parameter(title: "Format", default: .html)
+    var format: NoteFormat
+
     @Parameter(title: "Folder", description: "A folder path in the library. Leave empty for the top level.")
     var folder: String?
 
     @Dependency private var model: AppModel
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Create a note called \(\.$title)") {
+        Summary("Create \(\.$format) note called \(\.$title)") {
             \.$text
             \.$folder
         }
@@ -155,11 +168,24 @@ struct CreateNoteIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<NoteEntity> & ProvidesDialog {
         let library = model.library.loadedForIntents()
         let body = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let content = "# \(title)\n\n" + (body.isEmpty ? "" : body + "\n")
         let folderPath = (folder ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
         guard !folderPath.contains("..") else { throw NoteIntentError.badFolder }
-        let note = try library.createNote(kind: .markdown, title: title, in: folderPath, content: content)
-        return .result(value: library.entity(for: note), dialog: "Created “\(note.title)”.")
+        let note: Note
+        switch format {
+        case .markdown:
+            let content = "# \(title)\n\n" + (body.isEmpty ? "" : body + "\n")
+            note = try library.createNote(kind: .markdown, title: title, in: folderPath, content: content)
+        case .html:
+            note = try library.createNote(kind: .html, title: title, in: folderPath, content: Self.page(title: title, body: body))
+        }
+        return .result(value: library.entity(for: note), dialog: "Created “\(note.title)” in HTML Notes.")
+    }
+
+    static func page(title: String, body: String) -> String {
+        let lowered = body.lowercased()
+        if lowered.contains("<html") || lowered.contains("<body") { return body }
+        let blank = Library.template(for: .html, title: title)
+        return body.isEmpty ? blank : TemplateCatalog.insert(body + "\n", beforeClosing: "body", in: blank)
     }
 }
 
@@ -247,7 +273,7 @@ struct HTMLNotesShortcuts: AppShortcutsProvider {
         )
         AppShortcut(
             intent: CreateNoteIntent(),
-            phrases: ["New \(.applicationName) note", "Create a note in \(.applicationName)", "Make a note in \(.applicationName)"],
+            phrases: ["New \(.applicationName) note", "Create a note in \(.applicationName)", "Make a note in \(.applicationName)", "Make a \(\.$format) note in \(.applicationName)", "Create a page in \(.applicationName)"],
             shortTitle: "New Note",
             systemImageName: "square.and.pencil"
         )

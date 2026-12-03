@@ -6,7 +6,7 @@ A library is a plain folder. Anything that can edit files can edit notes; the ap
 
 | Choice | Folder |
 |---|---|
-| Default, iCloud available | The app's iCloud Drive container, `Documents/` |
+| Default, iCloud available | The app's iCloud Drive container `iCloud.com.luigiinred.htmlnotes`, shown in iCloud Drive as **HTML Notes**. Needs a signed build (`Config/Local.xcconfig`) |
 | Default, no iCloud | `~/Documents/HTML Notes` on Mac (the app's display name), the app's Documents on iOS |
 | Chosen folder | Any folder, including iCloud Drive, Dropbox, Google Drive, OneDrive or Box, kept with a security-scoped bookmark |
 

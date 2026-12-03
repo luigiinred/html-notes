@@ -18,9 +18,9 @@ struct HTMLNotesApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Markdown Note") { model.createNote(.markdown) }
+                Button("New HTML Page") { model.createNote(.html) }
                     .keyboardShortcut("n")
-                Button("New HTML Note") { model.createNote(.html) }
+                Button("New Markdown Note") { model.createNote(.markdown) }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
                 Button("New from Template…") { model.showTemplates = true }
                     .keyboardShortcut("n", modifiers: [.command, .option])

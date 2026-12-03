@@ -47,6 +47,11 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.luigiinred.htmlnotes
             CFBundleURLSchemes: [htmlnotes]
+        NSUbiquitousContainers:
+          iCloud.com.luigiinred.htmlnotes:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: "HTML Notes"
+            NSUbiquitousContainerSupportedFolderLevels: Any
     settings:
       base:
         PRODUCT_NAME: "HTML Notes"

@@ -4,6 +4,7 @@ import SwiftUI
 struct AgentPanel: View {
     @Environment(AppModel.self) private var model
     @State private var draft = ""
+    @State private var detachedPath: String?
     @FocusState private var focused: Bool
     @AppStorage("settingsPane") private var settingsPane = SettingsPane.library
     #if os(macOS)
@@ -12,6 +13,7 @@ struct AgentPanel: View {
 
     private var agent: AgentChat { model.agent }
     private var note: Note? { model.selectedNotePath.flatMap(model.library.note(at:)) }
+    private var attached: Note? { note.flatMap { $0.path == detachedPath ? nil : $0 } }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -124,14 +126,22 @@ struct AgentPanel: View {
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let note {
-                Label(note.title, systemImage: note.kind.symbol)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(.primary.opacity(0.07), in: .capsule)
+            if let attached {
+                HStack(spacing: 4) {
+                    Label(attached.title, systemImage: attached.kind.symbol)
+                        .lineLimit(1)
+                    Button("Remove", systemImage: "xmark") { detachedPath = attached.path }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .imageScale(.small)
+                        .help("Don't send this note with your message")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 8)
+                .padding(.trailing, 6)
+                .padding(.vertical, 4)
+                .background(.primary.opacity(0.07), in: .capsule)
             }
             TextField("Ask anything…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
@@ -143,9 +153,21 @@ struct AgentPanel: View {
                 #endif
                 .focused($focused)
                 .onSubmit { send(draft) }
+                #if os(iOS)
+                .submitLabel(.send)
+                .onChange(of: draft) { old, new in
+                    if new.count == old.count + 1, new.hasSuffix("\n") {
+                        draft = String(new.dropLast())
+                        send(draft)
+                    }
+                }
+                #endif
             HStack(spacing: 10) {
                 Menu {
                     Button("New Chat", systemImage: "square.and.pencil") { agent.reset() }
+                    if let note, attached == nil {
+                        Button("Attach “\(note.title)”", systemImage: "paperclip") { detachedPath = nil }
+                    }
                     Divider()
                     Button("Agent Settings…", systemImage: "gearshape") { openSettings(.agent) }
                     Button("Memory…", systemImage: "brain.head.profile") { openSettings(.memory) }
@@ -223,7 +245,7 @@ struct AgentPanel: View {
 
     private func send(_ text: String) {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        agent.send(text, about: note, library: model.library)
+        agent.send(text, about: attached, library: model.library)
         draft = ""
     }
 }

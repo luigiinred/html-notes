@@ -139,9 +139,12 @@ final class AgentChat {
         engine = saved.flatMap { Self.availableEngines.contains($0) ? $0 : nil } ?? Self.preferredEngine
     }
 
+    static var isSandboxed: Bool { ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil }
+
     static var availableEngines: [Engine] {
         #if os(macOS)
-        Engine.allCases
+        // Sandboxed builds can't launch command-line agents.
+        isSandboxed ? [.appleIntelligence, .claudeAPI, .openAICompatible] : Engine.allCases
         #else
         [.appleIntelligence, .claudeAPI, .openAICompatible]
         #endif
@@ -149,7 +152,7 @@ final class AgentChat {
 
     private static var preferredEngine: Engine {
         #if os(macOS)
-        if CLITools.find("claude") != nil { return .claudeCode }
+        if !isSandboxed, CLITools.find("claude") != nil { return .claudeCode }
         #endif
         return OnDeviceAgent.unavailableReason == nil ? .appleIntelligence : .claudeAPI
     }

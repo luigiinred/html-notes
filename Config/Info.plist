@@ -36,6 +36,18 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>HTML Notes connects to your own sync server on the local network.</string>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.com.luigiinred.htmlnotes</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>HTML Notes</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>Any</string>
+		</dict>
+	</dict>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>com.luigiinred.htmlnotes.viewNote</string>

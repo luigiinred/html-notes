@@ -55,6 +55,7 @@
 		61C88F989B296EA56E20BB2B /* PageEdit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7956DF2A2DD43FD1DC7830E4 /* PageEdit.swift */; };
 		69AEE74A475C740ECF89F93B /* ScreenSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0E5E6CFC9B4ADD98DA6562 /* ScreenSnapshotTests.swift */; };
 		6BE9D6169D2F40DB14A75C1A /* Comments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C51FD6A4CCEF678E2E8339 /* Comments.swift */; };
+		6CAF4D5452951579321B00B5 /* CreateNoteIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 323ADE5269B5C412F949FCF9 /* CreateNoteIntentTests.swift */; };
 		6D13D663680C5452BBBA8772 /* LibraryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E315E904924F0A954A16B1E /* LibraryTests.swift */; };
 		7B4C1FB731EC6A987D6E252F /* library.mac-light.png in Resources */ = {isa = PBXBuildFile; fileRef = 21F0D7465875A84126206D05 /* library.mac-light.png */; };
 		7D332F83190D4936EA7434A9 /* SubpageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D24382F9605BA93BF0F55D /* SubpageTests.swift */; };
@@ -65,6 +66,7 @@
 		88A636C712BBC2458BB54E52 /* WidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D775D171F6D6C1B5A939EB95 /* WidgetState.swift */; };
 		88EDA638DE83AB6281963312 /* TemplateFiller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A38C8F8AD00E8C39C977534 /* TemplateFiller.swift */; };
 		8A53861BC025625B53142558 /* library.iPad-light.png in Resources */ = {isa = PBXBuildFile; fileRef = 9C13438C83BC4EF073100897 /* library.iPad-light.png */; };
+		8B4A0216F2C012F3E44ECD23 /* LibraryIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 169E7AB53154EFD886F7F543 /* LibraryIntents.swift */; };
 		8C5FC7ECAC66B0F2F9E5B04B /* NoteListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999464E0562544629C8DAF5E /* NoteListView.swift */; };
 		931D6AD614332DA9B37FFC9D /* noteList.mac-light.png in Resources */ = {isa = PBXBuildFile; fileRef = A2EB38343BEDE27867802ECF /* noteList.mac-light.png */; };
 		96E797FAA2C59F1F10FE5964 /* NoteIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1182C7215B63B122ABD2656 /* NoteIntents.swift */; };
@@ -146,6 +148,7 @@
 		0C5A4E2A6392B746A2DC60EF /* Note.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Note.swift; sourceTree = "<group>"; };
 		14C1F2AA60049ACD08131C9E /* quickOpen.mac-dark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "quickOpen.mac-dark.png"; sourceTree = "<group>"; };
 		15427314D349C1D6F781D18F /* AgentRuntimes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRuntimes.swift; sourceTree = "<group>"; };
+		169E7AB53154EFD886F7F543 /* LibraryIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryIntents.swift; sourceTree = "<group>"; };
 		17AAACE3886A2C613FE0009C /* CommentBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentBridge.swift; sourceTree = "<group>"; };
 		18A7E3B28FA53FEE15E951DF /* emptyLibrary.light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = emptyLibrary.light.png; sourceTree = "<group>"; };
 		1A14A0F86F7401CAA9DD5933 /* slashMenu.light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = slashMenu.light.png; sourceTree = "<group>"; };
@@ -159,6 +162,7 @@
 		25C51FD6A4CCEF678E2E8339 /* Comments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comments.swift; sourceTree = "<group>"; };
 		27B351838A0B56911AB41EF1 /* HTMLNotes.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HTMLNotes.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		30CACB4CBA430AD3387B6714 /* emptyLibrary.mac-light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "emptyLibrary.mac-light.png"; sourceTree = "<group>"; };
+		323ADE5269B5C412F949FCF9 /* CreateNoteIntentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateNoteIntentTests.swift; sourceTree = "<group>"; };
 		3306F90204ED996DC076B467 /* htmlEditor.dark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = htmlEditor.dark.png; sourceTree = "<group>"; };
 		3390F9E092B6C9324BD83C29 /* quickOpen.mac-light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "quickOpen.mac-light.png"; sourceTree = "<group>"; };
 		3A441886A37D075A2964904B /* NoteParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteParserTests.swift; sourceTree = "<group>"; };
@@ -263,6 +267,7 @@
 			children = (
 				F30CB53882EA8E7992937D47 /* AgentTests.swift */,
 				5696C35CC38A6B77AF8AA06D /* CommentTests.swift */,
+				323ADE5269B5C412F949FCF9 /* CreateNoteIntentTests.swift */,
 				94A41107A25E7FB383468E3E /* HistoryTests.swift */,
 				3EEAEF159BD0A91146814345 /* IntentTests.swift */,
 				7E315E904924F0A954A16B1E /* LibraryTests.swift */,
@@ -375,6 +380,7 @@
 			children = (
 				C667B6FABB82BFD9CF63BFD8 /* AppModel.swift */,
 				BABCD477273D663F2F134215 /* HTMLNotesApp.swift */,
+				169E7AB53154EFD886F7F543 /* LibraryIntents.swift */,
 				C1182C7215B63B122ABD2656 /* NoteIntents.swift */,
 			);
 			path = App;
@@ -630,6 +636,7 @@
 				60F29B59D4CD6757B1B1B3D2 /* HTMLNotesApp.swift in Sources */,
 				41CC016C7926985C341CE40A /* HTMLWebView.swift in Sources */,
 				45995711B106F1150234A50D /* Library.swift in Sources */,
+				8B4A0216F2C012F3E44ECD23 /* LibraryIntents.swift in Sources */,
 				1EB2786C3FF4E91E19E87081 /* LibraryLocation.swift in Sources */,
 				3447FF0E75B1AAA26D19769C /* Markdown.swift in Sources */,
 				7F854BAFCAA7DACAA2002D26 /* MarkdownEditing.swift in Sources */,
@@ -682,6 +689,7 @@
 			files = (
 				A391EB1A39EA1A30DF1C0A2A /* AgentTests.swift in Sources */,
 				4167B0988D6CB2FE645DCA9B /* CommentTests.swift in Sources */,
+				6CAF4D5452951579321B00B5 /* CreateNoteIntentTests.swift in Sources */,
 				11181F77A206878D690821D3 /* HistoryTests.swift in Sources */,
 				00889CD21BB0E3F7633828BA /* IntentTests.swift in Sources */,
 				6D13D663680C5452BBBA8772 /* LibraryTests.swift in Sources */,

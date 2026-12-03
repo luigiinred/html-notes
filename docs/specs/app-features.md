@@ -12,7 +12,7 @@ One SwiftUI app for Mac, iPad and iPhone (macOS 26 and iOS 26 or later).
 
 | | HTML notes | Markdown notes |
 |---|---|---|
-| Default view | The page; **Edit Text** turns on editing in place | Rendered preview |
+| Default view | The page; **Edit Text** turns on editing in place. New notes are HTML pages and open with editing on | Editor: the first line is the title |
 | Source | Edit or Source and Page (More menu) | Editor with formatting bar |
 | Formatting | Snippets menu (in Source view) | Title, headings, lists, checklists, tables, bold, italic, highlight, links |
 | Blocks | 40+ snippets | `/` commands: callout, toggle, code, divider, diagram, date |
@@ -55,7 +55,13 @@ WidgetKit can't show web content, so the app renders each recent note in an offs
 
 ## Siri, Shortcuts and Spotlight
 
-App Intents: Search Notes, Read Note, Create Note, Append to Note, Open Note. Notes are indexed in Spotlight.
+Siri and Shortcuts can run the whole library:
+
+| Notes | Folders |
+|---|---|
+| Create Note (an HTML page by default, or Markdown), Create Subpage, Get Note Contents, Replace Note Contents, Add to Note, Rename, Move, Pin, Delete, Open, Search, List Notes | List Folders, Create Folder (creates each missing level), Rename Folder, Delete Folder |
+
+Deleting asks to confirm. Notes are indexed in Spotlight.
 
 ## Import
 

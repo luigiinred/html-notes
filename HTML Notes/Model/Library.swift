@@ -601,18 +601,16 @@ extension Library {
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>\(TextTools.escapeHTML(title))</title>
-            <meta name="tags" content="">
             <style>
               :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
               body { max-width: 860px; margin: 0 auto; padding: 32px; line-height: 1.5; }
+              p:empty { min-height: 1.5em; }
+              p:empty::before { content: "Start writing"; color: GrayText; }
             </style>
             </head>
             <body>
             <h1>\(TextTools.escapeHTML(title))</h1>
-            <p id="out"></p>
-            <script>
-              document.getElementById("out").textContent = "Rendered " + new Date().toLocaleString();
-            </script>
+            <p></p>
             </body>
             </html>
 
