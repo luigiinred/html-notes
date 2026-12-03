@@ -1,14 +1,15 @@
 import Foundation
 import Observation
 
-/// A folder of `.html`, `.md`, and `.txt` files. Folders on disk are the app's folders; tags,
+/// A folder of `.html` and Markdown (`.md`, `.txt`) files. Folders on disk are the app's folders; tags,
 /// pins, and collections live in `.htmlnotes/library.json` beside them, so the whole library
 /// syncs through whatever provider owns the folder.
 @MainActor
 @Observable
 final class Library {
-    static let metadataDirectory = ".htmlnotes"
-    static let metadataFile = "library.json"
+    nonisolated static let metadataDirectory = ".htmlnotes"
+    nonisolated static let metadataFile = "library.json"
+    nonisolated static let attachmentsFolder = "Attachments"
 
     let root: URL
     private(set) var files: [String: NoteFile] = [:]
@@ -352,6 +353,10 @@ extension Library {
             }
             if values?.isDirectory == true {
                 if values?.isPackage == true { continue }
+                if name == Library.attachmentsFolder {
+                    enumerator.skipDescendants()
+                    continue
+                }
                 folders.append(relativePath(of: url, root: root))
                 continue
             }
@@ -509,9 +514,25 @@ extension Library {
             """
         case .markdown:
             "# \(title)\n\n"
-        case .text:
-            ""
         }
+    }
+
+    /// Copies a file into an `Attachments` folder beside the note and returns its path relative to the note.
+    func addAttachment(from source: URL, for note: Note) throws -> String {
+        let scoped = source.startAccessingSecurityScopedResource()
+        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+        let folder = note.url.deletingLastPathComponent().appending(path: Library.attachmentsFolder, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = TextTools.sanitizedFileName(source.deletingPathExtension().lastPathComponent)
+        let ext = source.pathExtension
+        let destination = Library.uniqueURL(in: folder, base: name.isEmpty ? "Attachment" : name, ext: ext.isEmpty ? nil : ext)
+        var coordinationError: NSError?
+        var copyError: Error?
+        NSFileCoordinator().coordinate(readingItemAt: source, options: [], error: &coordinationError) { readable in
+            do { try FileManager.default.copyItem(at: readable, to: destination) } catch { copyError = error }
+        }
+        if let error = coordinationError ?? copyError { throw error }
+        return "\(Library.attachmentsFolder)/\(destination.lastPathComponent)"
     }
 
     /// Keeps a note's own title in step with a rename: the `<title>` of an HTML file, or a leading `# ` heading.
@@ -531,8 +552,6 @@ extension Library {
                   lines[index].trimmingCharacters(in: .whitespaces) == "# \(oldTitle)" else { return text }
             lines[index] = "# \(newTitle)"
             return lines.joined(separator: "\n")
-        case .text:
-            return text
         }
     }
 }

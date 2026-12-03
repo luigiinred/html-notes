@@ -3,3 +3,5 @@ build/
 DerivedData/
 *.xcuserstate
 xcuserdata/
+server/data/
+node_modules/

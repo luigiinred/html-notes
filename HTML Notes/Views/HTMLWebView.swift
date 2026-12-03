@@ -1,11 +1,18 @@
 import SwiftUI
 import WebKit
 
+extension EnvironmentValues {
+    /// Off in snapshot tests: offscreen renderers crash when a WKWebView finishes loading mid-capture.
+    @Entry var rendersWebContent = true
+}
+
 /// A full WebKit view: JavaScript, CDN scripts, canvas, and relative assets beside the file all work.
 struct HTMLWebView {
     enum Content: Equatable {
         case file(URL, readAccess: URL, version: Date)
         case html(String, baseURL: URL?)
+        /// Generated HTML written inside `readAccess`, so relative images beside the note load.
+        case rendered(String, folder: URL, readAccess: URL)
     }
 
     let content: Content
@@ -22,6 +29,17 @@ struct HTMLWebView {
                 webView.loadFileURL(url, allowingReadAccessTo: readAccess)
             case .html(let html, let baseURL):
                 webView.loadHTMLString(html, baseURL: baseURL)
+            case .rendered(let html, let folder, let readAccess):
+                let file = readAccess.appending(path: "\(Library.metadataDirectory)/preview.html")
+                let base = "<base href=\"\(folder.absoluteString.hasSuffix("/") ? folder.absoluteString : folder.absoluteString + "/")\">"
+                let page = html.replacingOccurrences(of: "<head>", with: "<head>" + base, options: [], range: html.range(of: "<head>"))
+                do {
+                    try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try Data(page.utf8).write(to: file, options: .atomic)
+                    webView.loadFileURL(file, allowingReadAccessTo: readAccess)
+                } catch {
+                    webView.loadHTMLString(html, baseURL: folder)
+                }
             }
         }
 
@@ -38,8 +56,14 @@ struct HTMLWebView {
 
         /// File-provider folders can refuse WebKit's read access; fall back to loading the source inline.
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            guard case .file(let url, _, _) = loaded, let html = Library.readText(url) else { return }
-            webView.loadHTMLString(html, baseURL: url.deletingLastPathComponent())
+            switch loaded {
+            case .file(let url, _, _):
+                if let html = Library.readText(url) { webView.loadHTMLString(html, baseURL: url.deletingLastPathComponent()) }
+            case .rendered(let html, let folder, _):
+                webView.loadHTMLString(html, baseURL: folder)
+            default:
+                break
+            }
         }
 
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {

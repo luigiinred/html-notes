@@ -15,12 +15,12 @@ struct HTMLNotesApp: App {
                     .keyboardShortcut("n")
                 Button("New HTML Note") { model.createNote(.html) }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
-                Button("New Text Note") { model.createNote(.text) }
-                    .keyboardShortcut("n", modifiers: [.command, .option])
             }
             CommandMenu("Go") {
                 Button("Quick Open…") { model.showQuickOpen.toggle() }
                     .keyboardShortcut("k")
+                Button(model.showAgent ? "Hide Agent" : "Show Agent") { model.showAgent.toggle() }
+                    .keyboardShortcut("a", modifiers: [.command, .option])
                 Button("Refresh Library") { Task { await model.library.refresh() } }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
                 #if os(macOS)

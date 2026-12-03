@@ -14,14 +14,27 @@ struct RootView: View {
             NoteListView()
                 .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 480)
         } detail: {
-            if let path = model.selectedNotePath, let note = model.library.note(at: path) {
-                NoteDetailView(note: note)
-                    .id(path)
-            } else {
-                ContentUnavailableView {
-                    Label("No Note Selected", systemImage: "doc.richtext")
-                } description: {
-                    Text("Pick a note, or press ⌘K to find one.")
+            Group {
+                if let path = model.selectedNotePath, let note = model.library.note(at: path) {
+                    NoteDetailView(note: note)
+                        .id(path)
+                } else {
+                    ContentUnavailableView {
+                        Label("No Note Selected", systemImage: "doc.richtext")
+                    } description: {
+                        Text("Pick a note, or press ⌘K to find one.")
+                    }
+                }
+            }
+            .inspector(isPresented: $model.showAgent) {
+                AgentPanel()
+                    .inspectorColumnWidth(min: 300, ideal: 380, max: 560)
+                    .presentationDetents([.medium, .large])
+            }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Agent", systemImage: "sparkles") { model.showAgent.toggle() }
+                        .help("Chat with an agent about this note (⌥⌘A)")
                 }
             }
         }

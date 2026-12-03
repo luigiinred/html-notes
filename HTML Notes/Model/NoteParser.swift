@@ -29,8 +29,6 @@ enum NoteParser {
                 tags: unique(tags),
                 plainText: markdownPlainText(body)
             )
-        case .text:
-            return Result(title: nil, tags: unique(hashtags(in: source)), plainText: clipped(TextTools.collapseWhitespace(source)))
         }
     }
 

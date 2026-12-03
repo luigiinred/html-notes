@@ -24,6 +24,12 @@ targets:
     supportedDestinations: [iOS, macOS]
     sources:
       - path: "HTML Notes"
+    info:
+      path: Config/Info.plist
+      properties:
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: "HTML Notes connects to your own sync server on the local network."
     settings:
       base:
         PRODUCT_NAME: "HTML Notes"

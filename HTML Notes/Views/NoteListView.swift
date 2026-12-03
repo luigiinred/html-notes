@@ -29,9 +29,10 @@ struct NoteListView: View {
                             .tag(note.path)
                             .draggable(note.path)
                             .contextMenu { NoteActionsMenu(note: note) }
-                            #if !os(macOS)
                             .swipeActions(edge: .trailing) {
                                 Button("Delete", systemImage: "trash", role: .destructive) { model.delete(note.path) }
+                                Menu("More", systemImage: "ellipsis.circle") { NoteActionsMenu(note: note) }
+                                    .tint(.gray)
                             }
                             .swipeActions(edge: .leading) {
                                 Button(note.pinned ? "Unpin" : "Pin", systemImage: note.pinned ? "pin.slash" : "pin") {
@@ -39,7 +40,6 @@ struct NoteListView: View {
                                 }
                                 .tint(.orange)
                             }
-                            #endif
                     }
                 }
             }
@@ -82,7 +82,6 @@ struct NoteListView: View {
             Menu {
                 Button("Markdown Note", systemImage: NoteKind.markdown.symbol) { model.createNote(.markdown) }
                 Button("HTML Note", systemImage: NoteKind.html.symbol) { model.createNote(.html) }
-                Button("Text Note", systemImage: NoteKind.text.symbol) { model.createNote(.text) }
                 Divider()
                 Button("Import Files…", systemImage: "square.and.arrow.down") { importing = true }
             } label: {

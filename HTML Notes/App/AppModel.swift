@@ -5,6 +5,9 @@ import Observation
 @Observable
 final class AppModel {
     let location: LibraryLocation
+    let sync = SyncService()
+    let agent = AgentChat()
+    var showAgent = false
     private(set) var library: Library
     var sidebarSelection: SidebarItem? = .all
     var selectedNotePath: String?
@@ -31,8 +34,9 @@ final class AppModel {
         pollTask?.cancel()
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
-                guard let library = self?.library else { return }
+                guard let self else { return }
                 await library.refresh()
+                await sync.sync(library)
                 try? await Task.sleep(for: .seconds(3))
             }
         }

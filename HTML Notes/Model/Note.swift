@@ -32,7 +32,7 @@ struct NoteCollection: Codable, Hashable, Identifiable, Sendable {
     var symbol = "square.stack.3d.up"
 }
 
-struct LibraryMetadata: Codable, Equatable, Sendable {
+struct LibraryMetadata: Codable, Hashable, Sendable {
     var version = 1
     var notes: [String: NoteMeta] = [:]
     var collections: [NoteCollection] = []

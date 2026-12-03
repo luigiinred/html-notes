@@ -111,7 +111,7 @@ func assertPageSnapshots<Page: View>(
 ) {
     guard isPinnedOSVersion() else { return }
     let content = inNavigationStack ? AnyView(NavigationStack { page }) : AnyView(page)
-    let root = AnyView(content.environment(model).scrollEdgeEffectHidden(true, for: .all))
+    let root = AnyView(content.environment(model).environment(\.rendersWebContent, false).scrollEdgeEffectHidden(true, for: .all))
 
     func snapshotName(_ parts: String?...) -> String {
         ([name] + parts).compactMap { $0 }.joined(separator: "-")

@@ -81,16 +81,16 @@ struct LibraryTests {
     }
 
     @Test func folderRenameRemapsMetadata() throws {
-        let note = try library.createNote(kind: .text, title: "Log", in: "Old")
+        let note = try library.createNote(kind: .markdown, title: "Log", in: "Old")
         library.togglePinned(note.path)
         let newPath = try library.renameFolder("Old", to: "New")
         #expect(newPath == "New")
-        #expect(library.note(at: "New/Log.txt")?.pinned == true)
+        #expect(library.note(at: "New/Log.md")?.pinned == true)
         #expect(library.folders == ["New"])
     }
 
     @Test func deleteRemovesFileAndMetadata() throws {
-        let note = try library.createNote(kind: .text, title: "Temp")
+        let note = try library.createNote(kind: .markdown, title: "Temp")
         library.togglePinned(note.path)
         try library.delete(note.path)
         #expect(library.notes.isEmpty)

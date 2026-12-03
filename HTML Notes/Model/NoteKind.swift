@@ -2,15 +2,14 @@ import Foundation
 import UniformTypeIdentifiers
 
 enum NoteKind: String, Codable, CaseIterable, Identifiable, Sendable {
-    case html, markdown, text
+    case html, markdown
 
     var id: String { rawValue }
 
     init?(pathExtension: String) {
         switch pathExtension.lowercased() {
         case "html", "htm": self = .html
-        case "md", "markdown": self = .markdown
-        case "txt", "text": self = .text
+        case "md", "markdown", "txt", "text": self = .markdown
         default: return nil
         }
     }
@@ -19,7 +18,6 @@ enum NoteKind: String, Codable, CaseIterable, Identifiable, Sendable {
         switch searchToken.lowercased() {
         case "html", "htm": self = .html
         case "md", "markdown": self = .markdown
-        case "txt", "text": self = .text
         default: return nil
         }
     }
@@ -28,7 +26,6 @@ enum NoteKind: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .html: "html"
         case .markdown: "md"
-        case .text: "txt"
         }
     }
 
@@ -36,7 +33,6 @@ enum NoteKind: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .html: "HTML"
         case .markdown: "Markdown"
-        case .text: "Plain Text"
         }
     }
 
@@ -44,7 +40,6 @@ enum NoteKind: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .html: "chevron.left.forwardslash.chevron.right"
         case .markdown: "text.badge.star"
-        case .text: "text.alignleft"
         }
     }
 

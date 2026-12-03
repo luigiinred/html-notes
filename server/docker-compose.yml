@@ -1,0 +1,16 @@
+# docker compose up -d
+# The token to enter in the app is in `docker compose logs notes` (or set NOTES_TOKEN below).
+services:
+  notes:
+    build: .
+    image: html-notes-server
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      # NOTES_TOKEN: "choose-a-long-random-token"
+    volumes:
+      - notes-data:/data
+
+volumes:
+  notes-data:

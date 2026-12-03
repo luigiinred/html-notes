@@ -51,7 +51,7 @@ struct NoteParserTests {
     }
 
     @Test func plainTextHashtags() {
-        let result = NoteParser.parse("call mom #family\n#Errands", kind: .text)
+        let result = NoteParser.parse("call mom #family\n#Errands", kind: .markdown)
         #expect(result.title == nil)
         #expect(result.tags == ["family", "errands"])
     }
