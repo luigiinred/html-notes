@@ -1,0 +1,9 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Reading Stats 2026</title>
+<meta name="tags" content="dashboard, books">
+<style>:root{color-scheme:light dark;font-family:-apple-system,system-ui}body{padding:28px}.bar{height:22px;border-radius:11px;background:#5b63e6;margin:6px 0;color:white;font-size:12px;padding-left:10px;line-height:22px}</style>
+</head><body><h1>Reading Stats 2026</h1><div id="bars"></div>
+<script>
+const months={Jan:3,Feb:2,Mar:4,Apr:1,May:3,Jun:5,Jul:2,Aug:4,Sep:3,Oct:2,Nov:4};
+for (const [m,n] of Object.entries(months)) { const d=document.createElement("div"); d.className="bar"; d.style.width=(n*18)+"%"; d.textContent=m+" · "+n+" books"; bars.appendChild(d); }
+</script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garden Sensors</title>
+<meta name="tags" content="dashboard, home">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
+  body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 28px; background: linear-gradient(160deg, #eef1ff, #f8f9fc); }
+  @media (prefers-color-scheme: dark) { body { background: linear-gradient(160deg, #15172b, #0d0e18); } }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .sub { opacity: .6; margin-bottom: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .card { background: color-mix(in srgb, Canvas 85%, transparent); border-radius: 18px; padding: 16px 18px; box-shadow: 0 6px 24px rgba(40,50,120,.08); }
+  .label { font-size: 13px; opacity: .6; } .value { font-size: 30px; font-weight: 700; margin-top: 4px; }
+  .up { color: #2e9d5b; } .down { color: #d6453d; }
+  canvas { max-height: 280px; }
+</style>
+</head>
+<body>
+<h1>Garden Sensors</h1>
+<div class="sub" id="stamp"></div>
+<div class="grid">
+  <div class="card"><div class="label">Soil moisture</div><div class="value">41%</div><div class="up">▲ 6% since watering</div></div>
+  <div class="card"><div class="label">Temperature</div><div class="value">18.4°</div><div class="down">▼ 1.2° overnight</div></div>
+  <div class="card"><div class="label">Sunlight today</div><div class="value">6.2 h</div><div class="up">▲ 0.8 h</div></div>
+  <div class="card"><div class="label">Rain this week</div><div class="value">12 mm</div><div>Normal</div></div>
+</div>
+<div class="card"><canvas id="chart"></canvas></div>
+<script>
+  document.getElementById("stamp").textContent = "Rendered with JavaScript · " + new Date().toLocaleString();
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  if (window.Chart) new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: { labels: days, datasets: [
+      { label: "Moisture %", data: [52,48,44,39,61,55,41], borderColor: "#5b63e6", backgroundColor: "rgba(91,99,230,.15)", fill: true, tension: .35 },
+      { label: "Temp °C", data: [17,19,21,20,16,18,18.4], borderColor: "#f08a3c", tension: .35 }
+    ]},
+    options: { plugins: { legend: { position: "bottom" } } }
+  });
+</script>
+</body>
+</html>

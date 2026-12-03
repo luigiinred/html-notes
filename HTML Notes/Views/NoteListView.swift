@@ -1,0 +1,211 @@
+import SwiftUI
+
+struct NoteListView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage("noteGrouping") private var grouping: NoteGrouping = .date
+    @AppStorage("noteSort") private var sort: NoteSort = .modified
+    @State private var query = ""
+    @State private var importing = false
+
+    private var scope: SidebarItem { model.sidebarSelection ?? .all }
+
+    private var sections: [NoteSection] {
+        let scoped = model.library.notes(in: scope)
+        if query.trimmingCharacters(in: .whitespaces).isEmpty {
+            return NoteSection.sections(for: scoped, grouping: grouping, sort: sort)
+        }
+        let results = NoteSearch.search(query, in: scoped)
+        return results.isEmpty ? [] : [NoteSection(title: "\(results.count) Results", notes: results)]
+    }
+
+    var body: some View {
+        @Bindable var model = model
+        let sections = sections
+        List(selection: $model.selectedNotePath) {
+            ForEach(sections) { section in
+                Section(section.title) {
+                    ForEach(section.notes) { note in
+                        NoteRow(note: note, showsFolder: showsFolder(for: note))
+                            .tag(note.path)
+                            .draggable(note.path)
+                            .contextMenu { NoteActionsMenu(note: note) }
+                            #if !os(macOS)
+                            .swipeActions(edge: .trailing) {
+                                Button("Delete", systemImage: "trash", role: .destructive) { model.delete(note.path) }
+                            }
+                            .swipeActions(edge: .leading) {
+                                Button(note.pinned ? "Unpin" : "Pin", systemImage: note.pinned ? "pin.slash" : "pin") {
+                                    model.library.togglePinned(note.path)
+                                }
+                                .tint(.orange)
+                            }
+                            #endif
+                    }
+                }
+            }
+        }
+        .overlay {
+            if sections.isEmpty {
+                if !query.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else if model.library.hasLoaded {
+                    ContentUnavailableView {
+                        Label("No Notes", systemImage: "doc.richtext")
+                    } description: {
+                        Text("Create a note, or drop HTML, Markdown, or text files here.")
+                    } actions: {
+                        Button("New Note") { model.createNote(.markdown) }
+                            .buttonStyle(.glassProminent)
+                    }
+                } else {
+                    ProgressView()
+                }
+            }
+        }
+        .navigationTitle(model.library.title(for: scope))
+        .searchable(text: $query, prompt: "Search, #tag, in:folder, type:html")
+        .toolbar { toolbar }
+        .fileImporter(isPresented: $importing, allowedContentTypes: NoteKind.importableTypes, allowsMultipleSelection: true) { result in
+            if case .success(let urls) = result { model.importFiles(urls) }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter { $0.isFileURL && NoteKind(pathExtension: $0.pathExtension) != nil }
+            guard !files.isEmpty else { return false }
+            model.importFiles(files)
+            return true
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Menu {
+                Button("Markdown Note", systemImage: NoteKind.markdown.symbol) { model.createNote(.markdown) }
+                Button("HTML Note", systemImage: NoteKind.html.symbol) { model.createNote(.html) }
+                Button("Text Note", systemImage: NoteKind.text.symbol) { model.createNote(.text) }
+                Divider()
+                Button("Import Files…", systemImage: "square.and.arrow.down") { importing = true }
+            } label: {
+                Label("New Note", systemImage: "square.and.pencil")
+            } primaryAction: {
+                model.createNote(.markdown)
+            }
+        }
+        ToolbarItem(placement: .secondaryAction) {
+            Menu("View Options", systemImage: "line.3.horizontal.decrease") {
+                Picker("Group By", selection: $grouping) {
+                    ForEach(NoteGrouping.allCases) { Text($0.title).tag($0) }
+                }
+                Picker("Sort By", selection: $sort) {
+                    ForEach(NoteSort.allCases) { Text($0.title).tag($0) }
+                }
+            }
+        }
+        #if !os(macOS)
+        ToolbarItem(placement: .secondaryAction) {
+            Button("Quick Open", systemImage: "command") { model.showQuickOpen = true }
+        }
+        #endif
+    }
+
+    private func showsFolder(for note: Note) -> Bool {
+        switch scope {
+        case .folder(let path): note.folder != path
+        default: grouping != .folder && !note.folder.isEmpty
+        }
+    }
+}
+
+struct NoteRow: View {
+    let note: Note
+    var showsFolder = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                Text(note.title)
+                    .font(.headline)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                if note.pinned {
+                    Image(systemName: "pin.fill")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .accessibilityLabel("Pinned")
+                }
+            }
+            HStack(spacing: 6) {
+                Text(NoteDate.short(note.modified))
+                    .monospacedDigit()
+                Text(note.excerpt.isEmpty ? "No additional text" : note.excerpt)
+                    .lineLimit(1)
+                    .foregroundStyle(.tertiary)
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Label(note.kind.title, systemImage: note.kind.symbol)
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(.tint)
+                if showsFolder {
+                    Label(note.folder, systemImage: "folder")
+                        .lineLimit(1)
+                }
+                if !note.tags.isEmpty {
+                    Text(note.tags.prefix(3).map { "#\($0)" }.joined(separator: " "))
+                        .foregroundStyle(.tint)
+                        .lineLimit(1)
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 3)
+    }
+}
+
+struct NoteActionsMenu: View {
+    @Environment(AppModel.self) private var model
+    let note: Note
+
+    var body: some View {
+        let library = model.library
+        Button(note.pinned ? "Unpin" : "Pin", systemImage: note.pinned ? "pin.slash" : "pin") {
+            library.togglePinned(note.path)
+        }
+        Menu("Move To", systemImage: "folder") {
+            Button("Library") { move(to: "") }
+            ForEach(library.folders, id: \.self) { folder in
+                Button(folder) { move(to: folder) }
+                    .disabled(folder == note.folder)
+            }
+        }
+        if !library.metadata.collections.isEmpty {
+            Menu("Collections", systemImage: "square.stack.3d.up") {
+                ForEach(library.metadata.collections) { collection in
+                    Toggle(collection.name, isOn: Binding(
+                        get: { note.meta.collectionIDs.contains(collection.id) },
+                        set: { _ in library.toggle(collection.id, for: note.path) }
+                    ))
+                }
+            }
+        }
+        ShareLink(item: note.url)
+        #if os(macOS)
+        Button("Show in Finder", systemImage: "folder") { Platform.reveal(note.url) }
+        if note.kind == .html {
+            Button("Open in Browser", systemImage: "safari") { Platform.open(note.url) }
+        }
+        #endif
+        Button("Copy Path", systemImage: "doc.on.doc") { Platform.copy(note.url.path(percentEncoded: false)) }
+        Divider()
+        Button("Delete", systemImage: "trash", role: .destructive) { model.delete(note.path) }
+    }
+
+    private func move(to folder: String) {
+        model.perform {
+            let moved = try model.library.move(note.path, toFolder: folder)
+            if model.selectedNotePath == note.path { model.selectedNotePath = moved.path }
+        }
+    }
+}
