@@ -136,7 +136,8 @@ struct AgentPanel: View {
             TextField("Ask anything…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(.body)
-                .lineLimit(2...8)
+                .lineLimit(1...8)
+                .padding(.vertical, 6)
                 .focused($focused)
                 .onSubmit { send(draft) }
             HStack(spacing: 10) {
