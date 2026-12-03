@@ -62,10 +62,12 @@ struct StyleSetupView: View {
             HStack {
                 if step > 0 {
                     Button("Back") { withAnimation(.snappy) { step -= 1 } }
-                } else {
-                    Button("Not Now") { finish(save: false) }
                 }
                 Spacer()
+                if step < stepCount - 1 {
+                    Button("Skip") { finish(save: false) }
+                        .keyboardShortcut(.cancelAction)
+                }
                 Button(step == stepCount - 1 ? "Done" : "Next") {
                     if step == stepCount - 1 { finish(save: true) } else { withAnimation(.snappy) { step += 1 } }
                 }

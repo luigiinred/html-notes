@@ -4,20 +4,21 @@ One SwiftUI app for Mac, iPad and iPhone (macOS 26 and iOS 26 or later).
 
 ## Browsing
 
-- **Sidebar:** All Notes, Pinned, Recents (last 7 days), Open Items, Collections, Folders (with subpages nested under their page), Tags, Types, and Examples (Templates, Components, Themes).
-- **Note list:** group by date, folder, type or tag; sort by edited, created or title. Swipe to pin, delete or open more actions.
-- **Search** in the list or with **⌘K** Quick Open. Filters: `#tag`, `tag:x`, `in:folder`, `type:html`, `type:md`.
+- **Sidebar:** All Notes, Pinned, Recents (last 7 days), Open Items, a Library tree of folders and notes (subpages nested under their page), Types, and Examples (Templates, Components, Themes). Sections collapse.
+- **Note list:** group by date, folder or type; sort by edited, created or title. Swipe to pin, delete or open more actions.
+- **Search** in the list or with **⌘K** Quick Open. Filters: `in:folder`, `type:html`, `type:md`.
 
 ## Notes
 
 | | HTML notes | Markdown notes |
 |---|---|---|
-| Default view | The page, editable in place | Rendered preview |
+| Default view | The page; **Edit Text** turns on editing in place | Rendered preview |
 | Source | Edit or Source and Page (More menu) | Editor with formatting bar |
-| Formatting | Snippets menu, Style menu (themes) | Title, headings, lists, checklists, tables, bold, italic, highlight, links |
+| Formatting | Snippets menu (in Source view) | Title, headings, lists, checklists, tables, bold, italic, highlight, links |
 | Blocks | 40+ snippets | `/` commands: callout, toggle, code, divider, diagram, date |
 | Files | Paperclip, drag in, drop on the page | Paperclip, drag in |
 
+- **Share** sends the file or a PDF of the note.
 - Edits autosave. Changes made outside the app appear within a few seconds, keeping your scroll position.
 - Links between notes open in the app, with Back.
 - Subpages: New Subpage in the toolbar's Subpages menu or the sidebar's context menu.
@@ -34,7 +35,7 @@ Every change is kept on the device (see [Library and note format](library-format
 
 ## Agent panel
 
-**⌥⌘A** opens a chat about the open note or the whole library. The agent can read, search, edit and create notes, list open items, and remember your preferences (Settings › Memory).
+**⌥⌘A** or the ✨ button opens a chat about the open note or the whole library. On iPhone the ✨ button floats over every screen and spins while the agent works. The agent can read, search, edit and create notes, list open items, and remember your preferences (Settings › Memory).
 
 | Agent | Where |
 |---|---|

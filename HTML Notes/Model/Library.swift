@@ -132,6 +132,8 @@ final class Library {
         case .pinned: notes.filter(\.pinned)
         case .recents: notes.filter { now.timeIntervalSince($0.modified) < 7 * 86_400 }
         case .folder(let path): notes.filter { $0.folder == path || $0.folder.hasPrefix(path + "/") || $0.path == page(forFolder: path)?.path }
+        case .note(let path):
+            note(at: path).map { selected in notes.filter { $0.folder == selected.folder } } ?? []
         case .tag(let tag): notes.filter { $0.tags.contains(tag) }
         case .collection(let id): notes.filter { $0.meta.collectionIDs.contains(id) }
         case .kind(let kind): notes.filter { $0.kind == kind }
@@ -145,6 +147,8 @@ final class Library {
         case .pinned: "Pinned"
         case .recents: "Recents"
         case .folder(let path): page(forFolder: path)?.title ?? (path as NSString).lastPathComponent
+        case .note(let path):
+            note(at: path).map { $0.folder.isEmpty ? "All Notes" : title(for: .folder($0.folder)) } ?? "Notes"
         case .tag(let tag): "#\(tag)"
         case .collection(let id): metadata.collections.first { $0.id == id }?.name ?? "Collection"
         case .kind(let kind): kind.title

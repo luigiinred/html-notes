@@ -7,7 +7,7 @@ import FoundationModels
 /// Finds and drives agent CLIs, which aren't on a GUI app's PATH.
 enum CLITools {
     enum Event: Equatable {
-        case text(String), delta(String), tool(String), session(String), error(String), done
+        case text(String), delta(String), tool(String), touched(String), session(String), error(String), done
     }
 
     static let searchPaths: [String] = {
@@ -63,12 +63,13 @@ enum CLITools {
             switch type {
             case "assistant":
                 let content = (json["message"] as? [String: Any])?["content"] as? [[String: Any]] ?? []
-                return content.compactMap { block in
-                    if block["type"] as? String == "text", let text = block["text"] as? String, !text.isEmpty { return .text(text) }
+                return content.flatMap { block -> [Event] in
+                    if block["type"] as? String == "text", let text = block["text"] as? String, !text.isEmpty { return [.text(text)] }
                     if block["type"] as? String == "tool_use", let name = block["name"] as? String {
-                        return .tool(AgentChat.describe(tool: name, input: block["input"] as? [String: Any] ?? [:]))
+                        let input = block["input"] as? [String: Any] ?? [:]
+                        return [.tool(AgentChat.describe(tool: name, input: input))] + (AgentChat.touchedPath(tool: name, input: input).map { [.touched($0)] } ?? [])
                     }
-                    return nil
+                    return []
                 }
             case "result":
                 return json["is_error"] as? Bool == true ? [.error(json["result"] as? String ?? "Claude Code reported an error."), .done] : [.done]
@@ -87,7 +88,7 @@ enum CLITools {
                     return (item["text"] as? String).map { [.text($0)] } ?? []
                 case "file_change":
                     let paths = (item["changes"] as? [[String: Any]] ?? []).compactMap { $0["path"] as? String }
-                    return [.tool("Edited " + (paths.map { URL(filePath: $0).lastPathComponent }.joined(separator: ", ")))]
+                    return [.tool("Edited " + (paths.map { URL(filePath: $0).lastPathComponent }.joined(separator: ", ")))] + paths.map { .touched($0) }
                 case "command_execution":
                     return [.tool("Ran " + (item["command"] as? String ?? "a command"))]
                 case "web_search":
@@ -114,7 +115,8 @@ enum CLITools {
             case "text":
                 return (json["text"] as? String).map { [.delta($0)] } ?? []
             case "tool_use":
-                return [.tool(AgentChat.describe(tool: json["name"] as? String ?? "tool", input: json["input"] as? [String: Any] ?? [:]))]
+                let name = json["name"] as? String ?? "tool", input = json["input"] as? [String: Any] ?? [:]
+                return [.tool(AgentChat.describe(tool: name, input: input))] + (AgentChat.touchedPath(tool: name, input: input).map { [.touched($0)] } ?? [])
             case "result":
                 var events: [Event] = []
                 if let id = json["session_id"] as? String, !id.isEmpty { events.append(.session(id)) }
@@ -163,6 +165,13 @@ final class OnDeviceAgent {
         #endif
     }
 
+    static func isContextOverflow(_ error: Error) -> Bool {
+        #if canImport(FoundationModels)
+        if case LanguageModelSession.GenerationError.exceededContextWindowSize = error { return true }
+        #endif
+        return false
+    }
+
     static func message(for error: Error) -> String {
         #if canImport(FoundationModels)
         if let error = error as? LanguageModelSession.GenerationError {
@@ -184,23 +193,16 @@ final class OnDeviceAgent {
                 // A thrown tool error ends the on-device reply, so hand it back as text the model can act on.
                 let output: String
                 do { output = try NoteTools.run(name, input: input, library: library) } catch { output = "Error: \(error.localizedDescription)" }
-                return output.count > 6000 ? String(output.prefix(6000)) + "\n…(cut off; ask for a section)" : output
+                return output.count > 3000 ? String(output.prefix(3000)) + "\n…(cut off)" : output
             }
         }
-        if session == nil {
-            session = LanguageModelSession(
-                tools: [SearchNotesTool(run: run), ReadNoteTool(run: run), EditNoteTool(run: run)],
-                instructions: AgentChat.instructions
-            )
-        }
-        guard let session else { return "" }
-        if session.isResponding { return "" }
-        do {
-            return try await session.respond(to: prompt).content
-        } catch {
-            if case LanguageModelSession.GenerationError.exceededContextWindowSize = error { self.session = nil }
-            throw error
-        }
+        // A fresh session per request: the prompt carries the note and a recap, and old turns would overflow.
+        let session = LanguageModelSession(
+            tools: [SearchNotesTool(run: run), ReadNoteTool(run: run), EditNoteTool(run: run)],
+            instructions: AgentChat.onDeviceInstructions
+        )
+        self.session = session
+        return try await session.respond(to: prompt).content
         #else
         throw NoteTools.ToolError(Self.unavailableReason)
         #endif

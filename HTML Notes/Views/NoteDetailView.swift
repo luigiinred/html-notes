@@ -30,16 +30,19 @@ struct NoteDetailView: View {
     }
 
     @State private var mode: Mode = .preview
+    @State private var pageEditing = false
+    @State private var exportingPDF = false
     @State private var text = ""
     @State private var savedText = ""
     @State private var rendered = ""
     @State private var loaded = false
     @State private var saveTask: Task<Void, Never>?
-    @State private var showTags = false
     @State private var renaming = false
     @State private var renameText = ""
     @State private var confirmDelete = false
     @State private var selection: TextSelection?
+    @FocusState private var markdownFocus: MarkdownField?
+    private enum MarkdownField { case title, body }
     @State private var slashRange: NSRange?
     @State private var attaching = false
     @State private var commentPopover: CommentPopover?
@@ -70,10 +73,11 @@ struct NoteDetailView: View {
             }
             .task {
                 load()
-                if let initialMode { mode = initialMode }
+                if let initialMode { mode = initialMode } else if note.kind == .markdown { mode = .edit }
                 if model.editRequestPath == note.path {
-                    mode = sizeClass == .compact ? .edit : .split
+                    mode = note.kind == .markdown || sizeClass == .compact ? .edit : .split
                     model.editRequestPath = nil
+                    if note.kind == .markdown { markdownFocus = MarkdownTitle.split(text).title.isEmpty ? .title : .body }
                 }
             }
             .onChange(of: note.file.modified) {
@@ -190,7 +194,13 @@ struct NoteDetailView: View {
             ProgressView()
         } else {
             switch mode {
-            case .preview: preview
+            case .preview:
+                preview
+                    #if os(iOS)
+                    .ignoresSafeArea(.container, edges: note.kind == .html ? .top : [])
+                    .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+                    .toolbarBackgroundVisibility(note.kind == .html ? .visible : .automatic, for: .navigationBar)
+                    #endif
             case .edit: editor
             case .split:
                 HStack(spacing: 0) {
@@ -220,7 +230,7 @@ struct NoteDetailView: View {
 
     private var webPreview: some View {
         HTMLWebView(content: webContent, comments: model.library.comments(for: note.path), focusComment: focusedComment,
-                    pageContext: model.library.pageContext(for: note.path), editable: note.kind == .html, onOpenFile: openFile) { event in
+                    pageContext: model.library.pageContext(for: note.path), editable: note.kind == .html && pageEditing, onOpenFile: openFile) { event in
             switch event {
             case .select, .clear: break
             case .compose(let anchor): commentPopover = CommentPopover(kind: .new(anchor), rect: anchor.rect)
@@ -261,7 +271,110 @@ struct NoteDetailView: View {
         }
     }
 
+    @ViewBuilder
     private var editor: some View {
+        if note.kind == .markdown {
+            markdownEditor
+        } else {
+            sourceEditor
+        }
+    }
+
+    private var titleBinding: Binding<String> {
+        Binding(
+            get: { MarkdownTitle.split(text).title },
+            set: { text = MarkdownTitle.compose(title: $0, body: MarkdownTitle.split(text).body) }
+        )
+    }
+
+    private var bodyBinding: Binding<String> {
+        Binding(
+            get: { MarkdownTitle.split(text).body },
+            set: { newBody in
+                let oldOffset = MarkdownTitle.bodyOffset(in: text)
+                let selectionOffset = selection.flatMap { selection -> Range<Int>? in
+                    guard case .selection(let range) = selection.indices else { return nil }
+                    return range.lowerBound.utf16Offset(in: text)..<range.upperBound.utf16Offset(in: text)
+                }
+                text = MarkdownTitle.compose(title: MarkdownTitle.split(text).title, body: newBody)
+                if let selectionOffset, oldOffset != MarkdownTitle.bodyOffset(in: text) {
+                    let shift = MarkdownTitle.bodyOffset(in: text) - oldOffset
+                    let length = (text as NSString).length
+                    let lower = String.Index(utf16Offset: min(length, max(0, selectionOffset.lowerBound + shift)), in: text)
+                    let upper = String.Index(utf16Offset: min(length, max(0, selectionOffset.upperBound + shift)), in: text)
+                    selection = TextSelection(range: lower..<upper)
+                }
+            }
+        )
+    }
+
+    /// The editor's selection lives in the whole file; the body editor sees it shifted past the title.
+    private var bodySelection: Binding<TextSelection?> {
+        Binding(
+            get: {
+                guard let selection, case .selection(let range) = selection.indices else { return nil }
+                let offset = MarkdownTitle.bodyOffset(in: text)
+                let body = MarkdownTitle.split(text).body
+                let length = (body as NSString).length
+                let lower = min(length, max(0, range.lowerBound.utf16Offset(in: text) - offset))
+                let upper = min(length, max(lower, range.upperBound.utf16Offset(in: text) - offset))
+                let a = String.Index(utf16Offset: lower, in: body), b = String.Index(utf16Offset: upper, in: body)
+                return a == b ? TextSelection(insertionPoint: a) : TextSelection(range: a..<b)
+            },
+            set: { newValue in
+                guard let newValue, case .selection(let range) = newValue.indices else { selection = nil; return }
+                let offset = MarkdownTitle.bodyOffset(in: text)
+                let body = MarkdownTitle.split(text).body
+                let length = (text as NSString).length
+                let lower = min(length, range.lowerBound.utf16Offset(in: body) + offset)
+                let upper = min(length, max(lower, range.upperBound.utf16Offset(in: body) + offset))
+                let a = String.Index(utf16Offset: lower, in: text), b = String.Index(utf16Offset: upper, in: text)
+                selection = a == b ? TextSelection(insertionPoint: a) : TextSelection(range: a..<b)
+            }
+        )
+    }
+
+    private var markdownEditor: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TextField("Title", text: titleBinding)
+                .textFieldStyle(.plain)
+                .font(.title.bold())
+                .focused($markdownFocus, equals: .title)
+                .onSubmit { markdownFocus = .body }
+                #if os(iOS)
+                .submitLabel(.next)
+                .padding(.horizontal, 21)
+                #else
+                .padding(.horizontal, 16)
+                #endif
+                .padding(.top, 14)
+            TextEditor(text: bodyBinding, selection: bodySelection)
+                .font(.body)
+                .focused($markdownFocus, equals: .body)
+                #if os(iOS)
+                .textInputAutocapitalization(.sentences)
+                #endif
+                .scrollContentBackground(.hidden)
+                .contentMargins(.horizontal, 16, for: .scrollContent)
+                .contentMargins(.vertical, 8, for: .scrollContent)
+                #if os(macOS)
+                .padding(.horizontal, 12)
+                #endif
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 0) {
+                MarkdownToolbar(perform: perform)
+                if slashRange != nil {
+                    SlashCommandPalette(perform: perform) { slashRange = nil }
+                        .padding(.bottom, 6)
+                        .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                }
+            }
+            .animation(.snappy(duration: 0.2), value: slashRange != nil)
+        }
+    }
+
+    private var sourceEditor: some View {
         TextEditor(text: $text, selection: $selection)
             .font(note.kind == .markdown ? .body : .system(.body, design: .monospaced))
             .autocorrectionDisabled(note.kind == .html)
@@ -284,22 +397,8 @@ struct NoteDetailView: View {
                                 .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
                         }
                     }
-                    tagRow
-                }
-                .animation(.snappy(duration: 0.2), value: slashRange != nil)
-            }
-    }
-
-    @ViewBuilder
-    private var tagRow: some View {
-            if !note.tags.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(note.tags, id: \.self) { TagChip(tag: $0) }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                }
+                .animation(.snappy(duration: 0.2), value: slashRange != nil)
             }
     }
 
@@ -318,6 +417,14 @@ struct NoteDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button("Done") { mode = .preview }
                     .help("Back to the page")
+            }
+        } else if note.kind == .html {
+            ToolbarItem(placement: .primaryAction) {
+                Toggle(isOn: $pageEditing) {
+                    Label(pageEditing ? "Done Editing" : "Edit Text", systemImage: pageEditing ? "checkmark" : "pencil")
+                }
+                .toggleStyle(.button)
+                .help(pageEditing ? "Stop editing the page" : "Edit text and drop files on the page")
             }
         }
         ToolbarItem(placement: .primaryAction) {
@@ -349,11 +456,6 @@ struct NoteDetailView: View {
                 }
             }
             .help("Version history")
-            Button("Tags", systemImage: "number") { showTags = true }
-                .popover(isPresented: $showTags) {
-                    TagEditorView(note: note)
-                        .presentationCompactAdaptation(.popover)
-                }
             subpagesMenu
             Button("Insert File", systemImage: "paperclip") { attaching = true }
                 .help("Add an image, PDF, video or any file to this note")
@@ -364,11 +466,12 @@ struct NoteDetailView: View {
                 if mode != .preview {
                     SnippetMenu(insert: insertSnippet)
                 }
-                if TemplateCatalog.shared.themeID(of: text) != nil {
-                    NoteStyleMenu(note: note)
-                }
             }
-            ShareLink(item: note.url)
+            Menu("Share", systemImage: "square.and.arrow.up") {
+                ShareLink("Share File", item: note.url)
+                Button(exportingPDF ? "Making PDF…" : "Share as PDF", systemImage: "doc.richtext") { sharePDF() }
+                    .disabled(exportingPDF)
+            }
             Menu("More", systemImage: "ellipsis") {
                 Picker("View", selection: $mode) {
                     ForEach(availableModes) { mode in
@@ -392,6 +495,9 @@ struct NoteDetailView: View {
                 #endif
                 NoteActionsMenu(note: note)
             }
+            #if os(macOS)
+            AgentButton()
+            #endif
         }
     }
 
@@ -492,6 +598,16 @@ struct NoteDetailView: View {
             }
             ownStateSave = model.library.note(at: note.path)?.modified
             stateTask = nil
+        }
+    }
+
+    private func sharePDF() {
+        saveNow()
+        exportingPDF = true
+        Task {
+            let url = await NotePDF.export(note, root: model.library.root)
+            exportingPDF = false
+            if let url { Platform.share(url) } else { model.library.errorMessage = "Couldn't make a PDF of this note." }
         }
     }
 
@@ -651,67 +767,3 @@ struct NoteDetailView: View {
     }
 }
 
-struct TagEditorView: View {
-    @Environment(AppModel.self) private var model
-    let note: Note
-    @State private var draft = ""
-
-    var body: some View {
-        let library = model.library
-        let current = library.note(at: note.path) ?? note
-        let suggestions = library.allTags.map(\.tag)
-            .filter { !current.tags.contains($0) && (draft.isEmpty || $0.hasPrefix(NoteParser.normalizeTag(draft))) }
-            .prefix(10)
-
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Tags").font(.headline)
-            if current.tags.isEmpty {
-                Text("No tags yet.").foregroundStyle(.secondary)
-            } else {
-                ChipFlow {
-                    ForEach(current.tags, id: \.self) { tag in
-                        TagChip(tag: tag, onRemove: current.meta.tags.contains(tag) ? {
-                            library.setTags(current.meta.tags.filter { $0 != tag }, for: note.path)
-                        } : nil)
-                    }
-                }
-            }
-            HStack {
-                TextField("Add a tag", text: $draft)
-                    .textFieldStyle(.roundedBorder)
-                    .onSubmit(add)
-                    #if os(iOS)
-                    .textInputAutocapitalization(.never)
-                    #endif
-                Button("Add", action: add)
-                    .buttonStyle(.glassProminent)
-                    .disabled(NoteParser.normalizeTag(draft).isEmpty)
-            }
-            if !suggestions.isEmpty {
-                ChipFlow {
-                    ForEach(Array(suggestions), id: \.self) { tag in
-                        Button("#\(tag)") { add(tag) }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                    }
-                }
-            }
-            if !current.file.fileTags.isEmpty {
-                Text("Tags written inside the file, like `<meta name=\"tags\">` or `#hashtags`, change when you edit the file.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(20)
-        .frame(minWidth: 300, idealWidth: 340)
-    }
-
-    private func add() { add(draft) }
-
-    private func add(_ tag: String) {
-        let normalized = NoteParser.normalizeTag(tag)
-        guard !normalized.isEmpty, let current = model.library.note(at: note.path) else { return }
-        model.library.setTags(current.meta.tags + [normalized], for: note.path)
-        draft = ""
-    }
-}

@@ -292,27 +292,6 @@ struct TemplateDetail: View {
     }
 }
 
-/// Swaps a kit-styled HTML note's look in place.
-struct NoteStyleMenu: View {
-    @Environment(AppModel.self) private var model
-    let note: Note
-
-    var body: some View {
-        let source = model.library.content(of: note)
-        let current = TemplateCatalog.shared.themeID(of: source)
-        Menu("Style", systemImage: "paintpalette") {
-            ForEach(TemplateCatalog.shared.themes) { theme in
-                Button {
-                    guard let restyled = TemplateCatalog.shared.applyTheme(theme, to: source, density: StylePreferences.density) else { return }
-                    model.perform { try model.library.save(restyled, to: note.path) }
-                } label: {
-                    if theme.id == current { Label(theme.name, systemImage: "checkmark") } else { Text(theme.name) }
-                }
-            }
-        }
-    }
-}
-
 /// Snippets for the HTML editor's Insert menu.
 struct SnippetMenu: View {
     var insert: (NoteSnippet) -> Void

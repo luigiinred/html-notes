@@ -33,7 +33,13 @@ struct HTMLWebView {
         var onComment: ((CommentBridge.Event) -> Void)?
         var onOpenFile: ((URL) -> Void)?
         private var context: String?
-        var editable = false
+        private(set) var editable = false
+
+        func update(editable: Bool, in webView: WKWebView) {
+            guard editable != self.editable else { return }
+            self.editable = editable
+            webView.evaluateJavaScript(PageEditor.script(editing: editable))
+        }
 
         func update(context: String?, in webView: WKWebView) {
             guard context != self.context else { return }
@@ -65,7 +71,7 @@ struct HTMLWebView {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             pushComments(to: webView)
             pushContext(to: webView)
-            if editable { webView.evaluateJavaScript(PageEditor.enableScript) }
+            if editable { webView.evaluateJavaScript(PageEditor.script(editing: true)) }
             if let restoreScroll {
                 self.restoreScroll = nil
                 webView.evaluateJavaScript(restoreScroll)
@@ -185,7 +191,7 @@ extension HTMLWebView: NSViewRepresentable {
     func updateNSView(_ webView: WKWebView, context: Context) {
         context.coordinator.onComment = onComment
         context.coordinator.onOpenFile = onOpenFile
-        context.coordinator.editable = editable
+        context.coordinator.update(editable: editable, in: webView)
         context.coordinator.load(content, into: webView)
         context.coordinator.update(comments: comments, focus: focusComment, in: webView)
         context.coordinator.update(context: pageContext, in: webView)
@@ -200,7 +206,7 @@ extension HTMLWebView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {
         context.coordinator.onComment = onComment
         context.coordinator.onOpenFile = onOpenFile
-        context.coordinator.editable = editable
+        context.coordinator.update(editable: editable, in: webView)
         context.coordinator.load(content, into: webView)
         context.coordinator.update(comments: comments, focus: focusComment, in: webView)
         context.coordinator.update(context: pageContext, in: webView)

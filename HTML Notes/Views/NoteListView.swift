@@ -1,11 +1,15 @@
 import SwiftUI
 
 struct NoteListView: View {
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
     @Environment(AppModel.self) private var model
     @AppStorage("noteGrouping") private var grouping: NoteGrouping = .date
     @AppStorage("noteSort") private var sort: NoteSort = .modified
     @State private var query = ""
     @State private var importing = false
+    @FocusState private var searchFocused: Bool
 
     private var scope: SidebarItem { model.sidebarSelection ?? .all }
 
@@ -32,6 +36,11 @@ struct NoteListView: View {
         @Bindable var model = model
         let sections = sections
         return List(selection: $model.selectedNotePath) {
+            #if os(macOS)
+            searchField
+                .listRowSeparator(.hidden)
+                .selectionDisabled()
+            #endif
             ForEach(sections) { section in
                 Section(section.title) {
                     ForEach(section.notes) { note in
@@ -60,6 +69,7 @@ struct NoteListView: View {
         #endif
         .overlay {
             if sections.isEmpty {
+                Group {
                 if !query.isEmpty {
                     ContentUnavailableView.search(text: query)
                 } else if model.library.hasLoaded {
@@ -74,10 +84,16 @@ struct NoteListView: View {
                 } else {
                     ProgressView()
                 }
+                }
+                #if os(macOS)
+                .padding(.top, 48)
+                #endif
             }
         }
         .navigationTitle(model.library.title(for: scope))
-        .searchable(text: $query, prompt: "Search, #tag, in:folder, type:html")
+        #if !os(macOS)
+        .searchable(text: $query, prompt: "Search")
+        #endif
         .toolbar { toolbar }
         .fileImporter(isPresented: $importing, allowedContentTypes: NoteKind.importableTypes, allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { model.importFiles(urls) }
@@ -89,6 +105,40 @@ struct NoteListView: View {
             return true
         }
     }
+
+    #if os(macOS)
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("Search", text: $query)
+                .textFieldStyle(.plain)
+                .focused($searchFocused)
+                .onExitCommand { query = ""; searchFocused = false }
+            if !query.isEmpty {
+                Button("Clear", systemImage: "xmark.circle.fill") { query = "" }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 8))
+        .overlay(alignment: .trailing) {
+            AgentButton()
+                .labelStyle(.iconOnly)
+                .buttonStyle(.borderless)
+                .offset(x: 30)
+        }
+        .padding(.trailing, 30)
+        .background {
+            Button("Find") { searchFocused = true }
+                .keyboardShortcut("f")
+                .hidden()
+        }
+    }
+    #endif
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
@@ -118,6 +168,11 @@ struct NoteListView: View {
         #if !os(macOS)
         ToolbarItem(placement: .secondaryAction) {
             Button("Quick Open", systemImage: "command") { model.showQuickOpen = true }
+        }
+        DefaultToolbarItem(kind: .search, placement: .bottomBar)
+        if sizeClass == .compact {
+            ToolbarSpacer(.fixed, placement: .bottomBar)
+            ToolbarItem(placement: .bottomBar) { AgentButton() }
         }
         #endif
     }
@@ -163,11 +218,6 @@ struct NoteRow: View {
                     .foregroundStyle(.tint)
                 if showsFolder {
                     Label(note.folder, systemImage: "folder")
-                        .lineLimit(1)
-                }
-                if !note.tags.isEmpty {
-                    Text(note.tags.prefix(3).map { "#\($0)" }.joined(separator: " "))
-                        .foregroundStyle(.tint)
                         .lineLimit(1)
                 }
             }

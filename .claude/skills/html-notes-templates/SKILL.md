@@ -1,11 +1,18 @@
 ---
 name: html-notes-templates
-description: Build or edit HTML Notes pages and templates with the shared kit — components, snippets, themes, the template manifest, interactive state (hn-state), breadcrumbs, subpages and file embeds. Use when asked to make a note, dashboard, template or design system page for the HTML Notes app, add a component to a note, change a note's theme, or add a new template to Templates/.
+description: Build or edit HTML Notes pages and templates with the shared kit — components, snippets, themes, the template manifest, interactive state (hn-state), breadcrumbs, subpages and file embeds. Use when asked to make a note, dashboard, template or design system page for the HTML Notes app, add a component to a note, restyle a page, or add a new template to Templates/.
 ---
 
 # HTML Notes templates and pages
 
 A note is a single `.html` file. The app injects a theme stylesheet, the kit stylesheet and the kit script into it, so a page only needs semantic markup with `hn-*` classes.
+
+## How much to use the kit
+
+- **Strong models (Opus and similar): design freely.** Pick whatever layout, styles, scripts and libraries suit the content. Templates, snippets, themes and `hn-*` classes are optional parts to borrow from, not rules. A page that ignores the kit entirely is fine.
+- **Smaller models: build from parts.** Start from the closest template, fill its fields, and add kit components and snippets instead of writing layout and styles from scratch.
+- Either way, the page should work on a phone as well as a desktop, and interactive parts should save through `hn-state` (below).
+- Themes are starting looks for new pages, not something the user switches later. The app has no theme switcher.
 
 ## Where things live
 
@@ -36,7 +43,7 @@ A note is a single `.html` file. The app injects a theme stylesheet, the kit sty
 </body>
 ```
 
-When editing an existing note, keep `hn-theme`, `hn-kit`, `hn-state` and `hn-kit-js` intact and in that order. To change theme, replace only the `hn-theme` style and the `htmlnotes-theme` meta (the app's Style menu does this).
+When editing an existing kit note, keep `hn-theme`, `hn-kit`, `hn-state` and `hn-kit-js` intact and in that order. To restyle a page, edit its styles directly.
 
 ## Layout and components
 

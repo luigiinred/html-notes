@@ -58,12 +58,6 @@ struct SearchTests {
         #expect(sections.map(\.title) == ["Pinned", "Today", "Yesterday", "Previous 7 Days", "Previous 30 Days", "September"])
     }
 
-    @Test func tagSectionsListNoteUnderEachTag() {
-        let notes = [Self.note("A", tags: ["x", "y"]), Self.note("B")]
-        let sections = NoteSection.sections(for: notes, grouping: .tag, sort: .title)
-        #expect(sections.map(\.title) == ["#x", "#y", "Untagged"])
-    }
-
     @Test func folderTree() {
         let tree = FolderNode.tree(from: ["Work", "Work/Reports", "Home", "Work/Reports/2026"])
         #expect(tree.map(\.name) == ["Home", "Work"])

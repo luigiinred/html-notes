@@ -8,6 +8,30 @@ extension Library {
     }
 
     /// The note a folder holds the subpages of, when there is one beside it.
+    /// Folders and notes as a file tree. A page with subpages sits in place of its subpage folder.
+    func tree() -> [LibraryNode] {
+        let folderSet = Set(folders)
+        let byFolder = Dictionary(grouping: notes, by: \.folder)
+        func build(_ parent: String) -> [LibraryNode] {
+            let prefix = parent.isEmpty ? "" : parent + "/"
+            let subfolders = folders
+                .filter { $0.hasPrefix(prefix) && $0 != parent && !$0.dropFirst(prefix.count).contains("/") }
+                .map { path -> LibraryNode in
+                    let page = page(forFolder: path)
+                    let children = build(path)
+                    return LibraryNode(id: "folder:" + path, name: page?.title ?? (path as NSString).lastPathComponent,
+                                       item: .folder(path), note: page, isFolder: page == nil, children: children.isEmpty ? nil : children)
+                }
+                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            let leaves = (byFolder[parent] ?? [])
+                .filter { !folderSet.contains(Library.subpageFolder(of: $0.path)) }
+                .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+                .map { LibraryNode(id: "note:" + $0.path, name: $0.title, item: .note($0.path), note: $0, isFolder: false, children: nil) }
+            return subfolders + leaves
+        }
+        return build("")
+    }
+
     func page(forFolder folder: String) -> Note? {
         guard !folder.isEmpty else { return nil }
         return ["html", "htm", "md", "markdown", "txt"].lazy.compactMap { self.note(at: folder + "." + $0) }.first

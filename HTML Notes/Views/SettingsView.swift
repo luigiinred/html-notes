@@ -465,7 +465,7 @@ private struct StyleSettings: View {
         } header: {
             Text("Default Look")
         } footer: {
-            Text("New notes from templates start in this style. Change any note's look later from its Style menu.")
+            Text("New notes from templates start in this style.")
         }
         Section {
             Button("Run Style Setup…", systemImage: "wand.and.stars") { model.showStyleSetup = true }

@@ -98,8 +98,7 @@ struct QuickOpenView: View {
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(note.title).font(.body.weight(.medium)).lineLimit(1)
-                Text([note.folder.isEmpty ? "Library" : note.folder, note.tags.prefix(3).map { "#\($0)" }.joined(separator: " ")]
-                    .filter { !$0.isEmpty }.joined(separator: " · "))
+                Text(note.folder.isEmpty ? "Library" : note.folder)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

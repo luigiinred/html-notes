@@ -80,27 +80,46 @@ final class WidgetPublisher {
     }
 }
 
-/// Loads a page in an offscreen web view and returns a JPEG of its first screen.
+/// Loads a page in an offscreen web view and returns a JPEG of its first screen, or the whole page as a PDF.
 @MainActor
 final class PageSnapshotter: NSObject, WKNavigationDelegate {
-    static let size = CGSize(width: 400, height: 420)
+    let size: CGSize
 
     private let webView: WKWebView
     private var finished: CheckedContinuation<Void, Never>?
 
-    override init() {
+    init(size: CGSize = CGSize(width: 400, height: 420)) {
+        self.size = size
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        webView = WKWebView(frame: CGRect(origin: .zero, size: Self.size), configuration: configuration)
+        webView = WKWebView(frame: CGRect(origin: .zero, size: size), configuration: configuration)
         super.init()
         webView.navigationDelegate = self
     }
 
     func snapshot(_ load: (WKWebView) -> Void) async -> Data? {
+        await render(load)
+        let configuration = WKSnapshotConfiguration()
+        configuration.rect = CGRect(origin: .zero, size: size)
+        guard let image = try? await webView.takeSnapshot(configuration: configuration) else { return nil }
+        #if os(macOS)
+        guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
+        return bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.8])
+        #else
+        return image.jpegData(compressionQuality: 0.8)
+        #endif
+    }
+
+    func pdf(_ load: (WKWebView) -> Void) async -> Data? {
+        await render(load)
+        return try? await webView.pdf(configuration: WKPDFConfiguration())
+    }
+
+    private func render(_ load: (WKWebView) -> Void) async {
         #if os(iOS)
         // iOS only draws web views that are in a window.
         if webView.window == nil, let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first {
-            webView.frame = CGRect(origin: CGPoint(x: -Self.size.width * 4, y: 0), size: Self.size)
+            webView.frame = CGRect(origin: CGPoint(x: -size.width * 4, y: 0), size: size)
             window.insertSubview(webView, at: 0)
         }
         #endif
@@ -114,15 +133,6 @@ final class PageSnapshotter: NSObject, WKNavigationDelegate {
         }
         _ = try? await webView.evaluateJavaScript("document.querySelectorAll('.hn-reveal').forEach(e => e.classList.add('in')); window.scrollTo(0, 0)")
         try? await Task.sleep(for: .milliseconds(900))
-        let configuration = WKSnapshotConfiguration()
-        configuration.rect = CGRect(origin: .zero, size: Self.size)
-        guard let image = try? await webView.takeSnapshot(configuration: configuration) else { return nil }
-        #if os(macOS)
-        guard let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else { return nil }
-        return bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.8])
-        #else
-        return image.jpegData(compressionQuality: 0.8)
-        #endif
     }
 
     private func finish() {

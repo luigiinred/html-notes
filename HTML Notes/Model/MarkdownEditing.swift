@@ -324,3 +324,26 @@ struct MarkdownEditing: Equatable {
         text = (text as NSString).replacingCharacters(in: range, with: string)
     }
 }
+
+/// A Markdown note as Apple Notes shows it: a title line (stored as `# Title`) and the body under it.
+enum MarkdownTitle {
+    static func split(_ text: String) -> (title: String, body: String) {
+        guard text.hasPrefix("# ") else { return ("", text) }
+        let lineEnd = text.firstIndex(of: "\n") ?? text.endIndex
+        let title = String(text[text.index(text.startIndex, offsetBy: 2)..<lineEnd])
+        var rest = lineEnd < text.endIndex ? text[text.index(after: lineEnd)...] : ""
+        if rest.hasPrefix("\n") { rest = rest.dropFirst() }
+        return (title, String(rest))
+    }
+
+    static func compose(title: String, body: String) -> String {
+        let title = title.replacingOccurrences(of: "\n", with: " ")
+        return title.isEmpty ? body : "# \(title)\n\n" + body
+    }
+
+    /// UTF-16 length of everything before the body.
+    static func bodyOffset(in text: String) -> Int {
+        let parts = split(text)
+        return (text as NSString).length - (parts.body as NSString).length
+    }
+}

@@ -28,7 +28,7 @@
 </body>
 ```
 
-Changing the theme replaces only `hn-theme` and the `htmlnotes-theme` meta.
+A theme is the starting look of a new page. Notes have no theme switcher; agents restyle a page by editing it.
 
 ## Template manifest
 

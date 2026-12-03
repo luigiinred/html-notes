@@ -74,6 +74,7 @@ enum SidebarItem: Hashable, Codable, Sendable {
     case pinned
     case recents
     case folder(String)
+    case note(String)
     case tag(String)
     case collection(UUID)
     case kind(NoteKind)
@@ -99,6 +100,16 @@ enum ExampleSet: String, Hashable, Codable, Sendable, CaseIterable {
         case .themes: "paintpalette"
         }
     }
+}
+
+/// A row in the sidebar's file tree: a folder, a page with subpages, or a note.
+struct LibraryNode: Identifiable, Hashable {
+    var id: String
+    var name: String
+    var item: SidebarItem
+    var note: Note?
+    var isFolder: Bool
+    var children: [LibraryNode]?
 }
 
 struct FolderNode: Identifiable, Hashable {

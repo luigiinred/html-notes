@@ -35,6 +35,23 @@ enum Platform {
         #endif
     }
 
+    /// Shows the system share sheet for a file.
+    static func share(_ url: URL) {
+        #if os(macOS)
+        guard let view = NSApp.keyWindow?.contentView else { return }
+        let picker = NSSharingServicePicker(items: [url])
+        picker.show(relativeTo: CGRect(x: view.bounds.maxX - 60, y: view.bounds.maxY - 8, width: 1, height: 1), of: view, preferredEdge: .minY)
+        #else
+        guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
+              var top = window.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = window
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: window.bounds.maxX - 60, y: 60, width: 1, height: 1)
+        top.present(sheet, animated: true)
+        #endif
+    }
+
     #if os(macOS)
     static func reveal(_ url: URL) {
         NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -100,25 +117,3 @@ struct ChipFlow: Layout {
     }
 }
 
-struct TagChip: View {
-    let tag: String
-    var onRemove: (() -> Void)?
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Text("#\(tag)")
-            if let onRemove {
-                Button(action: onRemove) {
-                    Image(systemName: "xmark").font(.caption2.weight(.bold))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Remove \(tag)")
-            }
-        }
-        .font(.callout)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(Capsule().fill(.tint.opacity(0.14)))
-        .foregroundStyle(.tint)
-    }
-}

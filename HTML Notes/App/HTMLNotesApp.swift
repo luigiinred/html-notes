@@ -25,6 +25,10 @@ struct HTMLNotesApp: App {
                 Button("New from Template…") { model.showTemplates = true }
                     .keyboardShortcut("n", modifiers: [.command, .option])
             }
+            CommandGroup(replacing: .sidebar) {
+                Button(model.columns == .all ? "Hide Sidebar" : "Show Sidebar") { model.toggleSidebar() }
+                    .keyboardShortcut("s", modifiers: [.command, .control])
+            }
             CommandMenu("Go") {
                 Button("Quick Open…") { model.showQuickOpen.toggle() }
                     .keyboardShortcut("k")

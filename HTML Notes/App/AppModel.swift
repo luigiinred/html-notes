@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
@@ -9,6 +10,7 @@ final class AppModel {
     let agent = AgentChat()
     private let widgets = WidgetPublisher()
     var showAgent = false
+    var columns: NavigationSplitViewVisibility = .all
     private(set) var library: Library
     var sidebarSelection: SidebarItem? = .all
     var selectedNotePath: String?
@@ -32,6 +34,10 @@ final class AppModel {
         self.library = library ?? Library(root: location.url)
     }
 
+    func toggleSidebar() {
+        columns = columns == .all ? .doubleColumn : .all
+    }
+
     func openNote(_ path: String) {
         guard path != selectedNotePath else { return }
         if let current = selectedNotePath { noteBackStack.append(current) }
@@ -45,8 +51,11 @@ final class AppModel {
     }
 
     var currentFolder: String {
-        if case .folder(let path) = sidebarSelection { return path }
-        return ""
+        switch sidebarSelection {
+        case .folder(let path): return path
+        case .note(let path): return library.note(at: path)?.folder ?? ""
+        default: return ""
+        }
     }
 
     func startWatching() {
@@ -91,7 +100,7 @@ final class AppModel {
 
     func createNote(_ kind: NoteKind) {
         do {
-            let note = try library.createNote(kind: kind, in: currentFolder)
+            let note = try library.createNote(kind: kind, in: currentFolder, content: kind == .markdown ? "" : nil)
             switch sidebarSelection {
             case .tag(let tag): library.setTags([tag], for: note.path)
             case .collection(let id): library.add(note.path, to: id)

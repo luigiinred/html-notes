@@ -5,19 +5,18 @@ struct SidebarView: View {
     @State private var prompt: NamePrompt?
     @State private var promptText = ""
     @State private var folderToDelete: String?
+    @AppStorage("sidebar.libraryExpanded") private var libraryExpanded = true
+    @AppStorage("sidebar.typesExpanded") private var typesExpanded = true
+    @AppStorage("sidebar.examplesExpanded") private var examplesExpanded = false
 
     private enum NamePrompt: Identifiable {
         case newFolder(parent: String)
         case renameFolder(String)
-        case newCollection
-        case renameCollection(UUID)
 
         var id: String {
             switch self {
             case .newFolder(let parent): "new-folder-\(parent)"
             case .renameFolder(let path): "rename-folder-\(path)"
-            case .newCollection: "new-collection"
-            case .renameCollection(let id): "rename-collection-\(id)"
             }
         }
 
@@ -25,8 +24,6 @@ struct SidebarView: View {
             switch self {
             case .newFolder: "New Folder"
             case .renameFolder: "Rename Folder"
-            case .newCollection: "New Collection"
-            case .renameCollection: "Rename Collection"
             }
         }
     }
@@ -43,92 +40,50 @@ struct SidebarView: View {
                 row(.openItems, "Open Items", "checklist", count: library.openItems.count)
             }
 
-            Section {
-                ForEach(library.metadata.collections) { collection in
-                    row(.collection(collection.id), collection.name, collection.symbol, count: library.notes(in: .collection(collection.id)).count)
-                        .dropDestination(for: String.self) { paths, _ in
-                            paths.forEach { library.add($0, to: collection.id) }
-                            return true
-                        }
-                        .contextMenu {
-                            Button("Rename…", systemImage: "pencil") { ask(.renameCollection(collection.id), prefill: collection.name) }
-                            Button("Delete Collection", systemImage: "trash", role: .destructive) {
-                                if model.sidebarSelection == .collection(collection.id) { model.sidebarSelection = .all }
-                                library.deleteCollection(collection.id)
-                            }
-                        }
+            Section(isExpanded: $libraryExpanded) {
+                OutlineGroup(library.tree(), children: \.children) { node in
+                    treeRow(node)
                 }
             } header: {
-                header("Collections") { ask(.newCollection) }
+                header("Library") { ask(.newFolder(parent: "")) }
             }
 
-            Section {
-                OutlineGroup(FolderNode.tree(from: library.folders), children: \.children) { node in
-                    if let page = library.page(forFolder: node.path) {
-                        Label(page.title, systemImage: page.kind == .html ? "doc.richtext" : "doc.text")
-                            .badge(library.subpages(of: page.path).count)
-                            .tag(SidebarItem.folder(node.path))
-                            .dropDestination(for: String.self) { paths, _ in move(paths, to: node.path) }
-                            .contextMenu {
-                                Button("New Subpage", systemImage: "doc.badge.plus") {
-                                    model.perform {
-                                        let subpage = try library.createSubpage(of: page.path)
-                                        model.sidebarSelection = .folder(node.path)
-                                        model.openNote(subpage.path)
-                                    }
-                                }
-                                Divider()
-                                NoteActionsMenu(note: page)
-                            }
-                    } else {
-                        Label(node.name, systemImage: "folder")
-                            .tag(SidebarItem.folder(node.path))
-                            .dropDestination(for: String.self) { paths, _ in move(paths, to: node.path) }
-                            .contextMenu {
-                                Button("New Subfolder…", systemImage: "folder.badge.plus") { ask(.newFolder(parent: node.path)) }
-                                Button("Rename…", systemImage: "pencil") { ask(.renameFolder(node.path), prefill: node.name) }
-                                Button("Delete Folder…", systemImage: "trash", role: .destructive) { folderToDelete = node.path }
-                            }
-                    }
-                }
-            } header: {
-                header("Folders") { ask(.newFolder(parent: "")) }
-            }
-
-            let tags = library.allTags
-            if !tags.isEmpty {
-                Section("Tags") {
-                    ForEach(tags, id: \.tag) { item in
-                        row(.tag(item.tag), item.tag, "number", count: item.count)
-                    }
-                }
-            }
-
-            Section("Types") {
+            Section(isExpanded: $typesExpanded) {
                 ForEach(NoteKind.allCases) { kind in
                     row(.kind(kind), kind.title, kind.symbol, count: library.notes(in: .kind(kind)).count)
                 }
+            } header: {
+                Text("Types")
             }
 
             #if DEBUG
-            Section("Examples") {
+            Section(isExpanded: $examplesExpanded) {
                 ForEach(ExampleSet.allCases, id: \.self) { set in
                     row(.examples(set), set.title, set.symbol, count: ExampleCatalog.items(in: set).count)
                 }
+            } header: {
+                Text("Examples")
             }
             #endif
         }
         .navigationTitle("HTML Notes")
-        #if os(macOS)
-        .navigationSplitViewColumnWidth(min: 210, ideal: 240)
-        #endif
         .onChange(of: model.sidebarSelection) {
-            if case .folder(let path) = model.sidebarSelection, let page = library.page(forFolder: path) {
-                model.selectedNotePath = page.path
+            switch model.sidebarSelection {
+            case .folder(let path): if let page = library.page(forFolder: path) { model.selectedNotePath = page.path }
+            case .note(let path): model.selectedNotePath = path
+            default: break
             }
         }
+        #if os(macOS)
+        .toolbar(removing: .sidebarToggle)
+        #endif
         .toolbar {
-            #if !os(macOS)
+            #if os(macOS)
+            ToolbarItem(placement: .navigation) {
+                Button("Hide Sidebar", systemImage: "sidebar.left") { model.toggleSidebar() }
+                    .help("Hide the sidebar (⌃⌘S)")
+            }
+            #else
             ToolbarItem(placement: .topBarLeading) {
                 Button("Settings", systemImage: "gearshape") { model.showSettings = true }
             }
@@ -136,7 +91,6 @@ struct SidebarView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu("Add", systemImage: "plus") {
                     Button("New Folder", systemImage: "folder.badge.plus") { ask(.newFolder(parent: model.currentFolder)) }
-                    Button("New Collection", systemImage: "square.stack.3d.up.badge.automatic") { ask(.newCollection) }
                     #if os(macOS)
                     Divider()
                     Button("Import from Apple Notes…", systemImage: "note.text") { model.showAppleNotesImport = true }
@@ -157,6 +111,49 @@ struct SidebarView: View {
                     model.sidebarSelection = .all
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func treeRow(_ node: LibraryNode) -> some View {
+        let library = model.library
+        if let note = node.note, !node.isFolder, case .folder(let path) = node.item {
+            Label(note.title, systemImage: note.kind == .html ? "doc.richtext" : "doc.text")
+                .tag(node.item)
+                .dropDestination(for: String.self) { paths, _ in move(paths, to: path) }
+                .contextMenu {
+                    Button("New Subpage", systemImage: "doc.badge.plus") { newSubpage(of: note, folder: path) }
+                    Divider()
+                    NoteActionsMenu(note: note)
+                }
+        } else if let note = node.note {
+            Label(note.title, systemImage: note.kind == .html ? "doc.richtext" : "doc.text")
+                .tag(node.item)
+                .draggable(note.path)
+                .contextMenu {
+                    Button("New Subpage", systemImage: "doc.badge.plus") { newSubpage(of: note, folder: Library.subpageFolder(of: note.path)) }
+                    Divider()
+                    NoteActionsMenu(note: note)
+                }
+        } else if case .folder(let path) = node.item {
+            Label(node.name, systemImage: "folder")
+                .badge(library.notes(in: .folder(path)).count)
+                .tag(node.item)
+                .dropDestination(for: String.self) { paths, _ in move(paths, to: path) }
+                .contextMenu {
+                    Button("New Subfolder…", systemImage: "folder.badge.plus") { ask(.newFolder(parent: path)) }
+                    Button("Rename…", systemImage: "pencil") { ask(.renameFolder(path), prefill: node.name) }
+                    Button("Delete Folder…", systemImage: "trash", role: .destructive) { folderToDelete = path }
+                }
+        }
+    }
+
+    private func newSubpage(of page: Note, folder: String) {
+        let library = model.library
+        model.perform {
+            let subpage = try library.createSubpage(of: page.path)
+            model.sidebarSelection = .folder(folder)
+            model.openNote(subpage.path)
         }
     }
 
@@ -196,11 +193,6 @@ struct SidebarView: View {
                 let newPath = try library.renameFolder(path, to: name)
                 if model.sidebarSelection == .folder(path) { model.sidebarSelection = .folder(newPath) }
             }
-        case .newCollection:
-            let collection = library.createCollection(named: name)
-            model.sidebarSelection = .collection(collection.id)
-        case .renameCollection(let id):
-            library.renameCollection(id, to: name)
         }
     }
 

@@ -22,7 +22,9 @@ enum PageEditor {
         }
     }
 
-    static let enableScript = "window.__hnEdit && window.__hnEdit.enable()"
+    static func script(editing: Bool) -> String {
+        "window.__hnEdit && window.__hnEdit.\(editing ? "enable" : "disable")()"
+    }
 
     static var userScript: WKUserScript {
         WKUserScript(source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
@@ -151,7 +153,16 @@ enum PageEditor {
         });
       }, true);
 
-      window.__hnEdit = { enable };
+      function disable() {
+        enabled = false;
+        if (document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-hn-edit]")) document.activeElement.blur();
+        for (const el of document.querySelectorAll("[data-hn-edit]")) {
+          el.removeAttribute("data-hn-edit");
+          el.removeAttribute("contenteditable");
+        }
+      }
+
+      window.__hnEdit = { enable, disable };
     })();
     """#
 }

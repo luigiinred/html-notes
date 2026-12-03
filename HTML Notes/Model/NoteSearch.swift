@@ -64,7 +64,7 @@ enum NoteSearch {
 }
 
 enum NoteGrouping: String, CaseIterable, Identifiable {
-    case none, date, folder, type, tag
+    case none, date, folder, type
 
     var id: String { rawValue }
 
@@ -74,7 +74,6 @@ enum NoteGrouping: String, CaseIterable, Identifiable {
         case .date: "Date"
         case .folder: "Folder"
         case .type: "Type"
-        case .tag: "Tag"
         }
     }
 }
@@ -136,8 +135,6 @@ struct NoteSection: Identifiable, Equatable {
             result += grouped { [$0.folder.isEmpty ? "Library" : $0.folder] }
         case .type:
             result += grouped({ [$0.kind.title] }, order: NoteKind.allCases.map(\.title))
-        case .tag:
-            result += grouped { $0.tags.isEmpty ? ["Untagged"] : $0.tags.map { "#\($0)" } }
         }
         return result
     }

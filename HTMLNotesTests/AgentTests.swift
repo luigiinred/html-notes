@@ -51,7 +51,7 @@ struct AgentTests {
     @Test func codexStream() {
         #expect(parse(#"{"type":"thread.started","thread_id":"t1"}"#, .codex) == [.session("t1")])
         #expect(parse(#"{"type":"item.completed","item":{"type":"agent_message","text":"Hi"}}"#, .codex) == [.text("Hi")])
-        #expect(parse(#"{"type":"item.completed","item":{"type":"file_change","changes":[{"path":"/x/a.md","kind":"update"}]}}"#, .codex) == [.tool("Edited a.md")])
+        #expect(parse(#"{"type":"item.completed","item":{"type":"file_change","changes":[{"path":"/x/a.md","kind":"update"}]}}"#, .codex) == [.tool("Edited a.md"), .touched("/x/a.md")])
     }
 
     @Test func resumeArguments() {

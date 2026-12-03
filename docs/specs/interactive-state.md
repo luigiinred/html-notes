@@ -36,7 +36,7 @@ Add `data-hn-ignore` to anything that shouldn't be saved.
 
 ## Editing text on the page
 
-In an HTML note, headings, paragraphs, list items, table cells, captions and quotes can be edited in place.
+Turn on **Edit Text** in an HTML note's toolbar to edit headings, paragraphs, list items, table cells, captions and quotes in place. It is off by default.
 
 - Only text-only elements are editable. Anything inside interactive widgets, navigation, charts, forms, buttons and generated components is left alone.
 - Each edit names its element by tag, its text before the edit, and which match it is. The app finds that element in the source and replaces only its contents.
