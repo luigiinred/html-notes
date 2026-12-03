@@ -20,6 +20,43 @@ struct LibraryIntentTests {
         #expect(library.content(of: note).contains("Walk the dog"))
     }
 
+    @Test func createdPagesUseTheThemeAndKit() throws {
+        let library = try library()
+        let note = try CreateNoteIntent.create(title: "Plan", text: "<p>Hi</p>", format: .html, folder: nil, in: library)
+        let html = library.content(of: note)
+        #expect(html.contains("<style id=\"hn-kit\">"))
+        #expect(html.contains("<script id=\"hn-kit-js\">"))
+        let paragraph = try #require(html.range(of: "<p>Hi</p>"))
+        let main = try #require(html.range(of: "</main>"))
+        #expect(paragraph.upperBound <= main.lowerBound)
+    }
+
+    @Test func templatePagesFillFromADescriptionOrStartBlank() async throws {
+        let library = try library()
+        let template = try #require(TemplateCatalog.shared.templates.first)
+        let filled = try await LibraryActions.createFromTemplate(template, request: "anything", folder: "Plans/Week", in: library) { template, _ in
+            var values = template.sample
+            if case .object(var object) = values { object["title"] = .string("Filled Page"); values = .object(object) }
+            return values
+        }
+        #expect(filled.filled)
+        #expect(filled.note.title == "Filled Page")
+        #expect(filled.note.folder == "Plans/Week")
+        #expect(library.content(of: filled.note).contains("htmlnotes-template\" content=\"\(template.id)\""))
+
+        struct Failed: Error {}
+        let blank = try await LibraryActions.createFromTemplate(template, request: "anything", folder: nil, in: library) { _, _ in throw Failed() }
+        #expect(!blank.filled)
+        #expect(blank.note.title == template.title)
+    }
+
+    @Test func templatesAreFoundByIdOrTitle() throws {
+        let template = try #require(TemplateCatalog.shared.templates.first)
+        #expect(LibraryActions.template(named: template.id)?.id == template.id)
+        #expect(LibraryActions.template(named: template.title.uppercased())?.id == template.id)
+        #expect(LibraryActions.template(named: "no such template") == nil)
+    }
+
     @Test func moveNoteCreatesTheTargetFolder() throws {
         let library = try library()
         let note = try library.createNote(kind: .html, title: "Trip")

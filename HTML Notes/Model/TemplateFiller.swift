@@ -18,8 +18,7 @@ enum TemplateFiller {
     }
 
     static func fill(_ template: NoteTemplate, request: String, agent: AgentChat, library: Library) async throws -> TemplateValue {
-        let style = AgentMemory.learns ? library.memory.entries(for: .user).map { "- \($0.text)" }.joined(separator: "\n") : ""
-        let system = instructions(for: template, style: style)
+        let system = instructions(for: template, library: library)
         switch agent.engine {
         case .claudeAPI:
             return try await fillWithClaude(template, request: request, system: system, model: agent.model)
@@ -31,6 +30,15 @@ enum TemplateFiller {
             }
             throw NoteTools.ToolError("Filling templates needs Apple Intelligence, the Claude API or an OpenAI-compatible server. Pick one in Settings.")
         }
+    }
+
+    static func fillOnDevice(_ template: NoteTemplate, request: String, library: Library) async throws -> TemplateValue {
+        try await fillOnDevice(template, request: request, system: instructions(for: template, library: library))
+    }
+
+    private static func instructions(for template: NoteTemplate, library: Library) -> String {
+        let style = AgentMemory.learns ? library.memory.entries(for: .user).map { "- \($0.text)" }.joined(separator: "\n") : ""
+        return instructions(for: template, style: style)
     }
 
     // MARK: JSON Schema, for API agents

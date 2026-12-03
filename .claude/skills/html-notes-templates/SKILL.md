@@ -1,6 +1,6 @@
 ---
 name: html-notes-templates
-description: Build or edit HTML Notes pages and templates with the shared kit — components, snippets, themes, the template manifest, interactive state (hn-state), breadcrumbs, subpages and file embeds. Use when asked to make a note, dashboard, template or design system page for the HTML Notes app, add a component to a note, restyle a page, or add a new template to Templates/.
+description: Build or edit HTML Notes pages and templates with the shared kit — components, snippets, themes, the template manifest, interactive state (hn-state), breadcrumbs, subpages and file embeds — and how Siri and the in-app agent create pages from them. Use when asked to make a note, dashboard, template or design system page for the HTML Notes app, add a component to a note, restyle a page, or add a new template to Templates/.
 ---
 
 # HTML Notes templates and pages
@@ -13,6 +13,22 @@ A note is a single `.html` file. The app injects a theme stylesheet, the kit sty
 - **Smaller models: build from parts.** Start from the closest template, fill its fields, and add kit components and snippets instead of writing layout and styles from scratch.
 - Either way, the page should work on a phone as well as a desktop, and interactive parts should save through `hn-state` (below).
 - Themes are starting looks for new pages, not something the user switches later. The app has no theme switcher.
+
+## Start from a template
+
+Every way of making a page goes through the templates and the kit, so pages look the same however they were made:
+
+| Who | How |
+|---|---|
+| You, writing files | Copy the closest `Templates/notes/*.html`, fill its fields, and keep the manifest's `htmlnotes-template` meta. With the MCP server, write the finished page with `write_note` |
+| In-app agents (Claude API, servers) | `list_templates`, then `template_fields` for the JSON Schema, then `create_from_template` with `id` and `values` |
+| Apple Intelligence | `list_templates`, then `create_from_template` with `id` and a `description`; the app fills the fields with guided generation |
+| Siri and Shortcuts | **Create from Template** (template, description, folder), for example "Make a Trip in HTML Notes" |
+
+- Pages from a template use the user's default theme and density (Settings › Style), or the template's own theme when none is set.
+- When no template fits, `create_page` (or Siri's Create Note) makes a themed kit page: `main.hn-page` with a breadcrumb and an `hn-hero`. `add_section` then adds or replaces `section.hn-section` blocks by heading, so `id` is the heading's slug and `data-nav` puts it in the top nav. Lines starting with `- ` become a list and `**bold**` works; everything else is escaped.
+- If filling a template fails (no model available), the page is created with empty fields and the reply says so.
+- The code for all of this is `HTML Notes/Model/LibraryActions.swift` (`createFromTemplate`, `createPage`) and `PageBuilder.swift`.
 
 ## Where things live
 

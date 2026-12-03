@@ -395,6 +395,9 @@ final class AgentChat {
     /// Strong models design pages themselves; the kit and templates are there to borrow from, not rules.
     nonisolated static let designFreedom = """
 
+    - For a new page, call list_templates first when you have it. If a template fits (a trip, recipe, meeting, \
+    weekly plan…), use create_from_template: it matches the user's chosen theme. Otherwise use create_page \
+    and add_section, or write the page yourself.
     - When you make or redesign an HTML page, you have full design freedom: any layout, styles, scripts and \
     libraries that suit the content. Templates, snippets and the kit's hn-* classes are optional parts to \
     borrow from. Make the page work well on a phone as well as a desktop.
@@ -405,7 +408,9 @@ final class AgentChat {
     You are the assistant in HTML Notes, a notes app. Keep replies to a few sentences of plain Markdown.
     Questions: answer from the open note's text when it's given. Use search_notes with one or two keywords \
     to find other notes, and read_note to read one. Read each note at most once.
-    Making a page, plan, list or research: call create_page first. Each time you learn something, save it \
+    Making a page: if it's a kind of page a template covers, like a trip, recipe, meeting, workout or weekly \
+    plan, call list_templates, then create_from_template with the template id and every detail the user gave. \
+    Otherwise, and for research, call create_page first. Each time you learn something, save it \
     right away with add_section, one section per topic; call add_section again with the same heading to \
     update a section. The page holds the details, so don't repeat them in the chat. Finish with two \
     sentences naming the page.
@@ -794,7 +799,7 @@ enum NoteTools {
              properties: [:], required: []),
         Spec(name: "template_fields", description: "Returns a template's fields as JSON Schema, so you can fill it.",
              properties: ["id": "The template id."], required: ["id"]),
-        Spec(name: "create_from_template", description: "Creates a beautifully designed HTML note from a template. Prefer this over writing HTML by hand when a template fits.",
+        Spec(name: "create_from_template", description: "Creates a designed HTML page from a template, in the user's theme. Prefer this over create_page or hand-written HTML when a template fits; call template_fields for the values.",
              properties: ["id": "The template id.", "values": "A JSON object matching template_fields.", "folder": "A folder path, or empty."], required: ["id", "values"]),
         Spec(name: "resolve_comment", description: "Marks a comment thread resolved, once what it asked for is done.",
              properties: ["id": "The comment id."], required: ["id"]),
@@ -945,23 +950,19 @@ enum NoteTools {
                   let target = AgentMemory.Target(rawValue: try string("target")) else { throw ToolError("Use action add, patch or remove, and target user or library.") }
             return try library.changeMemory(action, target: target, content: input["content"] as? String, oldText: input["old_text"] as? String, source: "Agent")
         case "list_templates":
+            if input["short"] != nil { return TemplateCatalog.shared.templates.map { "\($0.id): \($0.title)" }.joined(separator: "\n") }
             return TemplateCatalog.shared.templates.map { "- \($0.id): \($0.title) (\($0.category)) — \($0.description)" }.joined(separator: "\n")
         case "template_fields":
             guard let template = TemplateCatalog.shared.template(try string("id")) else { throw ToolError("No template with that id; call list_templates.") }
             let data = try JSONSerialization.data(withJSONObject: TemplateFiller.jsonSchema(for: template.fields), options: [.sortedKeys])
             return String(decoding: data, as: UTF8.self)
         case "create_from_template":
-            guard let template = TemplateCatalog.shared.template(try string("id")) else { throw ToolError("No template with that id; call list_templates.") }
+            guard let template = LibraryActions.template(named: try string("id")) else { throw ToolError("No template with that id; call list_templates.") }
             let raw = input["values"]
             let object: Any? = (raw as? String).flatMap(TemplateFiller.parseJSONObject) ?? raw
             guard let object, object is [String: Any] else { throw ToolError("values must be a JSON object.") }
-            let values = TemplateValue(json: object)
-            let title = values["title"]?.string.flatMap { $0.isEmpty ? nil : $0 } ?? template.title
-            let folder = ((input["folder"] as? String) ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
-            guard !folder.contains("..") else { throw ToolError("Use a folder inside the library.") }
-            let html = TemplateCatalog.shared.render(template, values: values, themeID: StylePreferences.theme, density: StylePreferences.density)
-            let note = try library.createNote(kind: .html, title: title, in: folder, content: html)
-            return "Created \(note.path)."
+            let note = try LibraryActions.createFromTemplate(template, values: TemplateValue(json: object), folder: input["folder"] as? String, in: library)
+            return "Created \(note.path). Add to it with add_section."
         case "resolve_comment":
             guard let id = UUID(uuidString: try string("id")) else { throw ToolError("That isn't a comment id.") }
             try library.setResolved(id, true)

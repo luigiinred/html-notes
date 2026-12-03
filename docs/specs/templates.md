@@ -53,6 +53,7 @@ A theme is the starting look of a new page. Notes have no theme switcher; agents
 - `<!-- htmlnotes:style -->` in the head marks where theme and kit styles go; the kit script is added before `</body>`.
 - Categories are ordered Plan, Travel & Events, Food & Home, Work, Design, Personal, Health, Money, Learning, Creative.
 - Fields are filled by Apple Intelligence, Claude or the sync server from a description, or from the sample.
+- Siri's Create from Template and the agents' `create_from_template` tool use the same templates, in the default theme. Pages made without a template (`create_page`, Create Note) are kit pages in that theme too.
 
 ## Placeholder language
 

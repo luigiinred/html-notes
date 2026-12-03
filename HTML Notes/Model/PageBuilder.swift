@@ -1,16 +1,31 @@
 import Foundation
 
-/// Builds and grows simple kit pages from plain text, for agents that can't write HTML reliably.
+/// Builds and grows themed kit pages from plain text, for Siri and agents that can't write HTML reliably.
 enum PageBuilder {
     static func page(title: String, summary: String) -> String {
-        let blank = Library.template(for: .html, title: title)
-        let body = """
+        let catalog = TemplateCatalog.shared
+        let theme = catalog.theme(StylePreferences.theme)
+        let escaped = TextTools.escapeHTML(title)
+        let lede = summary.isEmpty ? "" : "\n<p class=\"hn-lede\">\(inline(summary))</p>"
+        return """
+        <!doctype html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>\(escaped)</title>
+        <meta name="htmlnotes-theme" content="\(theme?.id ?? "")">
+        \(catalog.styleTags(theme: theme, density: StylePreferences.density))
+        </head>
+        <body>
         <main class="hn-page">
-        <header class="hn-hero"><h1 class="hn-title">\(TextTools.escapeHTML(title))</h1>\(summary.isEmpty ? "" : "<p class=\"hn-lede\">\(inline(summary))</p>")</header>
+        <nav class="hn-breadcrumb" data-auto aria-label="Breadcrumb"></nav>
+        <header class="hn-hero"><h1 class="hn-title">\(escaped)</h1>\(lede)</header>
         </main>
+        \(catalog.scriptTag)
+        </body>
+        </html>
         """
-        guard let start = blank.range(of: "<body>"), let end = blank.range(of: "</body>") else { return blank }
-        return blank.replacingCharacters(in: start.upperBound..<end.lowerBound, with: "\n" + body + "\n")
     }
 
     /// Adds a section, or replaces the section that already has this heading.

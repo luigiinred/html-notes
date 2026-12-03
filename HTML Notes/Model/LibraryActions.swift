@@ -9,6 +9,7 @@ enum LibraryActions {
         "ListNotesIntent": "list_notes",
         "ReadNoteIntent": "read_note",
         "CreateNoteIntent": "create_page",
+        "CreateFromTemplateIntent": "create_from_template",
         "CreateSubpageIntent": "create_subpage",
         "AddSectionIntent": "add_section",
         "AppendToNoteIntent": "add_section",
@@ -54,6 +55,33 @@ enum LibraryActions {
             source = body.isEmpty ? page : TemplateCatalog.insert(body + "\n", beforeClosing: "main", in: page)
         }
         return try library.createNote(kind: .html, title: title, in: folder, content: source)
+    }
+
+    static func template(named raw: String) -> NoteTemplate? {
+        let key = raw.trimmingCharacters(in: .whitespaces).lowercased()
+        let catalog = TemplateCatalog.shared
+        return catalog.template(key) ?? catalog.templates.first { $0.title.lowercased() == key }
+    }
+
+    static func createFromTemplate(_ template: NoteTemplate, values: TemplateValue, folder: String?, in library: Library) throws -> Note {
+        let folder = try cleanFolder(folder)
+        try ensureFolder(folder, in: library)
+        let title = values["title"]?.string.flatMap { $0.isEmpty ? nil : $0 } ?? template.title
+        let html = TemplateCatalog.shared.render(template, values: values, themeID: StylePreferences.theme, density: StylePreferences.density)
+        return try library.createNote(kind: .html, title: title, in: folder, content: html)
+    }
+
+    /// Fills the template from a description; when filling fails the note starts blank.
+    static func createFromTemplate(_ template: NoteTemplate, request: String, folder: String?, in library: Library,
+                                   fill: (NoteTemplate, String) async throws -> TemplateValue) async throws -> (note: Note, filled: Bool) {
+        _ = try cleanFolder(folder)
+        var values = TemplateFiller.blank(template.fields, title: template.title)
+        var filled = false
+        if !request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let result = try? await fill(template, request) {
+            values = result
+            filled = true
+        }
+        return (try createFromTemplate(template, values: values, folder: folder, in: library), filled)
     }
 
     static func addSection(_ heading: String, text: String, to path: String, in library: Library) throws -> Note {

@@ -207,7 +207,7 @@ final class OnDeviceAgent {
 
         func record(_ name: String, _ input: [String: String], output: String) {
             steps.append(AgentChat.describe(tool: name, input: input))
-            if name == "create_page", output.hasPrefix("Created "), let end = output.range(of: ". Add") {
+            if name == "create_page" || name == "create_from_template", output.hasPrefix("Created "), let end = output.range(of: ". Add") {
                 page = String(output[output.index(output.startIndex, offsetBy: 8)..<end.lowerBound])
             }
             if name == "add_section" || name == "edit_note" { page = page ?? input["path"] }
@@ -226,11 +226,36 @@ final class OnDeviceAgent {
         }
     }
 
+    @MainActor
+    private static func createFromTemplate(_ input: [String: String], library: Library, progress: Progress, onTool: @MainActor (String, [String: Any]) -> Void) async -> String {
+        let name = "create_from_template"
+        if let stop = progress.check(name, input) { return stop }
+        onTool(name, input)
+        let output: String
+        if let template = LibraryActions.template(named: input["id"] ?? "") {
+            do {
+                let result = try await LibraryActions.createFromTemplate(template, request: input["description"] ?? "", folder: input["folder"], in: library) { template, request in
+                    try await TemplateFiller.fillOnDevice(template, request: request, library: library)
+                }
+                output = "Created \(result.note.path). Add to it with add_section." + (result.filled ? "" : " It's blank; fill it with edit_note.")
+            } catch {
+                output = "Error: \(error.localizedDescription)"
+            }
+        } else {
+            output = "Error: No template with that id; call list_templates."
+        }
+        progress.record(name, input, output: output)
+        return output
+    }
+
     func respond(to prompt: String, request: String, library: Library, onTool: @escaping @MainActor (String, [String: Any]) -> Void) async throws -> String {
         #if canImport(FoundationModels)
         let progress = Progress()
         let run: @Sendable (String, [String: String]) async throws -> String = { name, input in
-            try await MainActor.run {
+            if name == "create_from_template" {
+                return await Self.createFromTemplate(input, library: library, progress: progress, onTool: onTool)
+            }
+            return try await MainActor.run {
                 if let stop = progress.check(name, input) { return stop }
                 onTool(name, input)
                 // A thrown tool error ends the on-device reply, so hand it back as text the model can act on.
@@ -245,7 +270,7 @@ final class OnDeviceAgent {
         var next = prompt
         for attempt in 0..<3 {
             let session = LanguageModelSession(
-                tools: [SearchNotesTool(run: run), ReadNoteTool(run: run), CreatePageTool(run: run), AddSectionTool(run: run), EditNoteTool(run: run)],
+                tools: [SearchNotesTool(run: run), ReadNoteTool(run: run), ListTemplatesTool(run: run), CreateFromTemplateTool(run: run), CreatePageTool(run: run), AddSectionTool(run: run), EditNoteTool(run: run)],
                 instructions: AgentChat.onDeviceInstructions
             )
             self.session = session
@@ -295,6 +320,39 @@ private struct ReadNoteTool: Tool {
 
     func call(arguments: Arguments) async throws -> String {
         try await run(name, ["path": arguments.path])
+    }
+}
+
+private struct ListTemplatesTool: Tool {
+    let name = "list_templates"
+    let description = "Lists the app's designed page templates, like trip, recipe, meeting notes or weekly plan, with their ids."
+    let run: @Sendable (String, [String: String]) async throws -> String
+
+    @Generable
+    struct Arguments {}
+
+    func call(arguments: Arguments) async throws -> String {
+        try await run(name, ["short": "true"])
+    }
+}
+
+private struct CreateFromTemplateTool: Tool {
+    let name = "create_from_template"
+    let description = "Creates a designed page from a template, filled in from a description. Use it instead of create_page when a template fits."
+    let run: @Sendable (String, [String: String]) async throws -> String
+
+    @Generable
+    struct Arguments {
+        @Guide(description: "The template id from list_templates")
+        var id: String
+        @Guide(description: "What the page is about, with every detail the user gave")
+        var description: String
+        @Guide(description: "A folder path, or empty for the top level")
+        var folder: String
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        try await run(name, ["id": arguments.id, "description": arguments.description, "folder": arguments.folder])
     }
 }
 

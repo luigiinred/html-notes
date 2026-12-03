@@ -16,6 +16,6 @@ struct PageBuilderTests {
     @Test func textIsEscaped() {
         let page = PageBuilder.setSection("A <b>", text: "1 < 2 and **bold**", in: PageBuilder.page(title: "T", summary: ""))
         #expect(page.contains("1 &lt; 2 and <strong>bold</strong>"))
-        #expect(!page.contains("<b>"))
+        #expect(page.contains("<h2 class=\"hn-h2\">A &lt;b&gt;</h2>"))
     }
 }

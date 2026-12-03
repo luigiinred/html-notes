@@ -187,8 +187,8 @@ struct CreateNoteIntent: AppIntent {
     static func page(title: String, body: String) -> String {
         let lowered = body.lowercased()
         if lowered.contains("<html") || lowered.contains("<body") { return body }
-        let blank = Library.template(for: .html, title: title)
-        return body.isEmpty ? blank : TemplateCatalog.insert(body + "\n", beforeClosing: "body", in: blank)
+        let blank = PageBuilder.page(title: title, summary: "")
+        return body.isEmpty ? blank : TemplateCatalog.insert(body + "\n", beforeClosing: "main", in: blank)
     }
 }
 
@@ -279,6 +279,12 @@ struct HTMLNotesShortcuts: AppShortcutsProvider {
             phrases: ["New \(.applicationName) note", "Create a note in \(.applicationName)", "Make a note in \(.applicationName)", "Make a \(\.$format) note in \(.applicationName)", "Create a page in \(.applicationName)"],
             shortTitle: "New Note",
             systemImageName: "square.and.pencil"
+        )
+        AppShortcut(
+            intent: CreateFromTemplateIntent(),
+            phrases: ["Make a \(\.$template) in \(.applicationName)", "Create a \(\.$template) page in \(.applicationName)", "Create from a template in \(.applicationName)"],
+            shortTitle: "New from Template",
+            systemImageName: "square.on.square"
         )
         AppShortcut(
             intent: AppendToNoteIntent(),
