@@ -1,0 +1,67 @@
+# App features
+
+One SwiftUI app for Mac, iPad and iPhone (macOS 26 and iOS 26 or later).
+
+## Browsing
+
+- **Sidebar:** All Notes, Pinned, Recents (last 7 days), Open Items, Collections, Folders (with subpages nested under their page), Tags, Types, and Examples (Templates, Components, Themes).
+- **Note list:** group by date, folder, type or tag; sort by edited, created or title. Swipe to pin, delete or open more actions.
+- **Search** in the list or with **⌘K** Quick Open. Filters: `#tag`, `tag:x`, `in:folder`, `type:html`, `type:md`.
+
+## Notes
+
+| | HTML notes | Markdown notes |
+|---|---|---|
+| Default view | The page, editable in place | Rendered preview |
+| Source | Edit or Source and Page (More menu) | Editor with formatting bar |
+| Formatting | Snippets menu, Style menu (themes) | Title, headings, lists, checklists, tables, bold, italic, highlight, links |
+| Blocks | 40+ snippets | `/` commands: callout, toggle, code, divider, diagram, date |
+| Files | Paperclip, drag in, drop on the page | Paperclip, drag in |
+
+- Edits autosave. Changes made outside the app appear within a few seconds, keeping your scroll position.
+- Links between notes open in the app, with Back.
+- Subpages: New Subpage in the toolbar's Subpages menu or the sidebar's context menu.
+
+## Comments
+
+- Mac: right-click selected text or an image and choose **Add Comment**. iPhone and iPad: **Comment** in the text selection menu.
+- Threads are anchored to the quoted text with surrounding context, highlighted on the page, and listed in the Comments popover.
+- Agents can read, reply to and resolve threads.
+
+## History
+
+Every change is kept on the device (see [Library and note format](library-format.md#version-history)). Open History to browse versions by date and source, preview one, and restore it.
+
+## Agent panel
+
+**⌥⌘A** opens a chat about the open note or the whole library. The agent can read, search, edit and create notes, list open items, and remember your preferences (Settings › Memory).
+
+| Agent | Where |
+|---|---|
+| Apple Intelligence | On device |
+| Claude Code, Hermes, Codex CLI | Mac, run in the library folder with your own login |
+| Claude API | Your API key |
+| OpenAI-compatible servers | OpenAI, Ollama, LM Studio, OpenRouter, a Hermes gateway |
+
+## Widgets
+
+| Widget | Sizes | Shows |
+|---|---|---|
+| Recent Notes | Small, medium, large | The notes edited last, with folder or snippet and time; tap to open |
+| Note Preview | Small, medium, large | A picture of a note's first screen; pick a note or show the latest |
+
+WidgetKit can't show web content, so the app renders each recent note in an offscreen web view and saves a JPEG for the widget. Unsigned builds share widget data through `~/Library/Application Support/HTML Notes Widgets`; signed builds use the App Group `group.com.luigiinred.htmlnotes` (see `Config/Signing.xcconfig`).
+
+## Siri, Shortcuts and Spotlight
+
+App Intents: Search Notes, Read Note, Create Note, Append to Note, Open Note. Notes are indexed in Spotlight.
+
+## Import
+
+- Files: HTML, Markdown and text, by Import Files or by dropping them on the list.
+- Apple Notes (Mac): copies notes in as HTML and can update them later.
+
+## Sync
+
+- Any synced folder (iCloud Drive, Dropbox, Google Drive, OneDrive).
+- Or the self-hosted [sync server](server.md): Settings › Sync Server, with the server's URL and token. Conflicting edits keep both copies, the other one named `Name (conflict <device> <date>).html`.

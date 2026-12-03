@@ -1,38 +1,80 @@
 # HTML Notes
 
-A notes app for Mac, iPhone, and iPad where every note is a file: **HTML** dashboards (full JavaScript, CDN scripts, canvas), **Markdown** notes in the Apple Notes style. Agents can write dashboards straight into the library folder, and the app organizes them.
+A notes app for Mac, iPhone and iPad where every note is a file you own: **HTML** pages with full JavaScript, charts and interactive widgets, and **Markdown** notes in the Apple Notes style. Agents can write pages straight into the library folder, and the app organizes them.
 
-![iPad](docs/screenshots/ipad-dashboard.png)
+**[Website and Docker setup guide →](https://luigiinred.github.io/html-notes/)** · **[Specs](docs/specs/README.md)**
+
+![HTML Notes on Mac](docs/screenshots/mac-library.png)
+
+| iPad | iPhone |
+|---|---|
+| ![iPad dashboard](docs/screenshots/ipad-dashboard.png) | ![iPhone dashboard](docs/screenshots/iphone-dashboard.png) |
+
+### Templates
+
+| | | |
+|---|---|---|
+| ![Design System](docs/screenshots/template-design-system.jpg) | ![Wedding plan](docs/screenshots/template-wedding-plan.jpg) | ![Habit tracker](docs/screenshots/template-habit-tracker.jpg) |
+| Design System | Wedding Plan | Habit Tracker |
+| ![Net worth](docs/screenshots/template-net-worth.jpg) | ![Itinerary](docs/screenshots/template-itinerary.jpg) | ![Agent panel](docs/screenshots/mac-agent.png) |
+| Net Worth | Itinerary | Agent panel |
 
 ## Features
 
+### Your notes are files
+
 - **Folders** are real folders on disk. **Tags** come from the file (`<meta name="tags">`, front matter, `#hashtags`) or are added in the app. **Collections** group notes from anywhere. **Pinned** and **Recents** too.
-- **Search** in the list or with **⌘K** Quick Open. Filters: `#tag`, `tag:x`, `in:folder`, `type:html|md`.
-- **Group by** date, folder, type, or tag; sort by edited, created, or title.
-- **Preview, Edit, and Split** modes. Edits autosave, and changes made outside the app appear within a few seconds.
-- **Sync** via any folder: iCloud Drive, Dropbox, Google Drive, OneDrive, or the self-hosted server in `server/`.
-- **Formatting bar** for Markdown, like Apple Notes: title and heading styles, checklists, lists, tables, attachments, bold, italic, highlight, and links. Type **/** at the start of a line for Notion-style blocks (callout, toggle, code, divider, diagram, date). Lists continue when you press Return, and Apple Notes' shortcuts work (⇧⌘T, ⇧⌘H, ⇧⌘L, ⌘B, …).
-- **Agent panel** (⌥⌘A): chat about the open note, ask it to change the note, or ask about anything in the library. Pick the agent:
-  - **Apple Intelligence**, on device.
-  - **Claude Code**, **Hermes**, or **ChatGPT through the Codex CLI** (Mac), run in the library folder with your own login.
-  - **Claude API** with your key.
-  - **Any OpenAI-compatible server**: OpenAI, a Hermes gateway, Ollama, LM Studio, or OpenRouter.
-- **Comments**: right-click selected text or an image in an HTML note and choose Add Comment (on iPhone and iPad, Comment is in the selection menu), Google Docs style. A popover opens on Mac and a sheet on iPhone. Ask the agent to reply in the thread; agents see every open comment.
-- **Agent memory**, modeled on Hermes: as you chat, the agent saves short notes about what you like (in Settings › Memory) and uses them in later chats. You can edit or forget any of them.
-- **Templates** (⌥⌘N or Settings › Templates): over 40 dashboard-style HTML templates for recipes, trips, meetings, budgets, journals and more. Describe what you want and Apple Intelligence, Claude or your server fills it in. Templates use a shared kit with sticky headers, collapsible sections, pop-ups, tabs, calendars, boards and charts.
-- **Snippets and styles**: insert blocks like a calendar, kanban board, tabs, line chart, task list or a pop-up into any HTML note, and switch a note between 14 themes. A short style setup on first launch tells the agent how you like pages to look.
-- **Interactive pages**: checklists, habit grids, task lists, sticky notes, text fields and Notes areas can be ticked, added to and typed in. Changes are saved into the note itself, in a `<script type="application/json" id="hn-state">` block, so the HTML file is always current.
-- **Open Items** lists every unchecked checklist and task item across your notes, and lets you tick them off.
 - **Subpages**: a note's subpages are notes in a folder of the same name beside it (`Wedding.html` and `Wedding/Vendors.html`). They show in the sidebar under their page, and the Breadcrumb and Subpages components fill themselves in. Links between notes open in the app, with Back.
-- **Edit on the page**: in an HTML note, click a heading, paragraph, list item or table cell and type. Drop images or files onto the page to place them there. Changes are written into the note's HTML.
-- **Widgets**: Recent Notes, and Note Preview, which shows a picture of a note's first screen. Unsigned builds share widget data through `~/Library/Application Support/HTML Notes Widgets`; to sign with your team and use an App Group, see `Config/Signing.xcconfig`.
 - **Files in notes**: add images, PDFs, video, audio or any file with the paperclip or by dragging it in. Files are copied to an `Attachments` folder beside the note.
-- **Version history**: every change is kept on this device in a local SQLite database, grouped by who made it (you, an agent, another app). Open History to look back or restore.
-- **Siri and Shortcuts** on iOS: search, read, create and append to notes, and notes show up in Spotlight.
-- **Swipe** a note to pin it, delete it, or open more actions.
-- **Apple Notes import** (Mac): copies notes in as HTML and can update them later.
-- **MCP server**: the sync server in `server/` also serves `/mcp`, so agents can search, read, and write the library. It also has a read-only web view of every note and runs with `docker compose up`. See [server/README.md](server/README.md).
-- **Agent skills** in `.claude/skills/`: `html-notes-templates` (the kit, templates, themes and interactive state), `html-notes-restructure` (folders, subpages and moving notes safely) and `html-notes-mcp` (the MCP tools, sync API and Docker).
+- **Sync** through any folder (iCloud Drive, Dropbox, Google Drive, OneDrive) or the self-hosted server in `server/`.
+- **Version history**: every change is kept on the device in a local SQLite database, grouped by who made it. Open History to look back or restore.
+
+### Pages you can use
+
+- **Edit on the page**: in an HTML note, click a heading, paragraph, list item or table cell and type. Drop images or files onto the page to place them there. Changes are written into the note's HTML.
+- **Interactive pages**: checklists, habit grids, task lists, sticky notes, text fields and Notes areas can be ticked, added to and typed in. Changes are saved into the note itself, in a `<script type="application/json" id="hn-state">` block, so the file is always current.
+- **Open Items** lists every unchecked checklist and task item across your notes, and lets you tick them off.
+- **Templates** (⌥⌘N): over 40 HTML templates for trips, meetings, budgets, journals, design systems and more. Describe what you want and Apple Intelligence, Claude or your server fills it in.
+- **Snippets and themes**: insert blocks like a calendar, kanban board, tabs, line chart, task list or a pop-up into any HTML note, and switch between 14 themes.
+- **Comments**, Google Docs style: right-click selected text or an image and choose Add Comment (on iPhone and iPad, Comment is in the selection menu). Agents can reply in the thread.
+
+### Markdown like Apple Notes
+
+- **Formatting bar**: title and heading styles, checklists, lists, tables, attachments, bold, italic, highlight and links. Apple Notes' shortcuts work (⇧⌘T, ⇧⌘H, ⇧⌘L, ⌘B, …).
+- Type **/** at the start of a line for blocks: callout, toggle, code, divider, diagram, date. Lists continue when you press Return.
+
+### Finding things
+
+- **Search** in the list or with **⌘K** Quick Open. Filters: `#tag`, `tag:x`, `in:folder`, `type:html|md`.
+- **Group by** date, folder, type or tag; sort by edited, created or title. **Swipe** a note to pin, delete or open more actions.
+- **Widgets**: Recent Notes, and Note Preview, which shows a picture of a note's first screen.
+- **Siri, Shortcuts and Spotlight**: search, read, create and append to notes.
+
+### Agents
+
+- **Agent panel** (⌥⌘A): chat about the open note or the whole library, and ask it to change notes. Pick the agent: Apple Intelligence on device; Claude Code, Hermes or the Codex CLI on Mac with your own login; the Claude API with your key; or any OpenAI-compatible server (OpenAI, Ollama, LM Studio, OpenRouter).
+- **Agent memory**: the agent saves short notes about what you like (Settings › Memory) and uses them later. You can edit or forget any of them.
+- **MCP server**: the sync server serves `/mcp`, so agents can search, read and write the library. It also has a read-only web view and runs with `docker compose up`. See [server/README.md](server/README.md).
+- **Agent skills** in `.claude/skills/`: `html-notes-templates`, `html-notes-restructure` and `html-notes-mcp`.
+
+### Import
+
+- HTML, Markdown and text files, by Import Files or by dropping them on the list.
+- **Apple Notes** (Mac): copies notes in as HTML and can update them later.
+
+## Self-hosting the server
+
+```bash
+cd server
+docker compose up -d
+docker compose exec notes cat /data/.token
+```
+
+Then in the app, open Settings › Sync Server and enter `http://<host>:8787` and the token. The web view at `http://<host>:8787/` has no password, so keep it on your home network or behind a VPN. The [website](https://luigiinred.github.io/html-notes/) has the full guide.
+
+## Specs
+
+[docs/specs](docs/specs/README.md) describes what HTML Notes supports: the [library and note format](docs/specs/library-format.md), [interactive state](docs/specs/interactive-state.md), [templates, kit and themes](docs/specs/templates.md), [app features](docs/specs/app-features.md) and the [sync server, MCP and web view](docs/specs/server.md).
 
 ## For agents
 
@@ -49,7 +91,6 @@ Save notes as files in the HTML Notes library folder (Settings › Library shows
 ## Building
 
 There are two schemes. **HTML Notes Preview** builds a separate app (orange icon, its own bundle ID) for day-to-day development; **HTML Notes** is the release app.
-
 
 The Xcode project is generated from `project.yml`:
 
@@ -76,3 +117,7 @@ swiftc "HTML Notes/Model/Templates.swift" build/rt/main.swift -o build/render-te
 ```
 
 `Samples/` holds made-up notes used by the snapshot tests and demos.
+
+### Signing and widgets
+
+Builds are unsigned by default, and widgets share data through `~/Library/Application Support/HTML Notes Widgets`. To sign with your team and use an App Group, create `Config/Local.xcconfig` with the lines in `Config/Signing.xcconfig`.
