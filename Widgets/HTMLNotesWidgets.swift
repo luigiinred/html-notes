@@ -7,6 +7,9 @@ struct HTMLNotesWidgets: WidgetBundle {
     var body: some Widget {
         RecentNotesWidget()
         NotePreviewWidget()
+        #if os(iOS)
+        AgentActivityWidget()
+        #endif
     }
 }
 

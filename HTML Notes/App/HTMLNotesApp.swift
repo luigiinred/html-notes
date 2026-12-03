@@ -9,6 +9,10 @@ struct HTMLNotesApp: App {
         let model = AppModel()
         _model = State(initialValue: model)
         AppDependencyManager.shared.add { model }
+        #if os(iOS)
+        AgentBackground.register()
+        AgentBackground.onExpire = { [model] in model.agent.stop() }
+        #endif
     }
 
     var body: some Scene {

@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// The pull-out chat beside a note: it sees the open note and can search and edit the whole library.
@@ -5,6 +6,10 @@ struct AgentPanel: View {
     @Environment(AppModel.self) private var model
     @State private var draft = ""
     @State private var detachedPath: String?
+    @State private var images: [Data] = []
+    @State private var photoItems: [PhotosPickerItem] = []
+    @State private var pickingPhotos = false
+    @State private var pickingFiles = false
     @FocusState private var focused: Bool
     @AppStorage("settingsPane") private var settingsPane = SettingsPane.library
     #if os(macOS)
@@ -126,22 +131,8 @@ struct AgentPanel: View {
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let attached {
-                HStack(spacing: 4) {
-                    Label(attached.title, systemImage: attached.kind.symbol)
-                        .lineLimit(1)
-                    Button("Remove", systemImage: "xmark") { detachedPath = attached.path }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.borderless)
-                        .imageScale(.small)
-                        .help("Don't send this note with your message")
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.leading, 8)
-                .padding(.trailing, 6)
-                .padding(.vertical, 4)
-                .background(.primary.opacity(0.07), in: .capsule)
+            if attached != nil || !images.isEmpty {
+                attachmentStrip
             }
             TextField("Ask anything…", text: $draft, axis: .vertical)
                 .textFieldStyle(.plain)
@@ -162,69 +153,28 @@ struct AgentPanel: View {
                     }
                 }
                 #endif
-            HStack(spacing: 10) {
-                Menu {
-                    Button("New Chat", systemImage: "square.and.pencil") { agent.reset() }
-                    if let note, attached == nil {
-                        Button("Attach “\(note.title)”", systemImage: "paperclip") { detachedPath = nil }
-                    }
-                    Divider()
-                    Button("Agent Settings…", systemImage: "gearshape") { openSettings(.agent) }
-                    Button("Memory…", systemImage: "brain.head.profile") { openSettings(.memory) }
-                } label: {
-                    Label("More", systemImage: "plus").labelStyle(.iconOnly)
-                }
-                .menuStyle(.button)
-                .menuIndicator(.hidden)
-                .buttonStyle(.borderless)
-                .fixedSize()
-                .frame(width: 30, height: 30)
-                .background(.primary.opacity(0.08), in: .circle)
-                .help("More")
-                Menu {
-                    Picker("Agent", selection: Binding(get: { agent.engine }, set: { agent.engine = $0 })) {
-                        ForEach(AgentChat.availableEngines) { engine in
-                            Label(engine.title + (agent.isReady(engine) ? "" : " (Set Up)"), systemImage: engine.symbol).tag(engine)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    if !agent.engine.modelChoices.isEmpty {
-                        Picker("Model", selection: Binding(get: { agent.model }, set: { agent.model = $0 })) {
-                            ForEach(agent.engine.modelChoices, id: \.id) { Text($0.title).tag($0.id) }
-                        }
-                    }
-                } label: {
-                    Label(agentLabel, systemImage: agent.engine.symbol)
-                }
-                .menuStyle(.button)
-                .buttonStyle(.borderless)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize()
-                .disabled(agent.isRunning)
+            HStack(spacing: 8) {
+                addMenu
+                enginePill
                 Spacer(minLength: 0)
-                if agent.isRunning {
-                    Button { agent.stop() } label: {
-                        Image(systemName: "stop.fill")
-                            .font(.callout)
-                            .frame(width: 32, height: 32)
-                            .background(.primary.opacity(0.12), in: .circle)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Stop")
-                } else {
-                    let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    Button { send(draft) } label: {
-                        Image(systemName: "arrow.up")
-                            .font(.callout.weight(.semibold))
-                            .foregroundStyle(empty ? Color.secondary : Color.white)
-                            .frame(width: 32, height: 32)
-                            .background(empty ? Color.primary.opacity(0.1) : Color.accentColor, in: .circle)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(empty)
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .help("Send (⌘↩)")
+                sendButton
+            }
+        }
+        .photosPicker(isPresented: $pickingPhotos, selection: $photoItems, maxSelectionCount: 6, matching: .images)
+        .fileImporter(isPresented: $pickingFiles, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result else { return }
+            for url in urls {
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url), let jpeg = AgentImage.jpeg(from: data) { images.append(jpeg) }
+            }
+        }
+        .onChange(of: photoItems) {
+            let items = photoItems
+            photoItems = []
+            Task {
+                for item in items {
+                    if let data = try? await item.loadTransferable(type: Data.self), let jpeg = AgentImage.jpeg(from: data) { images.append(jpeg) }
                 }
             }
         }
@@ -243,10 +193,135 @@ struct AgentPanel: View {
         #endif
     }
 
+    private static let controlSize: CGFloat = 36
+
+    private var attachmentStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                if let attached {
+                    AttachmentCard(remove: { detachedPath = attached.path }) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Image(systemName: attached.kind.symbol)
+                                .font(.title3)
+                                .foregroundStyle(.tint)
+                            Spacer(minLength: 0)
+                            Text(attached.title)
+                                .font(.caption.weight(.medium))
+                                .lineLimit(2)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        .background(Color.accentColor.opacity(0.12))
+                    }
+                }
+                ForEach(Array(images.enumerated()), id: \.offset) { index, data in
+                    AttachmentCard(remove: { images.remove(at: index) }) {
+                        if let image = AgentImage.cgImage(data) {
+                            Image(decorative: image, scale: 1)
+                                .resizable()
+                                .scaledToFill()
+                        }
+                    }
+                }
+            }
+            .padding(.top, 6)
+            .padding(.trailing, 6)
+        }
+        .scrollClipDisabled()
+    }
+
+    private var addMenu: some View {
+        Menu {
+            Button("Photos", systemImage: "photo.on.rectangle") { pickingPhotos = true }
+            Button("Image Files", systemImage: "folder") { pickingFiles = true }
+            if let note, attached == nil {
+                Button("Attach “\(note.title)”", systemImage: "doc.richtext") { detachedPath = nil }
+            }
+            Divider()
+            Button("New Chat", systemImage: "square.and.pencil") { agent.reset() }
+            Button("Agent Settings…", systemImage: "gearshape") { openSettings(.agent) }
+            Button("Memory…", systemImage: "brain.head.profile") { openSettings(.memory) }
+        } label: {
+            Image(systemName: "plus")
+                .font(.body.weight(.medium))
+                .frame(width: Self.controlSize, height: Self.controlSize)
+                .background(.primary.opacity(0.08), in: .circle)
+                .contentShape(.circle)
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel("Add")
+    }
+
+    private var enginePill: some View {
+        Menu {
+            Picker("Agent", selection: Binding(get: { agent.engine }, set: { agent.engine = $0 })) {
+                ForEach(AgentChat.availableEngines) { engine in
+                    Label(engine.title + (agent.isReady(engine) ? "" : " (Set Up)"), systemImage: engine.symbol).tag(engine)
+                }
+            }
+            .pickerStyle(.inline)
+            if !agent.engine.modelChoices.isEmpty {
+                Picker("Model", selection: Binding(get: { agent.model }, set: { agent.model = $0 })) {
+                    ForEach(agent.engine.modelChoices, id: \.id) { Text($0.title).tag($0.id) }
+                }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(agent.engine.title)
+                    .foregroundStyle(.primary)
+                if let model = agent.engine.modelChoices.first(where: { $0.id == agent.model })?.title {
+                    Text(model).foregroundStyle(.secondary)
+                }
+            }
+            .font(.callout)
+            .lineLimit(1)
+            .padding(.horizontal, 14)
+            .frame(height: Self.controlSize)
+            .background(.primary.opacity(0.08), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .buttonStyle(.plain)
+        .fixedSize()
+        .disabled(agent.isRunning)
+    }
+
+    @ViewBuilder
+    private var sendButton: some View {
+        if agent.isRunning {
+            Button { agent.stop() } label: {
+                Image(systemName: "stop.fill")
+                    .font(.callout)
+                    .frame(width: Self.controlSize, height: Self.controlSize)
+                    .background(.primary.opacity(0.12), in: .circle)
+            }
+            .buttonStyle(.plain)
+            .help("Stop")
+        } else {
+            let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && images.isEmpty
+            Button { send(draft) } label: {
+                Image(systemName: "arrow.up")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(empty ? Color.secondary : Color.white)
+                    .frame(width: Self.controlSize, height: Self.controlSize)
+                    .background(empty ? Color.primary.opacity(0.1) : Color.accentColor, in: .circle)
+            }
+            .buttonStyle(.plain)
+            .disabled(empty)
+            .keyboardShortcut(.return, modifiers: .command)
+            .help("Send (⌘↩)")
+        }
+    }
+
     private func send(_ text: String) {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        agent.send(text, about: attached, library: model.library)
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !images.isEmpty else { return }
+        agent.send(text, about: attached, library: model.library, images: images)
         draft = ""
+        images = []
     }
 }
 
@@ -308,6 +383,19 @@ private struct AgentTurnView: View {
 
     private func userMessage(_ item: AgentChat.Item) -> some View {
         VStack(alignment: .trailing, spacing: 6) {
+            if !item.images.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(Array(item.images.enumerated()), id: \.offset) { _, data in
+                        if let image = AgentImage.cgImage(data) {
+                            Image(decorative: image, scale: 1)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: 72, height: 72)
+                                .clipShape(.rect(cornerRadius: 12))
+                        }
+                    }
+                }
+            }
             Text(item.text)
                 .textSelection(.enabled)
                 .padding(.horizontal, 14)
@@ -342,10 +430,12 @@ private struct AgentTurnView: View {
                     } else {
                         Text("Worked for \(Self.duration(from: turn.user?.date ?? .now, to: finished ?? .now))")
                     }
-                    if !turn.work.isEmpty {
-                        Image(systemName: "chevron.down")
+                    let steps = turn.work.filter { $0.kind == .tool && !$0.text.isEmpty }.count
+                    if steps > 0 {
+                        Text("· \(steps) \(steps == 1 ? "step" : "steps")")
+                        Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
-                            .rotationEffect(.degrees(expanded ? 180 : 0))
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
                     }
                 }
                 .font(.callout)
@@ -354,9 +444,11 @@ private struct AgentTurnView: View {
             }
             .buttonStyle(.plain)
             .disabled(turn.work.isEmpty)
-            if expanded || (running && turn.tail.isEmpty) {
+            let shown = expanded ? turn.work.filter { !$0.text.isEmpty }
+                : running && turn.tail.isEmpty ? Array(turn.work.filter { $0.kind == .tool && !$0.text.isEmpty }.suffix(1)) : []
+            if !shown.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(turn.work.filter { !$0.text.isEmpty }) { item in
+                    ForEach(shown) { item in
                         if item.kind == .tool {
                             Label(item.text, systemImage: Self.symbol(for: item.text))
                                 .font(.caption)
@@ -490,5 +582,30 @@ private struct CopyButton: View {
         }
         .buttonStyle(.borderless)
         .help("Copy")
+    }
+}
+
+private struct AttachmentCard<Content: View>: View {
+    let remove: () -> Void
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .frame(width: 84, height: 84)
+            .clipShape(.rect(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.primary.opacity(0.1)))
+            .overlay(alignment: .topTrailing) {
+                Button(action: remove) {
+                    Image(systemName: "xmark")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.black)
+                        .frame(width: 22, height: 22)
+                        .background(.white, in: .circle)
+                        .shadow(radius: 2)
+                }
+                .buttonStyle(.plain)
+                .offset(x: 6, y: -6)
+                .accessibilityLabel("Remove attachment")
+            }
     }
 }

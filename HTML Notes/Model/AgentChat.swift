@@ -15,6 +15,7 @@ final class AgentChat {
         var date = Date()
         /// The note a tool call wrote, as the agent named it (absolute or library-relative).
         var path: String?
+        var images: [Data] = []
     }
 
     enum Engine: String, CaseIterable, Identifiable {
@@ -97,6 +98,13 @@ final class AgentChat {
     static let serverKeyAccount = "agentServerKey"
 
     private(set) var items: [Item] = []
+    @ObservationIgnored private let liveActivity = AgentLiveActivity()
+    @ObservationIgnored private var pendingImages: [Data] = []
+
+    private func takePendingImages() -> [Data] {
+        defer { pendingImages = [] }
+        return pendingImages
+    }
     private(set) var isRunning = false
     /// When each turn finished, keyed by the user message that started it.
     private(set) var turnEnds: [UUID: Date] = [:]
@@ -198,7 +206,11 @@ final class AgentChat {
     // MARK: Conversation
 
     private func endTurn() {
-        if let currentTurn { turnEnds[currentTurn] = Date() }
+        if let currentTurn {
+            turnEnds[currentTurn] = Date()
+            let reply = items.last { $0.kind == .assistant }?.text
+            liveActivity.finish(reply?.split(separator: "\n").first.map(String.init))
+        }
         currentTurn = nil
     }
 
@@ -230,10 +242,11 @@ final class AgentChat {
         replyingTo = nil
     }
 
-    func send(_ text: String, about note: Note?, library: Library, replyingTo commentID: UUID? = nil, shown: String? = nil) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isRunning else { return }
-        let userItem = Item(kind: .user, text: shown ?? trimmed, context: note?.title)
+    func send(_ text: String, about note: Note?, library: Library, images: [Data] = [], replyingTo commentID: UUID? = nil, shown: String? = nil) {
+        var trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty || !images.isEmpty, !isRunning else { return }
+        if trimmed.isEmpty { trimmed = "Look at the attached image." }
+        let userItem = Item(kind: .user, text: shown ?? trimmed, context: note?.title, images: images)
         items.append(userItem)
         if let problem = setupProblem {
             append(.error, problem)
@@ -241,6 +254,7 @@ final class AgentChat {
         }
         isRunning = true
         currentTurn = userItem.id
+        liveActivity.start(request: shown ?? trimmed, engine: engine.title)
         replyingTo = commentID
         let engine = engine
         runningEngine = engine
@@ -249,9 +263,21 @@ final class AgentChat {
         let memory = AgentMemory.learns ? Self.memoryBlock(library.memory, engine: engine, firstTurn: firstTurn, nudge: turnsSinceMemory >= AgentMemory.nudgeInterval) : ""
         if !memory.isEmpty, turnsSinceMemory >= AgentMemory.nudgeInterval { turnsSinceMemory = 0 }
         turnsSinceMemory += 1
-        let prompt = engine == .appleIntelligence
+        var prompt = engine == .appleIntelligence
             ? Self.onDevicePrompt(trimmed, note: note, recap: Self.recap(items.dropLast()))
             : Self.contextBlock(for: note, comments: comments) + memory + trimmed
+        pendingImages = images
+        if !images.isEmpty {
+            switch engine {
+            case .appleIntelligence:
+                append(.error, "Apple Intelligence can't see images. Pick Claude or another agent to send them.")
+            case .claudeCode, .codex, .hermes:
+                let paths = AgentImage.writeForCLI(images)
+                prompt += "\n\nAttached images (read them with your file tools):\n" + paths.joined(separator: "\n")
+            case .claudeAPI, .openAICompatible:
+                break
+            }
+        }
         let start = items.count
         let memoryBefore = library.memory
         let agentReplies = commentID.flatMap { library.comment($0) }?.comment.messages.filter(\.isAgent).count ?? 0
@@ -405,7 +431,9 @@ final class AgentChat {
 
     func appendTool(_ name: String, input: [String: Any]) {
         streamingItem = nil
-        items.append(Item(kind: .tool, text: Self.describe(tool: name, input: input), path: Self.touchedPath(tool: name, input: input)))
+        let step = Self.describe(tool: name, input: input)
+        items.append(Item(kind: .tool, text: step, path: Self.touchedPath(tool: name, input: input)))
+        liveActivity.step(step)
     }
 
     private func markTouched(_ path: String) {
@@ -554,7 +582,8 @@ final class AgentChat {
 
     private func runClaudeAPI(_ prompt: String, library: Library) async {
         guard let key = Keychain.read(Self.claudeKeyAccount) else { return }
-        claudeMessages.append(["role": "user", "content": prompt])
+        let images = takePendingImages()
+        claudeMessages.append(["role": "user", "content": images.isEmpty ? prompt as Any : images.map(AgentImage.claudeBlock) + [["type": "text", "text": prompt]]])
         for _ in 0..<24 {
             if Task.isCancelled { return }
             let response: [String: Any]
@@ -601,7 +630,8 @@ final class AgentChat {
     private func runServer(_ prompt: String, library: Library) async {
         guard let base = URL(string: serverURL) else { return }
         if serverMessages.isEmpty { serverMessages.append(["role": "system", "content": Self.instructions]) }
-        serverMessages.append(["role": "user", "content": prompt])
+        let images = takePendingImages()
+        serverMessages.append(["role": "user", "content": images.isEmpty ? prompt as Any : [["type": "text", "text": prompt]] + images.map(AgentImage.openAIBlock)])
         let key = Keychain.read(Self.serverKeyAccount)
         for _ in 0..<24 {
             if Task.isCancelled { return }

@@ -47,6 +47,8 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.luigiinred.htmlnotes
             CFBundleURLSchemes: [htmlnotes]
+        NSSupportsLiveActivities: true
+        BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).agent"]
         NSUbiquitousContainers:
           iCloud.com.luigiinred.htmlnotes:
             NSUbiquitousContainerIsDocumentScopePublic: true
