@@ -84,6 +84,17 @@ struct LibraryIntentTests {
         #expect(NotesSchemaActions.replacingBody(of: "# Log\nOld", with: "# Log\nNew", kind: .markdown) == "# Log\nNew")
     }
 
+    @Test func openingFromSiriSelectsTheNote() throws {
+        let library = try library()
+        let model = AppModel(library: library)
+        let note = try library.createNote(kind: .html, title: "Trip")
+        model.showAgent = true
+        model.show(note.path)
+        #expect(model.selectedNotePath == note.path)
+        #expect(model.sidebarSelection == .note(note.path))
+        #expect(!model.showAgent)
+    }
+
     @Test func moveNoteCreatesTheTargetFolder() throws {
         let library = try library()
         let note = try library.createNote(kind: .html, title: "Trip")

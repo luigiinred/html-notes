@@ -14,7 +14,7 @@ struct SidebarView: View {
     @AppStorage("sidebar.libraryExpanded") private var libraryExpanded = true
     @AppStorage("sidebar.pinnedExpanded") private var pinnedExpanded = true
     @AppStorage("sidebar.sharedExpanded") private var sharedExpanded = true
-    @AppStorage("sidebar.recentsExpanded") private var recentsExpanded = false
+    @AppStorage("sidebar.recentsOpen") private var recentsExpanded = true
     @AppStorage("sidebar.examplesExpanded") private var examplesExpanded = false
 
     private enum NamePrompt: Identifiable {
@@ -60,6 +60,13 @@ struct SidebarView: View {
                         ForEach(pinned) { noteRow($0, tag: .pinnedNote($0.path), subtitle: $0.folder) }
                     }
                 }
+                let recent = library.notes.sorted { ($0.modified, $1.path) > ($1.modified, $0.path) }.prefix(5)
+                if !recent.isEmpty {
+                    Section("Recents", isExpanded: $recentsExpanded) {
+                        ForEach(recent) { noteRow($0, tag: .recentNote($0.path), subtitle: $0.folder) }
+                        row(.openItems, "Open Items", "checklist", count: library.openItems.count)
+                    }
+                }
                 if !model.cloud.folders.isEmpty {
                     Section("Shared", isExpanded: $sharedExpanded) {
                         ForEach(model.cloud.folders) { folder in
@@ -75,10 +82,6 @@ struct SidebarView: View {
                     header("Library") { ask(.newFolder(parent: "")) }
                 }
                 .dropDestination(for: String.self) { paths, _ in move(paths, to: "") }
-                Section("Recents", isExpanded: $recentsExpanded) {
-                    ForEach(library.notes(in: .recents).prefix(8)) { noteRow($0, tag: .recentNote($0.path), subtitle: $0.folder) }
-                    row(.openItems, "Open Items", "checklist", count: library.openItems.count)
-                }
                 #if DEBUG
                 Section("Examples", isExpanded: $examplesExpanded) {
                     ForEach(ExampleSet.allCases, id: \.self) { set in

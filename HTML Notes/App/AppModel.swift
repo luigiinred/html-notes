@@ -50,6 +50,16 @@ final class AppModel {
         return library.folders.contains(folder) ? .folder(folder) : .note(path)
     }
 
+    /// Opens a note from outside the app (Siri, a widget, a link), picking up a file written moments ago.
+    func show(_ path: String) {
+        if library.note(at: path) == nil { library.refreshNow() }
+        guard library.note(at: path) != nil else { return }
+        showAgent = false
+        showQuickOpen = false
+        selectedNotePath = path
+        sidebarSelection = treeItem(for: path)
+    }
+
     func openNote(_ path: String) {
         guard path != selectedNotePath else { return }
         if let current = selectedNotePath { noteBackStack.append(current) }

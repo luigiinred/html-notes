@@ -183,6 +183,22 @@ struct UpdateNoteSchemaIntent {
     }
 }
 
+@available(iOS 27, macOS 27, *)
+struct OpenSchemaNoteIntent: OpenIntent {
+    static let title: LocalizedStringResource = "Open Note"
+
+    @Parameter(title: "Note")
+    var target: SchemaNote
+
+    @Dependency private var model: AppModel
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        model.show(target.id)
+        return .result()
+    }
+}
+
 @MainActor
 enum NotesSchemaActions {
     static func create(name: String?, text: String, files: [IntentFile], folder: String?, pinned: Bool, in library: Library) throws -> Note {

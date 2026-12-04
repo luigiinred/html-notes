@@ -24,6 +24,7 @@ enum LibraryActions {
         "DeleteNoteIntent": nil,
         "DeleteFolderIntent": nil,
         "OpenNoteIntent": nil,
+        "OpenSchemaNoteIntent": nil,
         // Siri's Notes domain, the same as Create Note and Add to Note.
         "CreateNoteSchemaIntent": "create_page",
         "AppendTextSchemaIntent": "add_section",

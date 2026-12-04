@@ -244,8 +244,7 @@ struct OpenNoteIntent: OpenIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        model.sidebarSelection = nil
-        model.selectedNotePath = target.id
+        model.show(target.id)
         return .result()
     }
 }

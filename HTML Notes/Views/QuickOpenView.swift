@@ -10,7 +10,7 @@ struct QuickOpenView: View {
     private var results: [Note] {
         let notes = model.library.notes
         if query.trimmingCharacters(in: .whitespaces).isEmpty {
-            return Array(notes.sorted { $0.modified > $1.modified }.prefix(8))
+            return Array(notes.sorted { ($0.modified, $1.path) > ($1.modified, $0.path) }.prefix(8))
         }
         return Array(NoteSearch.search(query, in: notes).prefix(14))
     }
