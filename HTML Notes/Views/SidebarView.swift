@@ -16,15 +16,19 @@ struct SidebarView: View {
     @AppStorage("sidebar.sharedExpanded") private var sharedExpanded = true
     @AppStorage("sidebar.recentsOpen") private var recentsExpanded = true
     @AppStorage("sidebar.examplesExpanded") private var examplesExpanded = false
+    @AppStorage("sidebar.projectsExpanded") private var projectsExpanded = true
+    @AppStorage("sidebar.tagsExpanded") private var tagsExpanded = false
 
     private enum NamePrompt: Identifiable {
         case newFolder(parent: String)
         case renameFolder(String)
+        case newProject
 
         var id: String {
             switch self {
             case .newFolder(let parent): "new-folder-\(parent)"
             case .renameFolder(let path): "rename-folder-\(path)"
+            case .newProject: "new-project"
             }
         }
 
@@ -32,6 +36,7 @@ struct SidebarView: View {
             switch self {
             case .newFolder: "New Folder"
             case .renameFolder: "Rename Folder"
+            case .newProject: "New Project"
             }
         }
     }
@@ -67,6 +72,7 @@ struct SidebarView: View {
                         row(.openItems, "Open Items", "checklist", count: library.openItems.count)
                     }
                 }
+                projectsSection
                 if !model.cloud.folders.isEmpty {
                     Section("Shared", isExpanded: $sharedExpanded) {
                         ForEach(model.cloud.folders) { folder in
@@ -82,6 +88,7 @@ struct SidebarView: View {
                     header("Library") { ask(.newFolder(parent: "")) }
                 }
                 .dropDestination(for: String.self) { paths, _ in move(paths, to: "") }
+                tagsSection
                 #if DEBUG
                 Section("Examples", isExpanded: $examplesExpanded) {
                     ForEach(ExampleSet.allCases, id: \.self) { set in
@@ -139,6 +146,7 @@ struct SidebarView: View {
                     Button("From Template…", systemImage: "square.grid.2x2") { model.showTemplates = true }
                     Divider()
                     Button("New Folder", systemImage: "folder.badge.plus") { ask(.newFolder(parent: model.currentFolder)) }
+                    Button("New Project…", systemImage: "shippingbox") { ask(.newProject) }
                     Button("Import Files…", systemImage: "square.and.arrow.down") { importing = true }
                     #if os(macOS)
                     Button("Import from Apple Notes…", systemImage: "note.text") { model.showAppleNotesImport = true }
@@ -215,7 +223,7 @@ struct SidebarView: View {
                 if note.pinned { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(.orange) }
             }
         } icon: {
-            Image(systemName: children > 0 ? (note.kind == .html ? "doc.richtext.fill" : "doc.text.fill") : note.kind.symbol)
+            Image(systemName: note.isProject ? "shippingbox.fill" : children > 0 ? (note.kind == .html ? "doc.richtext.fill" : "doc.text.fill") : note.kind.symbol)
                 .foregroundStyle(onTrail ? AnyShapeStyle(.tint) : children > 0 ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
         }
         .badge(children)
@@ -296,6 +304,79 @@ struct SidebarView: View {
         }
     }
 
+    /// A project's row: its status beside the title, opening the project page.
+    private func projectRow(_ note: Note) -> some View {
+        let status = note.file.projectStatus ?? "active"
+        return Button { model.show(note.path) } label: {
+            Label {
+                HStack(spacing: HN.Space.xs) {
+                    Text(note.title).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(status.capitalized)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(status == "active" ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                }
+            } icon: {
+                Image(systemName: status == "done" ? "checkmark.seal" : "shippingbox").foregroundStyle(.tint)
+            }
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            ForEach(LibraryActions.projectStatuses, id: \.self) { option in
+                Button(option.capitalized) { [library = model.library] in model.perform { _ = try LibraryActions.setProjectStatus(note.path, option, in: library) } }
+                    .disabled(option == status)
+            }
+            Divider()
+            NoteActionsMenu(note: note)
+        }
+    }
+
+    @ViewBuilder
+    private var projectsSection: some View {
+        let projects = Self.projects(in: model.library.notes)
+        if !projects.isEmpty {
+            Section(isExpanded: $projectsExpanded) {
+                ForEach(projects) { projectRow($0) }
+            } header: {
+                header("Projects") { ask(.newProject) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var tagsSection: some View {
+        let tags: [TagCount] = Self.tagCounts(model.library.notes)
+        if !tags.isEmpty {
+            Section("Tags", isExpanded: $tagsExpanded) {
+                ForEach(tags) { tag in row(.tag(tag.tag), "#" + tag.tag, "number", count: tag.count) }
+            }
+        }
+    }
+
+    struct TagCount: Identifiable, Equatable {
+        let tag: String
+        let count: Int
+        var id: String { tag }
+    }
+
+    static func statusOrder(_ status: String?) -> Int {
+        LibraryActions.projectStatuses.firstIndex(of: status ?? "active") ?? LibraryActions.projectStatuses.count
+    }
+
+    static func projects(in notes: [Note]) -> [Note] {
+        notes.filter(\.isProject).sorted { first, second in
+            let a = (statusOrder(first.file.projectStatus), first.title.localizedLowercase)
+            let b = (statusOrder(second.file.projectStatus), second.title.localizedLowercase)
+            return a < b
+        }
+    }
+
+    static func tagCounts(_ notes: [Note]) -> [TagCount] {
+        var counts: [String: Int] = [:]
+        for note in notes { for tag in note.tags { counts[tag, default: 0] += 1 } }
+        return counts.map { TagCount(tag: $0.key, count: $0.value) }.sorted { ($1.count, $0.tag) < ($0.count, $1.tag) }
+    }
+
     private func row(_ item: SidebarItem, _ title: String, _ symbol: String, count: Int?) -> some View {
         Label(title, systemImage: symbol)
             .badge(count ?? 0)
@@ -326,6 +407,11 @@ struct SidebarView: View {
             model.perform {
                 let path = try library.createFolder(named: name, in: parent)
                 model.sidebarSelection = .folder(path)
+            }
+        case .newProject:
+            model.perform {
+                let note = try LibraryActions.createProject(name, in: library)
+                model.show(note.path)
             }
         case .renameFolder(let path):
             model.perform {

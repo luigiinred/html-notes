@@ -82,6 +82,16 @@ export function setSection(source, type, heading, markdown) {
   return at < 0 ? `${source}\n${section}` : `${source.slice(0, at)}${section}\n${source.slice(at)}`;
 }
 
+/** Marks an HTML page as a project with this status, replacing any earlier marks. */
+export function markProject(html, status) {
+  const page = html.replace(/\s*<meta name="(htmlnotes-kind|project-status)"[^>]*>/g, "");
+  const marks = `\n<meta name="htmlnotes-kind" content="project">\n<meta name="project-status" content="${escapeHTML(status)}">`;
+  const at = page.search(/<\/title>/i);
+  if (at >= 0) return page.slice(0, at + 8) + marks + page.slice(at + 8);
+  const head = page.search(/<head>/i);
+  return head >= 0 ? page.slice(0, head + 6) + marks + page.slice(head + 6) : page;
+}
+
 /** Applies exact find-and-replace edits; each `find` must appear exactly once. */
 export function applyEdits(source, edits) {
   let result = source;

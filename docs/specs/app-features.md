@@ -4,9 +4,10 @@ One SwiftUI app for Mac, iPad and iPhone (macOS 26 and iOS 26 or later).
 
 ## Browsing
 
-- **Sidebar:** the one navigation column. Pinned notes, the Library tree of folders and pages (subpages nested under their page), Recents with Open Items, and Examples. The folders and pages above the open note expand and are tinted, so you can see where it sits. Sections collapse.
+- **Sidebar:** the one navigation column. Pinned notes, Recents with Open Items, Projects, Shared, the Library tree of folders and pages (subpages nested under their page), Tags (collapsed until you open it), and Examples. The folders and pages above the open note expand and are tinted, so you can see where it sits. Sections collapse.
 - **Folders** without a page open a list of their notes: group by date, folder or type; sort by edited, created or title; swipe to pin or delete.
-- **Search** at the top of the sidebar (at the bottom on iPhone) or with **⌘K** Quick Open. Filters: `in:folder`, `type:html`, `type:md`.
+- **Search** at the top of the sidebar (at the bottom on iPhone) or with **⌘K** Quick Open. Filters: `in:folder`, `type:html`, `type:md`, `#tag`.
+- **Projects:** **New Project…** makes a page in `Projects/` with a folder for its notes. Projects list active first, then paused and done; right-click a project to change its status. Agents can create projects, set their status and tag notes.
 
 ## Notes
 

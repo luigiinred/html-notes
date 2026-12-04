@@ -50,7 +50,7 @@ test("initialize negotiates a version and lists tools", async () => {
   assert.equal((await post({ jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
 
   const { result: list } = await rpc("tools/list");
-  assert.deepEqual(list.tools.map((tool) => tool.name), ["library_overview", "search_notes", "list_notes", "read_note", "write_note", "create_page", "edit_note", "set_section", "capture", "note_links", "share_note", "unshare_note", "list_shares", "delete_note", "list_comments", "add_comment", "reply_to_comment", "resolve_comment"]);
+  assert.deepEqual(list.tools.map((tool) => tool.name), ["library_overview", "search_notes", "list_notes", "read_note", "write_note", "create_page", "edit_note", "set_section", "capture", "note_links", "share_note", "unshare_note", "list_shares", "create_project", "list_projects", "set_project_status", "tag_note", "delete_note", "list_comments", "add_comment", "reply_to_comment", "resolve_comment"]);
 });
 
 test("overview, search, and list see app tags, pins, and collections", async () => {
@@ -195,4 +195,42 @@ test("share links open read-only for anyone, serve only the note's attachments, 
 
   assert.equal((await call("unshare_note", { path: "Plans/Weekend.md" })).structuredContent.unshared, true);
   assert.equal((await fetch(shared.url)).status, 404);
+});
+
+test("projects are marked pages with a notes folder, listed active first", async () => {
+  const created = (await call("create_project", { name: "Shed Build", summary: "A garden shed.", content: "## Next steps\n- [ ] Buy wood" })).structuredContent;
+  assert.equal(created.path, "Projects/Shed Build.html");
+  assert.equal(created.folder, "Projects/Shed Build");
+  const page = (await call("read_note", { path: created.path })).structuredContent;
+  assert.match(page.content, /<meta name="htmlnotes-kind" content="project">/);
+  assert.equal(page.project, "active");
+  await call("create_page", { title: "Lumber List", content: "2x4s", folder: created.folder });
+  await call("create_project", { name: "Old Fence", status: "done" });
+  const listed = (await call("list_projects")).structuredContent.projects;
+  assert.deepEqual(listed.map(({ title, status, notes }) => [title, status, notes]), [["Shed Build", "active", 1], ["Old Fence", "done", 0]]);
+  const paused = (await call("set_project_status", { path: created.path, status: "paused" })).structuredContent;
+  assert.equal(paused.status, "paused");
+  const reread = (await call("read_note", { path: created.path })).structuredContent.content;
+  assert.equal(reread.match(/project-status/g).length, 1);
+  const bad = await call("set_project_status", { path: created.path, status: "someday" });
+  assert.equal(bad.isError, true);
+  const found = (await call("search_notes", { query: "is:project shed" })).structuredContent.results;
+  assert.deepEqual(found.map((result) => result.path), [created.path]);
+  const overview = (await call("library_overview")).structuredContent;
+  assert.deepEqual(overview.projects.map((project) => project.title), ["Shed Build"]);
+});
+
+test("tag_note adds and removes metadata tags without touching the file", async () => {
+  const path = "Dashboards/Garden.html";
+  const before = (await call("read_note", { path })).structuredContent;
+  const tagged = (await call("tag_note", { path, add: ["#Outdoors", "plants"] })).structuredContent;
+  assert.ok(tagged.tags.includes("outdoors") && tagged.tags.includes("plants"));
+  const removed = (await call("tag_note", { path, remove: ["plants", before.tags[0]] })).structuredContent;
+  assert.ok(!removed.tags.includes("plants"));
+  assert.ok(removed.tags.includes(before.tags[0]));
+  assert.match(removed.note, /written in the note itself/);
+  const after = (await call("read_note", { path })).structuredContent;
+  assert.equal(after.hash, before.hash);
+  const search = (await call("search_notes", { query: "#outdoors" })).structuredContent.results;
+  assert.deepEqual(search.map((result) => result.path), [path]);
 });

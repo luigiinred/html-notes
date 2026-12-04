@@ -211,6 +211,8 @@ extension RootView {
             OpenItemsView()
         case .folder(let path) where library.page(forFolder: path) == nil:
             NoteListView()
+        case .tag:
+            NoteListView()
         default:
             if let path = model.selectedNotePath, let note = library.note(at: path) {
                 NoteDetailView(note: note)

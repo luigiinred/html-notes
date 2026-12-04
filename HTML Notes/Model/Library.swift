@@ -498,7 +498,8 @@ extension Library {
             fileTags: parsed.tags,
             excerpt: String(excerpt.prefix(180)),
             searchText: (title + " " + parsed.plainText).lowercased(),
-            appleNotesID: parsed.appleNotesID
+            appleNotesID: parsed.appleNotesID,
+            projectStatus: parsed.projectStatus
         )
     }
 

@@ -38,6 +38,10 @@ A shared folder is one CloudKit record zone with a zone-wide share: a `Notebook`
 - Markdown: front matter `tags: [travel, weekly]` or inline `#hashtags`.
 - Tags added in the app are stored in `.htmlnotes/library.json` and merged with the file's tags.
 
+### Projects
+
+A project is a page marked with `<meta name="htmlnotes-kind" content="project">` and `<meta name="project-status" content="active">` (`active`, `paused` or `done`). In Markdown, use front matter `kind: project` and `status: active`. New projects go in `Projects/`, and their notes are the project page's subpages: `Projects/Garden.html` keeps its notes in `Projects/Garden/`.
+
 ## Folders and subpages
 
 - Every subfolder is a folder in the sidebar.

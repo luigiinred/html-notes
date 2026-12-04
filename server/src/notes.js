@@ -16,7 +16,7 @@ const decode = (text) => text
   .replace(/&amp;/g, "&");
 
 const collapse = (text) => text.split(/\s+/).filter(Boolean).join(" ");
-const normalizeTag = (tag) => tag.trim().replace(/^["']|["']$/g, "").replace(/^#+/, "").toLowerCase();
+export const normalizeTag = (tag) => tag.trim().replace(/^["']|["']$/g, "").replace(/^#+/, "").toLowerCase();
 const splitTags = (raw) => raw.replace(/^\[|\]$/g, "").split(",").map(normalizeTag).filter(Boolean);
 const unique = (items) => [...new Set(items.filter(Boolean))];
 const hashtags = (text) => [...text.matchAll(/(?:^|(?<=\s))#([A-Za-z][\w/-]*)/g)].map((match) => normalizeTag(match[1]));
@@ -85,16 +85,18 @@ export function parseNote(path, source) {
   const fileName = path.split("/").pop().replace(/\.[^.]+$/, "");
   if (type === "html") {
     const title = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? source.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, "");
-    const tags = [...source.matchAll(/<meta\b[^>]*>/gi)].flatMap(([tag]) => {
-      const name = tag.match(/name\s*=\s*["']([^"']*)["']/i)?.[1]?.toLowerCase();
-      const content = tag.match(/content\s*=\s*["']([^"']*)["']/i)?.[1];
-      return (name === "tags" || name === "keywords") && content ? splitTags(decode(content)) : [];
-    });
+    const metas = [...source.matchAll(/<meta\b[^>]*>/gi)].map(([tag]) => ({
+      name: tag.match(/name\s*=\s*["']([^"']*)["']/i)?.[1]?.toLowerCase(),
+      content: decode(tag.match(/content\s*=\s*["']([^"']*)["']/i)?.[1] ?? ""),
+    }));
+    const tags = metas.flatMap(({ name, content }) => (name === "tags" || name === "keywords") && content ? splitTags(content) : []);
+    const meta = (wanted) => metas.find(({ name }) => name === wanted)?.content.trim().toLowerCase();
+    const project = meta("htmlnotes-kind") === "project" ? meta("project-status") || "active" : null;
     const body = source.replace(/<head[\s\S]*?<\/head>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, " ");
     const text = collapse(decode(body.replace(/<[^>]+>/g, " ")));
     const hrefs = [...body.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']/gi)].map((match) => decode(match[1])).filter((href) => !EXTERNAL.test(href)).map((href) => ({ href }));
     const wikiTargets = [...body.matchAll(/data-target="([^"]+)"/g)].map((match) => ({ wiki: decode(match[1]) }));
-    return { type, title: collapse(decode(title ?? "")) || fileName, tags: unique(tags), text, links: [...hrefs, ...wikiTargets, ...wikilinks(text)], sections: htmlSections(body) };
+    return { type, title: collapse(decode(title ?? "")) || fileName, tags: unique(tags), project, text, links: [...hrefs, ...wikiTargets, ...wikilinks(text)], sections: htmlSections(body) };
   }
   if (type === "markdown") {
     const { fields, body } = frontmatter(source);
@@ -102,7 +104,8 @@ export function parseNote(path, source) {
     const title = fields.title || (heading?.startsWith("# ") ? heading.slice(2).replace(/#+$/, "").trim() : "") || fileName;
     const tags = unique([...(fields.tags ? splitTags(fields.tags) : []), ...hashtags(body)]);
     const hrefs = [...body.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g)].map((match) => match[1]).filter((href) => !EXTERNAL.test(href)).map((href) => ({ href }));
-    return { type, title, tags, text: collapse(body.replace(/[#>*_`~[\]|]|!\[|\]\([^)]*\)/g, " ")), links: [...hrefs, ...wikilinks(body)], sections: markdownSections(body) };
+    const project = String(fields.kind ?? "").toLowerCase() === "project" ? String(fields.status || "active").toLowerCase() : null;
+    return { type, title, tags, project, text: collapse(body.replace(/[#>*_`~[\]|]|!\[|\]\([^)]*\)/g, " ")), links: [...hrefs, ...wikilinks(body)], sections: markdownSections(body) };
   }
 }
 
@@ -140,6 +143,8 @@ export class NoteIndex {
         type: parsed.type,
         folder,
         tags: unique([...parsed.tags, ...(meta.tags ?? [])]),
+        fileTags: parsed.tags,
+        project: parsed.project,
         pinned: Boolean(meta.pinned),
         collections: (meta.collectionIDs ?? []).map((id) => collections.get(id)).filter(Boolean),
         modified: new Date(file.modified).toISOString(),
@@ -226,12 +231,14 @@ export class NoteIndex {
       else if (token.startsWith("tag:") && token.length > 4) filters.tags.push(normalizeTag(token.slice(4)));
       else if (token.startsWith("in:") && token.length > 3) filters.folders.push(token.slice(3));
       else if (token.startsWith("type:")) filters.types.push(NOTE_TYPES[token.slice(5)] ?? token.slice(5));
+      else if (token === "is:project") filters.project = true;
       else terms.push(token);
     }
     const candidates = (notes ?? (await this.notes())).filter((note) =>
       !filters.tags.some((tag) => !note.tags.some((own) => own.startsWith(tag)))
       && !filters.folders.some((name) => !note.folder.toLowerCase().includes(name))
-      && (!filters.types.length || filters.types.includes(note.type)));
+      && (!filters.types.length || filters.types.includes(note.type))
+      && (!filters.project || note.project));
 
     const sections = candidates.flatMap((note) => (note.sections?.length ? note.sections : [{ heading: "", text: note.text }])
       .map((section) => ({ note, heading: section.heading, text: section.text, lower: `${section.heading} ${section.text}`.toLowerCase() })));

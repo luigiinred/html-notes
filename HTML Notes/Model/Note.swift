@@ -15,6 +15,7 @@ struct NoteFile: Hashable, Sendable {
     var excerpt: String
     var searchText: String
     var appleNotesID: String?
+    var projectStatus: String? = nil
 }
 
 /// What the app stores about a note in the library's sidecar file.
@@ -24,6 +25,19 @@ struct NoteMeta: Codable, Hashable, Sendable {
     var collectionIDs: [UUID] = []
 
     var isEmpty: Bool { tags.isEmpty && !pinned && collectionIDs.isEmpty }
+
+    init(tags: [String] = [], pinned: Bool = false, collectionIDs: [UUID] = []) {
+        self.tags = tags
+        self.pinned = pinned
+        self.collectionIDs = collectionIDs
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
+        pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        collectionIDs = try container.decodeIfPresent([UUID].self, forKey: .collectionIDs) ?? []
+    }
 }
 
 struct NoteCollection: Codable, Hashable, Identifiable, Sendable {
@@ -67,6 +81,7 @@ struct Note: Identifiable, Hashable, Sendable {
     var excerpt: String { file.excerpt }
     var pinned: Bool { meta.pinned }
     var tags: [String] { NoteParser.unique(file.fileTags + meta.tags) }
+    var isProject: Bool { file.projectStatus != nil }
 }
 
 enum SidebarItem: Hashable, Codable, Sendable {

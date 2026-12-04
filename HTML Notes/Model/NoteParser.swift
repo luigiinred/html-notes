@@ -7,6 +7,8 @@ enum NoteParser {
         var tags: [String] = []
         var plainText: String = ""
         var appleNotesID: String?
+        /// A project's status, like active or done; nil when the note isn't a project.
+        var projectStatus: String?
     }
 
     static let searchTextLimit = 40_000
@@ -19,7 +21,9 @@ enum NoteParser {
                 title: htmlTitle(source),
                 tags: unique(tags),
                 plainText: htmlPlainText(source),
-                appleNotesID: metaContent(source, names: ["apple-notes-id"]).first
+                appleNotesID: metaContent(source, names: ["apple-notes-id"]).first,
+                projectStatus: metaContent(source, names: ["htmlnotes-kind"]).first?.lowercased() == "project"
+                    ? (metaContent(source, names: ["project-status"]).first.flatMap(nonEmpty) ?? "active") : nil
             )
         case .markdown:
             let (fields, body) = frontmatter(source)
@@ -27,7 +31,8 @@ enum NoteParser {
             return Result(
                 title: fields["title"].flatMap(nonEmpty) ?? markdownTitle(body),
                 tags: unique(tags),
-                plainText: markdownPlainText(body)
+                plainText: markdownPlainText(body),
+                projectStatus: fields["kind"]?.lowercased() == "project" ? (fields["status"].flatMap(nonEmpty) ?? "active") : nil
             )
         }
     }

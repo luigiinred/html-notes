@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { cleanPath } from "./store.js";
-import { METADATA_PATH, noteType } from "./notes.js";
-import { applyEdits, buildPage, kitFrom, setSection } from "./pages.js";
+import { METADATA_PATH, normalizeTag, noteType, parseNote } from "./notes.js";
+import { applyEdits, buildPage, kitFrom, markProject, setSection } from "./pages.js";
 
 export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -14,7 +14,11 @@ const INSTRUCTIONS = `This is the user's Leaf Notes library: a folder of notes t
 - To build a dashboard with custom HTML, call write_note. Give HTML a <title> and tags via <meta name="tags" content="a, b">; give Markdown a first "# Heading" and tags via #hashtags or "tags: [a, b]" front matter.
 - Read a note before overwriting it, and pass its hash as expected_hash so you don't clobber edits made on another device.
 - share_note returns a read-only link anyone can open; only share when the user asks, and unshare_note turns the link off.
+- Projects are pages in Projects/ marked as projects, with their notes in a folder of the same name (Projects/Garden.html keeps its notes in Projects/Garden/). Use create_project for ongoing work, put its notes there with create_page, and keep its status current with set_project_status.
+- Tags are a light layer for organizing and finding notes across folders. Use tag_note with a few short lowercase tags, reuse tags from library_overview before inventing new ones, and search with #tag.
 - People leave comments on text and images in notes. Use list_comments to see open threads, reply_to_comment to answer, and resolve_comment once a request is done.`;
+
+const STATUSES = ["active", "paused", "done"];
 
 const pathProperty = { type: "string", description: "Path inside the library, like \"Dashboards/Weekly Metrics.html\"." };
 
@@ -29,7 +33,7 @@ export const TOOLS = [
   {
     name: "search_notes",
     title: "Search notes",
-    description: "Ranked full-text search across titles, tags, folders, and note text, returning the best-matching section of each note. Supports filters: #tag or tag:x, in:folder, type:html|md.",
+    description: "Ranked full-text search across titles, tags, folders, and note text, returning the best-matching section of each note. Supports filters: #tag or tag:x, in:folder, type:html|md, is:project.",
     inputSchema: {
       type: "object",
       properties: { query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 100, default: 20 } },
@@ -149,6 +153,48 @@ export const TOOLS = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "create_project",
+    title: "Create project",
+    description: "Creates a project: a page in Projects/ marked as a project, plus the folder its notes go in. Returns the page path and that folder.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        summary: { type: "string", description: "One line on the goal." },
+        content: { type: "string", description: "Markdown body, like ## Goals and ## Next steps." },
+        status: { type: "string", enum: STATUSES, default: "active" },
+        tags: { type: "array", items: { type: "string" } },
+      },
+      required: ["name"],
+    },
+    annotations: { destructiveHint: false },
+  },
+  {
+    name: "list_projects",
+    title: "List projects",
+    description: "Lists projects with their status, folder, note count and last edit, active ones first.",
+    inputSchema: { type: "object", properties: { status: { type: "string", enum: STATUSES } } },
+    annotations: { readOnlyHint: true },
+  },
+  {
+    name: "set_project_status",
+    title: "Set project status",
+    description: "Marks a project active, paused or done. Also turns an existing HTML page into a project.",
+    inputSchema: { type: "object", properties: { path: pathProperty, status: { type: "string", enum: STATUSES } }, required: ["path", "status"] },
+    annotations: { idempotentHint: true },
+  },
+  {
+    name: "tag_note",
+    title: "Tag note",
+    description: "Adds or removes tags on a note without editing its file. Tags written in the note itself (meta tags, #hashtags) can only be removed by editing the note.",
+    inputSchema: {
+      type: "object",
+      properties: { path: pathProperty, add: { type: "array", items: { type: "string" } }, remove: { type: "array", items: { type: "string" } } },
+      required: ["path"],
+    },
+    annotations: { idempotentHint: true },
+  },
+  {
     name: "delete_note",
     title: "Delete note",
     description: "Moves a note to the server's trash. Synced devices remove it on their next sync.",
@@ -228,7 +274,24 @@ function findThread(metadata, id) {
   throw new ToolError(`No comment with id ${id}.`);
 }
 
-const summary = (note) => ({ path: note.path, title: note.title, type: note.type, folder: note.folder, tags: note.tags, pinned: note.pinned, collections: note.collections, modified: note.modified });
+const summary = (note) => ({ path: note.path, title: note.title, type: note.type, folder: note.folder, tags: note.tags, pinned: note.pinned, collections: note.collections, modified: note.modified, ...(note.project ? { project: note.project } : {}) });
+
+const projectFolder = (path) => path.replace(/\.[^./]+$/, "");
+
+function projectSummaries(notes) {
+  return notes.filter((note) => note.project).map((note) => {
+    const folder = projectFolder(note.path);
+    const inside = notes.filter((other) => other.folder === folder || other.folder.startsWith(folder + "/"));
+    const modified = [note, ...inside].map((other) => other.modified).sort().at(-1);
+    return { path: note.path, title: note.title, status: note.project, folder, notes: inside.length, tags: note.tags, modified };
+  }).sort((a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || b.modified.localeCompare(a.modified));
+}
+
+function status(raw) {
+  const value = String(raw ?? "active").trim().toLowerCase();
+  if (!STATUSES.includes(value)) throw new ToolError("Use active, paused or done.");
+  return value;
+}
 
 function textResult(value, isError = false) {
   const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
@@ -291,6 +354,7 @@ export async function callTool(name, args, { store, index, shares, publicBase = 
         tags,
         collections: (metadata.collections ?? []).map((collection) => collection.name),
         pinned: notes.filter((note) => note.pinned).map(summary),
+        projects: projectSummaries(notes).filter((project) => project.status !== "done").map(({ path, title, status, notes }) => ({ path, title, status, notes })),
         recent: [...notes].sort((a, b) => b.modified.localeCompare(a.modified)).slice(0, 10).map(summary),
       });
     }
@@ -392,6 +456,43 @@ export async function callTool(name, args, { store, index, shares, publicBase = 
     case "unshare_note": {
       const path = notePath(args.path);
       return textResult({ path, unshared: await shares.unshare(path) });
+    }
+    case "create_project": {
+      const name = String(args.name ?? "").trim();
+      if (!name) throw new ToolError("name can't be empty.");
+      const wanted = status(args.status);
+      const path = await freePath(store, "Projects", name, "html");
+      const tags = Array.isArray(args.tags) ? args.tags.map(String).filter(Boolean) : [];
+      const page = buildPage({ title: name, summary: String(args.summary ?? ""), markdown: String(args.content ?? ""), tags, kit: await libraryKit(store, await index.notes()) });
+      const result = await store.write(path, Buffer.from(markProject(page, wanted), "utf8"), "");
+      return textResult({ path, folder: projectFolder(path), status: wanted, hash: result.current.hash });
+    }
+    case "list_projects": {
+      const projects = projectSummaries(await index.notes()).filter((project) => !args.status || project.status === args.status);
+      return textResult({ projects });
+    }
+    case "set_project_status": {
+      const path = notePath(args.path);
+      if (noteType(path) !== "html") throw new ToolError("Only HTML pages can be projects.");
+      const wanted = status(args.status);
+      const current = await writeExisting(store, path, (source) => markProject(source, wanted));
+      return textResult({ path, status: wanted, hash: current.hash });
+    }
+    case "tag_note": {
+      const path = notePath(args.path);
+      if (!(await store.current(path))) throw new ToolError(`No note at ${path}.`);
+      const list = (value) => (Array.isArray(value) ? value : value ? [value] : []).map((tag) => normalizeTag(String(tag))).filter(Boolean);
+      const add = list(args.add);
+      const remove = new Set(list(args.remove));
+      const fileTags = parseNote(path, (await store.read(path)).toString("utf8")).tags;
+      const tags = await changeMetadata(store, (metadata) => {
+        metadata.notes ??= {};
+        const meta = (metadata.notes[path] ??= { tags: [], pinned: false, collectionIDs: [] });
+        meta.tags = [...new Set([...(meta.tags ?? []), ...add])].filter((tag) => !remove.has(tag) && !fileTags.includes(tag));
+        return [...new Set([...fileTags, ...meta.tags])];
+      });
+      const stuck = [...remove].filter((tag) => fileTags.includes(tag));
+      return textResult({ path, tags, ...(stuck.length ? { note: `${stuck.map((tag) => "#" + tag).join(", ")} is written in the note itself; edit the note to remove it.` } : {}) });
     }
     case "list_shares": {
       return textResult({ shares: (await shares.list()).map((link) => ({ path: link.path, url: `${publicBase}/s/${link.token}`, created: link.created })) });

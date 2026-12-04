@@ -28,6 +28,18 @@ enum PageBuilder {
         """
     }
 
+    /// Marks an HTML page as a project with a status, replacing any earlier marks.
+    static func markProject(_ html: String, status: String) -> String {
+        var page = html.replacingOccurrences(of: "\\s*<meta name=\"(htmlnotes-kind|project-status)\"[^>]*>", with: "", options: .regularExpression)
+        let marks = "\n<meta name=\"htmlnotes-kind\" content=\"project\">\n<meta name=\"project-status\" content=\"\(TextTools.escapeHTML(status))\">"
+        if let title = page.range(of: "</title>", options: .caseInsensitive) {
+            page.insert(contentsOf: marks, at: title.upperBound)
+        } else if let head = page.range(of: "<head>", options: .caseInsensitive) {
+            page.insert(contentsOf: marks, at: head.upperBound)
+        }
+        return page
+    }
+
     /// Adds a section, or replaces the section that already has this heading.
     static func setSection(_ heading: String, text: String, in html: String) -> String {
         let id = slug(heading)

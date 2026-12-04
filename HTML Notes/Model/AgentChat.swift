@@ -486,6 +486,10 @@ final class AgentChat {
         case "move_note": return "Moved \(name ?? "a note") to \((input["folder"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "the top level")"
         case "rename_note": return "Renamed \(name ?? "a note")"
         case "pin_note": return "Pinned \(name ?? "a note")"
+        case "create_project": return "Created the project \((input["name"] as? String) ?? "")"
+        case "list_projects": return "Listed projects"
+        case "set_project_status": return "Marked \(name ?? "a project") \((input["status"] as? String) ?? "")"
+        case "tag_note": return "Tagged \(name ?? "a note")"
         case "list_folders": return "Listed folders"
         case "create_folder": return "Created the folder \((input["path"] as? String) ?? "")"
         case "rename_folder": return "Renamed a folder"
@@ -785,6 +789,13 @@ enum NoteTools {
         Spec(name: "pin_note", description: "Pins or unpins a note.",
              properties: ["path": "The note's library path.", "pinned": "\"true\" or \"false\"."], required: ["path"]),
         Spec(name: "list_folders", description: "Lists every folder path in the library.", properties: [:], required: []),
+        Spec(name: "create_project", description: "Creates a project: a page in Projects/ marked as a project, with a subpage folder for its notes. Put the project's notes there with create_subpage.",
+             properties: ["name": "The project name.", "summary": "One sentence on the goal.", "status": "active, paused or done."], required: ["name"]),
+        Spec(name: "list_projects", description: "Lists projects with their status and how many notes each has.", properties: [:], required: []),
+        Spec(name: "set_project_status", description: "Sets a project's status to active, paused or done.",
+             properties: ["path": "The project page's library path.", "status": "active, paused or done."], required: ["path", "status"]),
+        Spec(name: "tag_note", description: "Adds or removes tags on a note, to organize it and find it later with #tag searches. Tags are short, lowercase words.",
+             properties: ["path": "The note's library path.", "add": "Comma-separated tags to add.", "remove": "Comma-separated tags to remove."], required: ["path"]),
         Spec(name: "create_folder", description: "Creates a folder; a path like Work/Reports creates each level.",
              properties: ["path": "The folder path."], required: ["path"]),
         Spec(name: "rename_folder", description: "Renames a folder; its notes move with it.",
@@ -914,6 +925,22 @@ enum NoteTools {
             let pinned = (input["pinned"] as? String)?.lowercased() != "false"
             let note = try LibraryActions.setPinned(try notePath(), pinned, in: library)
             return pinned ? "Pinned \(note.path)." : "Unpinned \(note.path)."
+        case "create_project":
+            let note = try LibraryActions.createProject(try string("name"), summary: (input["summary"] as? String) ?? "",
+                                                        status: ((input["status"] as? String) ?? "active").lowercased(), in: library)
+            return "Created the project \(note.path). Its notes go in \(Library.subpageFolder(of: note.path))/."
+        case "list_projects":
+            let projects = library.notes.filter(\.isProject)
+            return projects.isEmpty ? "No projects." : projects.map { project in
+                "- \(project.title) (\(project.file.projectStatus ?? "active"), \(library.notes(in: .folder(Library.subpageFolder(of: project.path))).filter { $0.path != project.path }.count) notes) — \(project.path)"
+            }.joined(separator: "\n")
+        case "set_project_status":
+            let note = try LibraryActions.setProjectStatus(try notePath(), try string("status"), in: library)
+            return "\(note.title) is \(note.file.projectStatus ?? "active")."
+        case "tag_note":
+            let split = { (key: String) in ((input[key] as? String) ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
+            let note = try LibraryActions.setTags(try notePath(), adding: split("add"), removing: split("remove"), in: library)
+            return note.tags.isEmpty ? "\(note.title) has no tags." : "\(note.title) is tagged \(note.tags.map { "#" + $0 }.joined(separator: " "))."
         case "list_folders":
             let folders = library.folders.sorted()
             return folders.isEmpty ? "No folders." : folders.joined(separator: "\n")

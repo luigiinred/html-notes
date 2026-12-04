@@ -34,7 +34,7 @@ Every `/api/*` route except `/api/health` needs `Authorization: Bearer <token>`.
 | Tool | |
 |---|---|
 | `library_overview` | Counts, folders, tags, collections, pinned and recent notes |
-| `search_notes` | Ranked search (BM25 over each note's sections) with `#tag`, `tag:x`, `in:folder`, `type:html\|md`; each hit names its best section |
+| `search_notes` | Ranked search (BM25 over each note's sections) with `#tag`, `tag:x`, `in:folder`, `type:html\|md`, `is:project`; each hit names its best section |
 | `list_notes` | Notes in a folder, with a tag, or of a type, newest first |
 | `read_note` | Source, title, tags, hash, section headings, links and backlinks; `section` returns one section's text |
 | `write_note` | Create or replace; `expected_hash` guards against overwriting other edits |
@@ -44,6 +44,8 @@ Every `/api/*` route except `/api/health` needs `Authorization: Bearer <token>`.
 | `capture` | Append a timestamped line to `Journal/YYYY-MM-DD.md` |
 | `note_links` | Links, backlinks and related notes (linked, two hops away, shared tags, same folder) |
 | `share_note`, `unshare_note`, `list_shares` | Read-only links anyone can open |
+| `create_project`, `list_projects`, `set_project_status` | Projects in `Projects/`, each with a notes folder; active, paused or done |
+| `tag_note` | Add or remove tags without editing the file |
 | `delete_note` | Move to the trash |
 | `list_comments`, `add_comment`, `reply_to_comment`, `resolve_comment` | Comment threads |
 

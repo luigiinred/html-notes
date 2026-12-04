@@ -250,12 +250,13 @@ struct OpenNoteIntent: OpenIntent {
 }
 
 enum NoteIntentError: Error, CustomLocalizedStringResourceConvertible {
-    case missing, badFolder
+    case missing, badFolder, badStatus
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .missing: "That note isn't in the library anymore."
         case .badFolder: "Use a folder inside the library."
+        case .badStatus: "Use active, paused or done."
         }
     }
 }

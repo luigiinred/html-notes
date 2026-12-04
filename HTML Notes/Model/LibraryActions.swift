@@ -48,6 +48,33 @@ enum LibraryActions {
         library.refreshNow()
     }
 
+    static let projectsFolder = "Projects"
+    static let projectStatuses = ["active", "paused", "done"]
+
+    /// A project is a page marked as one, in Projects/, whose notes live in its subpage folder.
+    static func createProject(_ name: String, summary: String = "", status: String = "active", in library: Library) throws -> Note {
+        let note = try createPage(title: name, summary: summary, folder: projectsFolder, in: library)
+        try library.save(PageBuilder.markProject(library.content(of: note), status: status), to: note.path)
+        try ensureFolder(Library.subpageFolder(of: note.path), in: library)
+        library.refreshNow()
+        return library.note(at: note.path) ?? note
+    }
+
+    static func setProjectStatus(_ path: String, _ status: String, in library: Library) throws -> Note {
+        guard let note = library.note(at: path) else { throw NoteIntentError.missing }
+        let wanted = status.lowercased().trimmingCharacters(in: .whitespaces)
+        guard projectStatuses.contains(wanted) else { throw NoteIntentError.badStatus }
+        try library.save(PageBuilder.markProject(library.content(of: note), status: wanted), to: path)
+        return library.note(at: path) ?? note
+    }
+
+    static func setTags(_ path: String, adding: [String], removing: [String], in library: Library) throws -> Note {
+        guard let note = library.note(at: path) else { throw NoteIntentError.missing }
+        let remove = Set(removing.map(NoteParser.normalizeTag))
+        library.setTags((note.meta.tags + adding).filter { !remove.contains(NoteParser.normalizeTag($0)) }, for: path)
+        return library.note(at: path) ?? note
+    }
+
     static func createPage(title: String, summary: String = "", body: String = "", folder: String?, in library: Library) throws -> Note {
         let folder = try cleanFolder(folder)
         try ensureFolder(folder, in: library)

@@ -20,7 +20,7 @@ The token is in `DATA_DIR/.token` (`docker compose exec notes cat /data/.token`)
 | Tool | Use it to |
 |---|---|
 | `library_overview` | Start here: counts, folders, tags, collections, pinned and recent notes |
-| `search_notes` | Ranked search; filters `#tag`, `tag:x`, `in:folder`, `type:html` or `type:md`; each hit names its best section |
+| `search_notes` | Ranked search; filters `#tag`, `tag:x`, `in:folder`, `type:html` or `type:md`, `is:project`; each hit names its best section |
 | `list_notes` | Notes in a folder, with a tag, or of a type, newest first |
 | `read_note` | Source, title, tags, `hash`, links and backlinks; `section` returns one section |
 | `write_note` | Create or replace a note; pass `expected_hash` |
@@ -30,6 +30,8 @@ The token is in `DATA_DIR/.token` (`docker compose exec notes cat /data/.token`)
 | `capture` | Append a line to today's `Journal/YYYY-MM-DD.md` |
 | `note_links` | Links, backlinks and related notes |
 | `share_note`, `unshare_note`, `list_shares` | Read-only links anyone can open; share only when asked |
+| `create_project`, `list_projects`, `set_project_status` | Projects in `Projects/`, each with a notes folder; active, paused or done |
+| `tag_note` | Add or remove tags without editing the file |
 | `delete_note` | Move a note to the server's trash |
 | `list_comments` | Threads on one note, or all open threads |
 | `add_comment` | Start a thread on a quoted passage |
