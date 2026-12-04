@@ -83,6 +83,7 @@
 		9A10FC272DCB66F36A09BEDE /* ExamplesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F07468AA3AF54DE10BACAB5 /* ExamplesView.swift */; };
 		9DBBB187FD20E25DDC70C98C /* PageBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A9B918D57F4FCA9285D2D3 /* PageBuilderTests.swift */; };
 		A22CB49511A1E7F817C53B1E /* MarkdownToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2313AD8228B1CE3E549D2DF /* MarkdownToolbar.swift */; };
+		A3119D93B5F7FDFFD3E689FD /* NotesSchemaIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DEE6E399CB63862F898FC4D /* NotesSchemaIntents.swift */; };
 		A391EB1A39EA1A30DF1C0A2A /* AgentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30CB53882EA8E7992937D47 /* AgentTests.swift */; };
 		A80B8013E8D8DEA25BC6F7D7 /* PageBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E41C4525C70ADBE4A12F07 /* PageBuilder.swift */; };
 		A881B07FD509178C3797924A /* WidgetPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C619ADF5705F6681054527 /* WidgetPublisher.swift */; };
@@ -209,6 +210,7 @@
 		83DADA8301DD29466D133D09 /* AgentActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentActivity.swift; sourceTree = "<group>"; };
 		84BA3E70D546F4E685DF22CA /* NoteDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteDetailView.swift; sourceTree = "<group>"; };
 		8A87A52CAA2CEB3CD4C5D6B7 /* markdownEditor.mac-light.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "markdownEditor.mac-light.png"; sourceTree = "<group>"; };
+		8DEE6E399CB63862F898FC4D /* NotesSchemaIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesSchemaIntents.swift; sourceTree = "<group>"; };
 		8F5124A414487FA9CC7CB678 /* TextTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextTools.swift; sourceTree = "<group>"; };
 		90AD48256E3F042BF64B7F55 /* VersionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionHistory.swift; sourceTree = "<group>"; };
 		922761DB7A6B946EFF5FD8F3 /* TemplateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplateTests.swift; sourceTree = "<group>"; };
@@ -408,6 +410,7 @@
 				BABCD477273D663F2F134215 /* HTMLNotesApp.swift */,
 				169E7AB53154EFD886F7F543 /* LibraryIntents.swift */,
 				C1182C7215B63B122ABD2656 /* NoteIntents.swift */,
+				8DEE6E399CB63862F898FC4D /* NotesSchemaIntents.swift */,
 				10E1783B0C1C1BFB882D3E02 /* TemplateIntents.swift */,
 			);
 			path = App;
@@ -682,6 +685,7 @@
 				2D57247BF99EDEAEE22E6902 /* NotePDF.swift in Sources */,
 				3A84250E6CFBDF6BA80D7DD9 /* NoteParser.swift in Sources */,
 				DE4F17F4AEB5DDFC695C960C /* NoteSearch.swift in Sources */,
+				A3119D93B5F7FDFFD3E689FD /* NotesSchemaIntents.swift in Sources */,
 				C7607EFA2F7B883E98B7BCB6 /* OpenItemsView.swift in Sources */,
 				A80B8013E8D8DEA25BC6F7D7 /* PageBuilder.swift in Sources */,
 				61C88F989B296EA56E20BB2B /* PageEdit.swift in Sources */,

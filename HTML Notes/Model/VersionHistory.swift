@@ -34,9 +34,11 @@ struct NoteVersion: Identifiable, Codable, Hashable, Sendable {
 }
 
 /// Snapshots of every note's text in one SQLite database per library, kept on this device under Application Support.
-/// Your own edits within a few minutes of each other fold into one version.
+/// Edits from the same source within a few minutes of each other fold into one version, up to `batchLimit` long.
 final class VersionHistory: @unchecked Sendable {
     static let mergeWindow: TimeInterval = 5 * 60
+    static let batchLimit: TimeInterval = 30 * 60
+    static let batched: Set<NoteVersion.Source> = [.you, .agent, .outside]
     static let limit = 200
 
     private var db: OpaquePointer?
@@ -64,6 +66,7 @@ final class VersionHistory: @unchecked Sendable {
                 date REAL NOT NULL, source TEXT NOT NULL, size INTEGER NOT NULL, text TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS versions_path ON versions (path, seq);
             """)
+        exec("ALTER TABLE versions ADD COLUMN started REAL")
     }
 
     deinit { sqlite3_close(db) }
@@ -91,17 +94,20 @@ final class VersionHistory: @unchecked Sendable {
     func record(_ text: String, path: String, source: NoteVersion.Source, now: Date = .now) -> Bool {
         locked {
             importLegacy(path)
-            var last: (id: String, date: Double, source: String, text: String, seq: Int)?
-            query("SELECT id, date, source, text, seq FROM versions WHERE path = ? ORDER BY seq DESC LIMIT 1", [path]) { row in
-                last = (Self.column(row, 0), sqlite3_column_double(row, 1), Self.column(row, 2), Self.column(row, 3), Int(sqlite3_column_int64(row, 4)))
+            var last: (id: String, date: Double, source: String, text: String, seq: Int, started: Double)?
+            query("SELECT id, date, source, text, seq, started FROM versions WHERE path = ? ORDER BY seq DESC LIMIT 1", [path]) { row in
+                let date = sqlite3_column_double(row, 1)
+                let started = sqlite3_column_type(row, 5) == SQLITE_NULL ? date : sqlite3_column_double(row, 5)
+                last = (Self.column(row, 0), date, Self.column(row, 2), Self.column(row, 3), Int(sqlite3_column_int64(row, 4)), started)
             }
             if let last, last.text == text { return false }
             let stamp = now.timeIntervalSinceReferenceDate
-            if let last, source == .you, last.source == NoteVersion.Source.you.rawValue, stamp - last.date < Self.mergeWindow {
-                run("UPDATE versions SET date = ?, size = ?, text = ? WHERE id = ?", [stamp, text.utf8.count, text, last.id])
+            if let last, Self.batched.contains(source), last.source == source.rawValue,
+               stamp - last.date < Self.mergeWindow, stamp - last.started < Self.batchLimit {
+                run("UPDATE versions SET date = ?, size = ?, text = ?, started = ? WHERE id = ?", [stamp, text.utf8.count, text, last.started, last.id])
             } else {
-                run("INSERT INTO versions (id, path, seq, date, source, size, text) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    [UUID().uuidString, path, (last?.seq ?? 0) + 1, stamp, source.rawValue, text.utf8.count, text])
+                run("INSERT INTO versions (id, path, seq, date, source, size, text, started) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [UUID().uuidString, path, (last?.seq ?? 0) + 1, stamp, source.rawValue, text.utf8.count, text, stamp])
                 run("""
                     DELETE FROM versions WHERE path = ? AND seq <= (
                         SELECT seq FROM versions WHERE path = ? ORDER BY seq DESC LIMIT 1 OFFSET ?)

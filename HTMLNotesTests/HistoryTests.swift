@@ -28,6 +28,22 @@ struct HistoryTests {
         #expect(history.text(of: versions[2], path: "a.md") == "one two three")
     }
 
+    @Test func agentBurstsBatchButNotForever() throws {
+        let base = FileManager.default.temporaryDirectory.appending(path: "vh-\(UUID().uuidString)")
+        let history = VersionHistory(libraryRoot: URL(filePath: "/tmp/lib"), base: base)
+        let start = Date(timeIntervalSince1970: 2_000_000)
+        for step in 0..<10 {
+            history.record("draft \(step)", path: "p.html", source: .agent, now: start + Double(step) * 20)
+        }
+        #expect(history.versions(for: "p.html").count == 1)
+        var time = start + 200
+        while time < start + VersionHistory.batchLimit + 300 {
+            history.record("long \(time)", path: "p.html", source: .agent, now: time)
+            time += 4 * 60
+        }
+        #expect(history.versions(for: "p.html").count == 2)
+    }
+
     @Test func saveKeepsBaselineAndRestoreWorks() throws {
         let (library, root) = try temporaryLibrary()
         try Data("# Plan\nfirst".utf8).write(to: root.appending(path: "Plan.md"))

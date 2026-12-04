@@ -283,7 +283,7 @@ final class AgentChat {
         let agentReplies = commentID.flatMap { library.comment($0) }?.comment.messages.filter(\.isAgent).count ?? 0
         task = Task {
             switch engine {
-            case .appleIntelligence: await runOnDevice(prompt, short: Self.onDevicePrompt(trimmed, note: note, recap: nil, excerpt: 600), request: trimmed, library: library)
+            case .appleIntelligence: await runOnDevice(prompt, short: Self.onDevicePrompt(trimmed, note: note, recap: nil, excerpt: 600), request: trimmed, open: note?.path, library: library)
             case .claudeCode, .codex, .hermes:
                 #if os(macOS)
                 await runCLI(engine, prompt: prompt, library: library)
@@ -408,7 +408,9 @@ final class AgentChat {
     You are the assistant in HTML Notes, a notes app. Keep replies to a few sentences of plain Markdown.
     Questions: answer from the open note's text when it's given. Use search_notes with one or two keywords \
     to find other notes, and read_note to read one. Read each note at most once.
-    Making a page: if it's a kind of page a template covers, like a trip, recipe, meeting, workout or weekly \
+    When a note is open, "this", "it" and changes the user asks for mean that note: grow an HTML page with \
+    add_section using its path, or read_note then edit_note. Only make a new note when the user asks for one.
+    Making a new page: if it's a kind of page a template covers, like a trip, recipe, meeting, workout or weekly \
     plan, call list_templates, then create_from_template with the template id and every detail the user gave. \
     Otherwise, and for research, call create_page first. Each time you learn something, save it \
     right away with add_section, one section per topic; call add_section again with the same heading to \
@@ -504,14 +506,14 @@ final class AgentChat {
 
     // MARK: Apple Intelligence
 
-    private func runOnDevice(_ prompt: String, short: String, request: String, library: Library) async {
+    private func runOnDevice(_ prompt: String, short: String, request: String, open: String?, library: Library) async {
         let onTool: @MainActor (String, [String: Any]) -> Void = { [weak self] name, input in self?.appendTool(name, input: input) }
         do {
             let reply: String
             do {
-                reply = try await onDevice.respond(to: prompt, request: request, library: library, onTool: onTool)
+                reply = try await onDevice.respond(to: prompt, request: request, open: open, library: library, onTool: onTool)
             } catch where OnDeviceAgent.isContextOverflow(error) {
-                reply = try await onDevice.respond(to: short, request: request, library: library, onTool: onTool)
+                reply = try await onDevice.respond(to: short, request: request, open: open, library: library, onTool: onTool)
             }
             append(.assistant, reply.isEmpty ? "Apple Intelligence didn't answer. Try asking another way." : reply)
         } catch {
@@ -525,7 +527,8 @@ final class AgentChat {
         if let recap { parts.append("Earlier in this chat:\n" + recap) }
         if let note {
             let text = note.file.searchText.prefix(excerpt)
-            parts.append("The user has the note \"\(note.title)\" open (path: \(note.path)). Its text:\n" + text)
+            let how = note.kind == .html ? "add_section with path \(note.path), or edit_note" : "edit_note on \(note.path)"
+            parts.append("The user has the note \"\(note.title)\" open (path: \(note.path)). Changes they ask for go into this note with \(how), not into a new note. Its text:\n" + text)
         }
         parts.append("The user asks: " + request)
         return parts.joined(separator: "\n\n")

@@ -193,11 +193,22 @@ final class OnDeviceAgent {
         var seen: Set<String> = []
         var page: String?
         var steps: [String] = []
+        var open: String?
+        var request = ""
+
+        static func asksForNewNote(_ request: String) -> Bool {
+            let text = request.lowercased()
+            if text.contains("new note") || text.contains("new page") || text.contains("a new ") || text.contains("separate") { return true }
+            return text.range(of: #"\b(make|create|start|build|write|draft)\s+(me\s+)?(a|an|another)\b"#, options: .regularExpression) != nil
+        }
 
         /// Returns a note to hand back instead of running the tool, or nil to run it.
         func check(_ name: String, _ input: [String: String]) -> String? {
             calls += 1
             if calls > Self.toolLimit { return "Tool limit reached. Stop calling tools and answer now with what you have." }
+            if name == "create_page" || name == "create_from_template", let open, !Self.asksForNewNote(request) {
+                return "Don't create a note. The user wants the open note \(open) changed: use add_section with path \(open), or read_note then edit_note."
+            }
             let key = name + "|" + input.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
             if (name == "read_note" || name == "search_notes"), !seen.insert(key).inserted {
                 return "You already did this and have the result. Don't repeat it. " + (page.map { "Add what you learned to \($0) with add_section, or answer." } ?? "Create the page with create_page, or answer.")
@@ -248,9 +259,12 @@ final class OnDeviceAgent {
         return output
     }
 
-    func respond(to prompt: String, request: String, library: Library, onTool: @escaping @MainActor (String, [String: Any]) -> Void) async throws -> String {
+    func respond(to prompt: String, request: String, open: String? = nil, library: Library, onTool: @escaping @MainActor (String, [String: Any]) -> Void) async throws -> String {
         #if canImport(FoundationModels)
         let progress = Progress()
+        progress.open = open.flatMap { library.note(at: $0) }.map(\.path)
+        progress.page = progress.open.flatMap { library.note(at: $0)?.kind == .html ? $0 : nil }
+        progress.request = request
         let run: @Sendable (String, [String: String]) async throws -> String = { name, input in
             if name == "create_from_template" {
                 return await Self.createFromTemplate(input, library: library, progress: progress, onTool: onTool)

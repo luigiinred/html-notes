@@ -227,7 +227,8 @@ struct AppendToNoteIntent: AppIntent {
                 .replacingOccurrences(of: ">", with: "&gt;")
                 .replacingOccurrences(of: "\n", with: "<br>")
             let paragraph = "<p>\(escaped)</p>\n"
-            guard let end = source.range(of: "</body>", options: [.caseInsensitive, .backwards]) else { return source + "\n" + paragraph }
+            guard let end = source.range(of: "</main>", options: [.caseInsensitive, .backwards])
+                ?? source.range(of: "</body>", options: [.caseInsensitive, .backwards]) else { return source + "\n" + paragraph }
             return source.replacingCharacters(in: end.lowerBound..<end.lowerBound, with: paragraph)
         }
     }

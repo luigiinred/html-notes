@@ -57,6 +57,23 @@ struct LibraryIntentTests {
         #expect(LibraryActions.template(named: "no such template") == nil)
     }
 
+    @Test func siriNotesDomainCreatesAPinnedPage() throws {
+        let library = try library()
+        let note = try NotesSchemaActions.create(name: "", text: "Buy milk and eggs\n- milk\n- eggs", files: [], folder: "Errands", pinned: true, in: library)
+        #expect(note.title == "Buy milk and eggs")
+        #expect(note.folder == "Errands")
+        #expect(note.pinned)
+        #expect(library.content(of: note).contains("<li>eggs</li>"))
+    }
+
+    @Test func appendedTextLandsInsideTheKitPage() throws {
+        let page = PageBuilder.page(title: "Log", summary: "")
+        let updated = AppendToNoteIntent.appending("Walked 3 miles", to: page, kind: .html)
+        let paragraph = try #require(updated.range(of: "<p>Walked 3 miles</p>"))
+        let main = try #require(updated.range(of: "</main>"))
+        #expect(paragraph.upperBound <= main.lowerBound)
+    }
+
     @Test func moveNoteCreatesTheTargetFolder() throws {
         let library = try library()
         let note = try library.createNote(kind: .html, title: "Trip")

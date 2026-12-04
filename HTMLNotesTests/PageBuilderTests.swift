@@ -19,3 +19,22 @@ struct PageBuilderTests {
         #expect(page.contains("<h2 class=\"hn-h2\">A &lt;b&gt;</h2>"))
     }
 }
+
+@MainActor
+struct OnDeviceNewNoteTests {
+    @Test func onlyExplicitRequestsMakeNewNotes() {
+        #expect(OnDeviceAgent.Progress.asksForNewNote("Make a new page about Moab"))
+        #expect(OnDeviceAgent.Progress.asksForNewNote("create a trip plan"))
+        #expect(!OnDeviceAgent.Progress.asksForNewNote("Add a packing list"))
+        #expect(!OnDeviceAgent.Progress.asksForNewNote("Make the intro shorter"))
+    }
+
+    @Test func createIsRedirectedToTheOpenNote() {
+        let progress = OnDeviceAgent.Progress()
+        progress.open = "Trip.html"
+        progress.request = "Add a section about food"
+        #expect(progress.check("create_page", ["title": "Food"])?.contains("Trip.html") == true)
+        progress.request = "Make a new page about food"
+        #expect(progress.check("create_page", ["title": "Food"]) == nil)
+    }
+}
