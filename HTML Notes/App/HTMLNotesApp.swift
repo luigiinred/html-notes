@@ -4,11 +4,19 @@ import SwiftUI
 @main
 struct HTMLNotesApp: App {
     @State private var model: AppModel
+    #if os(iOS)
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #else
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    #endif
 
     init() {
         let model = AppModel()
         _model = State(initialValue: model)
         AppDependencyManager.shared.add { model }
+        CloudShareInbox.handler = { [model] metadata in
+            Task { await model.cloud.accept(metadata, library: model.library) }
+        }
         #if os(iOS)
         AgentBackground.register()
         AgentBackground.onExpire = { [model] in model.agent.stop() }

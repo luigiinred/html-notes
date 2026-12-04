@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>HTML Notes: notes that are just files</title>
-<meta name="description" content="HTML Notes is a Mac and iOS app whose notes are plain HTML and Markdown files in a folder, with a self-hosted sync server, a read-only web view and an MCP server for agents.">
+<title>Leaf Notes: notes that are just files</title>
+<meta name="description" content="Leaf Notes is a Mac and iOS app whose notes are plain HTML and Markdown files in a folder, with a self-hosted sync server, a read-only web view and an MCP server for agents.">
 <style>
 :root {
   --bg: #fbf7f0;
@@ -281,7 +281,7 @@ footer a:hover { color: var(--ink); }
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><span class="logo">&lt;/&gt;</span>HTML Notes</a>
+    <a class="brand" href="#top"><span class="logo">&lt;/&gt;</span>Leaf Notes</a>
     <ul>
       <li><a href="#features">Features</a></li>
       <li><a href="#how">How it works</a></li>
@@ -300,7 +300,7 @@ footer a:hover { color: var(--ink); }
     <div>
       <p class="eyebrow">For Mac, iPhone and iPad</p>
       <h1>Notes that are <span class="ul">just files</span>, <span class="pop">and can do things.</span></h1>
-      <p class="lede">HTML Notes keeps every note as a plain HTML or Markdown file in a folder you own. Write dashboards with real JavaScript, tick off checklists right on the page, and let agents read and write the library through MCP. Sync it with a small server you run yourself.</p>
+      <p class="lede">Leaf Notes keeps every note as a plain HTML or Markdown file in a folder you own. Write dashboards with real JavaScript, tick off checklists right on the page, and let agents read and write the library through MCP. Sync it with a small server you run yourself.</p>
       <ul class="chips">
         <li><b>.html</b> dashboards</li>
         <li><b>.md</b> notes</li>
@@ -454,7 +454,7 @@ footer a:hover { color: var(--ink); }
       <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
       <div class="step">
         <div class="n">02 / THE APP</div>
-        <h3>HTML Notes</h3>
+        <h3>Leaf Notes</h3>
         <p>Organizes the folder with search, tags, collections and Open Items. Renders HTML with full JavaScript and saves your ticks and typing back into the file.</p>
         <div class="tree">&lt;script type="application/json"
         id="hn-state"&gt;
@@ -486,7 +486,7 @@ footer a:hover { color: var(--ink); }
         <ul class="prereq">
           <li><b>Docker</b>Docker Desktop, OrbStack, or Docker Engine with the Compose plugin.</li>
           <li><b>An always-on machine</b>A Mac, a home server or a NAS on your home network.</li>
-          <li><b>The repo</b>A local copy of HTML Notes, for the <code>server/</code> folder.</li>
+          <li><b>The repo</b>A local copy of Leaf Notes, for the <code>server/</code> folder.</li>
         </ul>
         <p style="margin-top:12px">No Docker? The server only needs Node 22 or later: <code>DATA_DIR=~/notes-data npm start</code>.</p>
       </div></li>
@@ -503,7 +503,7 @@ footer a:hover { color: var(--ink); }
         <h3>Get the token</h3>
         <p>On first start the server generates a token, prints it, and saves it to <code>/data/.token</code>.</p>
         <div class="code"><div class="lbl">Terminal<button class="copy" type="button">Copy</button></div><pre><code><span class="p">$ </span>docker compose logs notes</code></pre></div>
-        <div class="code"><div class="lbl">Output</div><pre><code><span class="c">HTML Notes server on http://0.0.0.0:8787, storing notes in /data
+        <div class="code"><div class="lbl">Output</div><pre><code><span class="c">Leaf Notes server on http://0.0.0.0:8787, storing notes in /data
 Web view at http://localhost:8787/ (sign in with WEB_PASSWORD or the token)
 Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt;</span></code></pre></div>
         <p>After a rebuild or restart the log only says <em>Token loaded from /data/.token</em>. Read it from the file instead:</p>
@@ -513,7 +513,7 @@ Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt
 
       <li><div class="body">
         <h3>Connect the app</h3>
-        <p>In HTML Notes, open <b>Settings &rsaquo; Sync Server</b>, enter the server address and the token, then tap <b>Connect</b>.</p>
+        <p>In Leaf Notes, open <b>Settings &rsaquo; Sync Server</b>, enter the server address and the token, then tap <b>Connect</b>.</p>
         <div class="code"><div class="lbl">Server address<button class="copy" type="button">Copy</button></div><pre><code>http://my-mac.local:8787</code></pre></div>
         <p>Use the host name or LAN address of the machine running Docker. Repeat on each Mac, iPhone and iPad.</p>
       </div></li>
@@ -661,7 +661,7 @@ Generated a token. Enter it in the app: </span><span class="s">&lt;your token&gt
 
 <footer>
   <div class="wrap">
-    <div><span class="brand" style="display:inline-flex"><span class="logo">&lt;/&gt;</span>HTML Notes</span></div>
+    <div><span class="brand" style="display:inline-flex"><span class="logo">&lt;/&gt;</span>Leaf Notes</span></div>
     <nav>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>

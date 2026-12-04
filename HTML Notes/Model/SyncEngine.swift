@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// Two-way sync between the library folder and an HTML Notes server. The folder stays the
+/// Two-way sync between the library folder and an Leaf Notes server. The folder stays the
 /// working copy, so everything works offline; each sync compares both sides against the
 /// hashes from the last successful sync to tell edits from deletions.
 struct SyncEngine {
@@ -42,7 +42,7 @@ struct SyncEngine {
             switch self {
             case .unauthorized: "The server rejected the token."
             case .server(let status): "The server answered with status \(status)."
-            case .notAServer: "That address isn't an HTML Notes server."
+            case .notAServer: "That address isn't an Leaf Notes server."
             }
         }
     }
@@ -211,6 +211,10 @@ struct SyncEngine {
 
     /// Hashes every syncable file under the root, reusing cached hashes for files whose size and date haven't changed.
     func scanLocal(cache state: inout State) -> [String: String] {
+        Self.scan(root, cache: &state)
+    }
+
+    static func scan(_ root: URL, cache state: inout State) -> [String: String] {
         let keys: [URLResourceKey] = [.isDirectoryKey, .contentModificationDateKey, .fileSizeKey]
         var result: [String: String] = [:]
         var seen = Set<String>()

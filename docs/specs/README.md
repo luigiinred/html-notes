@@ -1,6 +1,6 @@
-# HTML Notes specs
+# Leaf Notes specs
 
-What HTML Notes supports, written as the contract between the app, its files, agents and the sync server.
+What Leaf Notes supports, written as the contract between the app, its files, agents and the sync server.
 
 | Spec | Covers |
 |---|---|

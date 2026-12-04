@@ -141,7 +141,7 @@ enum NoteFormat: String, AppEnum {
 
 struct CreateNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Create Note"
-    static let description = IntentDescription("Creates a note in HTML Notes: Markdown text, or an HTML page such as a dashboard, plan or today view. For HTML, Text can be a full HTML document or a fragment for the page body.")
+    static let description = IntentDescription("Creates a note in Leaf Notes: Markdown text, or an HTML page such as a dashboard, plan or today view. For HTML, Text can be a full HTML document or a fragment for the page body.")
 
     @Parameter(title: "Title", requestValueDialog: "What should the note be called?")
     var title: String
@@ -168,7 +168,7 @@ struct CreateNoteIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<NoteEntity> & ProvidesDialog {
         let library = model.library.loadedForIntents()
         let note = try Self.create(title: title, text: text, format: format, folder: folder, in: library)
-        return .result(value: library.entity(for: note), dialog: "Created “\(note.title)” in HTML Notes.")
+        return .result(value: library.entity(for: note), dialog: "Created “\(note.title)” in Leaf Notes.")
     }
 
     @MainActor
@@ -244,7 +244,7 @@ struct OpenNoteIntent: OpenIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        model.sidebarSelection = .all
+        model.sidebarSelection = nil
         model.selectedNotePath = target.id
         return .result()
     }

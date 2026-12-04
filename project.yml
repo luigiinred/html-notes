@@ -42,17 +42,18 @@ targets:
       properties:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        NSLocalNetworkUsageDescription: "HTML Notes connects to your own sync server on the local network."
+        NSLocalNetworkUsageDescription: "Leaf Notes connects to your own sync server on the local network."
         NSUserActivityTypes: [com.luigiinred.htmlnotes.viewNote]
         CFBundleURLTypes:
           - CFBundleURLName: com.luigiinred.htmlnotes
             CFBundleURLSchemes: [htmlnotes]
         NSSupportsLiveActivities: true
+        CKSharingSupported: true
         BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).agent"]
         NSUbiquitousContainers:
           iCloud.com.luigiinred.htmlnotes:
             NSUbiquitousContainerIsDocumentScopePublic: true
-            NSUbiquitousContainerName: "HTML Notes"
+            NSUbiquitousContainerName: "Leaf Notes"
             NSUbiquitousContainerSupportedFolderLevels: Any
     settings:
       base:
@@ -60,7 +61,7 @@ targets:
         PRODUCT_MODULE_NAME: HTML_Notes
         PRODUCT_BUNDLE_IDENTIFIER: com.luigiinred.htmlnotes
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "HTML Notes"
+        INFOPLIST_KEY_CFBundleDisplayName: "Leaf Notes"
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         INFOPLIST_KEY_UIFileSharingEnabled: YES
         INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
@@ -69,7 +70,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
-        INFOPLIST_KEY_NSAppleEventsUsageDescription: "HTML Notes reads your Apple Notes so you can import them into your library."
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "Leaf Notes reads your Apple Notes so you can import them into your library."
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2,7"
@@ -77,14 +78,14 @@ targets:
         "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": "Config/HTMLNotes-macOS$(HN_SIGNED).entitlements"
         "CODE_SIGN_ENTITLEMENTS[sdk=iphone*]": "Config/HTMLNotes-iOS$(HN_SIGNED).entitlements"
         "CODE_SIGN_IDENTITY[sdk=macosx*]": "$(HN_MAC_IDENTITY)"
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) $(HN_GROUP_FLAG)"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) $(HN_GROUP_FLAG) $(HN_CLOUD_FLAG)"
         "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": YES
         ENABLE_PREVIEWS: YES
       configs:
         Debug:
           PRODUCT_NAME: "HTML Notes Preview"
           PRODUCT_BUNDLE_IDENTIFIER: com.luigiinred.htmlnotes.preview
-          INFOPLIST_KEY_CFBundleDisplayName: "HTML Notes Preview"
+          INFOPLIST_KEY_CFBundleDisplayName: "Leaf Notes Preview"
           ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon-Preview
         Debug-Test:
           PRODUCT_BUNDLE_IDENTIFIER: com.luigiinred.htmlnotes.test
@@ -96,7 +97,7 @@ targets:
     info:
       path: Config/Widgets-Info.plist
       properties:
-        CFBundleDisplayName: "HTML Notes"
+        CFBundleDisplayName: "Leaf Notes"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

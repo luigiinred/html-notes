@@ -4,9 +4,9 @@ One SwiftUI app for Mac, iPad and iPhone (macOS 26 and iOS 26 or later).
 
 ## Browsing
 
-- **Sidebar:** All Notes, Pinned, Recents (last 7 days), Open Items, a Library tree of folders and notes (subpages nested under their page), Types, and Examples (Templates, Components, Themes). Sections collapse.
-- **Note list:** group by date, folder or type; sort by edited, created or title. Swipe to pin, delete or open more actions.
-- **Search** in the list or with **⌘K** Quick Open. Filters: `in:folder`, `type:html`, `type:md`.
+- **Sidebar:** the one navigation column. Pinned notes, the Library tree of folders and pages (subpages nested under their page), Recents with Open Items, and Examples. The folders and pages above the open note expand and are tinted, so you can see where it sits. Sections collapse.
+- **Folders** without a page open a list of their notes: group by date, folder or type; sort by edited, created or title; swipe to pin or delete.
+- **Search** at the top of the sidebar (at the bottom on iPhone) or with **⌘K** Quick Open. Filters: `in:folder`, `type:html`, `type:md`.
 
 ## Notes
 
@@ -31,11 +31,11 @@ One SwiftUI app for Mac, iPad and iPhone (macOS 26 and iOS 26 or later).
 
 ## History
 
-Every change is kept on the device (see [Library and note format](library-format.md#version-history)). Open History to browse versions by date and source, preview one, and restore it.
+Every change is kept on the device (see [Library and note format](library-format.md#version-history)). History opens a scrubber at the bottom of the note: drag along the timeline, oldest on the left, with a tick per version colored by who made it (you, an agent, another app, a restore). The page shows that version with its changes marked: added blocks in green, changed ones in yellow with the new words highlighted and the old ones struck through, and removed blocks struck through in red. A count of blocks added and removed sits beside the highlighter button, and Restore brings a version back. Edits from one source within five minutes fold into one version, up to thirty minutes long.
 
 ## Agent panel
 
-**⌥⌘A** or the ✨ button opens a chat about the open note or the whole library. On iPhone the ✨ button floats over every screen and spins while the agent works. The agent can read, search, edit and create notes, list open items, and remember your preferences (Settings › Memory).
+**⌥⌘A** or the ✨ button opens a chat about the open note or the whole library. On iPhone the ✨ button floats over every screen, beside the search field on the home screen, and shows a spinner while the agent works. The agent can read, search, edit and create notes, list open items, and remember your preferences (Settings › Memory).
 
 | Agent | Where |
 |---|---|
@@ -61,7 +61,7 @@ Siri and Shortcuts can run the whole library:
 |---|---|
 | Create Note (an HTML page by default, or Markdown), Create from Template, Create Subpage, Get Note Contents, Replace Note Contents, Add to Note, Rename, Move, Pin, Delete, Open, Search, List Notes | List Folders, Create Folder (creates each missing level), Rename Folder, Delete Folder |
 
-Create from Template fills a template from a description ("Make a Trip in HTML Notes"). Pages from Siri and agents use your default theme and the kit. Add Section to Page adds or replaces a section by heading. Agents get the same abilities as tools, except deleting and opening; a test keeps the two lists matched. Deleting asks to confirm. Notes are indexed in Spotlight.
+Siri also takes the Notes requests ("make a note", "add this to my note", "change my note"): new notes are themed pages created in the background, additions go into the note's page, and an update replaces the page's body below its title. The open note is the one Siri sees on screen, so "add this to this note" edits it. Create from Template fills a template from a description ("Make a Trip in Leaf Notes"). Pages from Siri and agents use your default theme and the kit. Add Section to Page adds or replaces a section by heading. Agents get the same abilities as tools, except deleting and opening; a test keeps the two lists matched. Deleting asks to confirm. Notes are indexed in Spotlight.
 
 ## Import
 
@@ -71,4 +71,5 @@ Create from Template fills a template from a description ("Make a Trip in HTML N
 ## Sync
 
 - Any synced folder (iCloud Drive, Dropbox, Google Drive, OneDrive).
+- **Shared folders** (signed builds with iCloud): **Share Folder…** in a folder's menu invites people through iCloud, read-write or view only. Folders shared with you arrive in `Shared with Me/`, and both kinds list under **Shared** in the sidebar with who they're shared with. Each file syncs both ways every 30 seconds while the app is open, with the same conflict copies as the sync server. Tags, pins and comments stay on each person's device. View-only folders put back local edits.
 - Or the self-hosted [sync server](server.md): Settings › Sync Server, with the server's URL and token. Conflicting edits keep both copies, the other one named `Name (conflict <device> <date>).html`.

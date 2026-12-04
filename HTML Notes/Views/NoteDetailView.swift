@@ -49,7 +49,8 @@ struct NoteDetailView: View {
     @State private var focusedComment: UUID?
     @State private var showComments = false
     @State private var showHistory = false
-    @State private var viewingVersion: NoteVersion?
+    @State private var historyStop: HistoryStop?
+    @AppStorage("history.highlight") private var highlightChanges = true
     @State private var pageVersion: Date?
     @State private var pendingState: [String: String] = [:]
     @State private var stateTask: Task<Void, Never>?
@@ -69,7 +70,11 @@ struct NoteDetailView: View {
             .userActivity("com.luigiinred.htmlnotes.viewNote") { activity in
                 activity.title = note.title
                 activity.isEligibleForSearch = false
-                activity.appEntityIdentifier = EntityIdentifier(for: NoteEntity.self, identifier: note.path)
+                if #available(iOS 27, macOS 27, *) {
+                    activity.appEntityIdentifier = EntityIdentifier(for: SchemaNote.self, identifier: note.path)
+                } else {
+                    activity.appEntityIdentifier = EntityIdentifier(for: NoteEntity.self, identifier: note.path)
+                }
             }
             .task {
                 load()
@@ -99,7 +104,10 @@ struct NoteDetailView: View {
             .fileImporter(isPresented: $attaching, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
                 if case .success(let urls) = result { attach(urls) }
             }
-            .onDisappear(perform: saveNow)
+            .onDisappear {
+                saveNow()
+                model.isViewingHistory = false
+            }
             .quickLookPreview($quickLookURL)
             .alert("Rename Note", isPresented: $renaming) {
                 TextField("Title", text: $renameText)
@@ -114,63 +122,53 @@ struct NoteDetailView: View {
     }
 
     private var historyLayout: some View {
-        HStack(spacing: 0) {
-            Group {
-                if let viewingVersion { versionPreview(viewingVersion) } else {
-                    content
-                        .dropDestination(for: URL.self) { urls, _ in
-                            let files = urls.filter(\.isFileURL)
-                            guard !files.isEmpty else { return false }
-                            attach(files)
-                            return true
-                        }
-                }
-            }
-            .frame(maxWidth: .infinity)
-            if showHistory, sizeClass != .compact {
-                Divider()
-                VersionHistoryPanel(note: note, selection: $viewingVersion) { closeHistory() }
-                    .frame(width: 300)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+        Group {
+            if showHistory, let historyStop {
+                versionPreview(historyStop)
+            } else {
+                content
+                    .dropDestination(for: URL.self) { urls, _ in
+                        let files = urls.filter(\.isFileURL)
+                        guard !files.isEmpty else { return false }
+                        attach(files)
+                        return true
+                    }
             }
         }
-        .sheet(isPresented: Binding(get: { showHistory && sizeClass == .compact }, set: { if !$0 { closeHistory() } })) {
-            VersionHistoryPanel(note: note, selection: $viewingVersion) { closeHistory() }
-                .presentationDetents([.medium, .large])
-                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .frame(maxWidth: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if showHistory {
+                VersionScrubber(note: note, stop: $historyStop, highlight: $highlightChanges,
+                                summary: historySummary, restore: restore, close: closeHistory)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
     }
 
-    private func versionPreview(_ version: NoteVersion) -> some View {
-        let text = model.library.history.text(of: version, path: note.path) ?? ""
+    private func historyText(_ version: NoteVersion?) -> String {
+        version.flatMap { model.library.history.text(of: $0, path: note.path) } ?? model.library.content(of: note)
+    }
+
+    private var historySummary: VersionDiff.Summary? {
+        guard let historyStop, let previous = historyStop.previous else { return nil }
+        return VersionDiff.summary(from: historyText(previous), to: historyText(historyStop.version), kind: note.kind)
+    }
+
+    private func versionPreview(_ stop: HistoryStop) -> some View {
+        let text = historyText(stop.version)
+        let previous = highlightChanges ? stop.previous.map(historyText) : nil
         let folder = note.url.deletingLastPathComponent()
-        let content: HTMLWebView.Content = note.kind == .html
-            ? .html(text, baseURL: folder)
-            : .rendered(Markdown.document(text, title: note.title), folder: folder, readAccess: model.library.root)
-        return VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Image(systemName: version.source.symbol)
-                    .font(.title3)
-                    .foregroundStyle(.tint)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(version.date, format: .dateTime.weekday(.wide).month().day().hour().minute())
-                        .font(.headline)
-                    Text(version.source.title)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Back to Current") { viewingVersion = nil }
-                Button("Restore") { restore(version) }
-                    .buttonStyle(.glassProminent)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(.bar)
-            Divider()
+        let content: HTMLWebView.Content
+        if note.kind == .html {
+            content = .html(previous.map { VersionDiff.annotated(text, previous: $0) } ?? text, baseURL: folder)
+        } else {
+            let page = Markdown.document(text, title: note.title)
+            let annotated = previous.map { VersionDiff.annotated(page, previous: Markdown.document($0, title: note.title)) } ?? page
+            content = .rendered(annotated, folder: folder, readAccess: model.library.root)
+        }
+        return Group {
             if rendersWebContent {
                 HTMLWebView(content: content)
-                    .ignoresSafeArea(edges: .bottom)
             } else {
                 Color.secondary.opacity(0.08)
             }
@@ -180,7 +178,8 @@ struct NoteDetailView: View {
     private func closeHistory() {
         withAnimation(.snappy) {
             showHistory = false
-            viewingVersion = nil
+            historyStop = nil
+            model.isViewingHistory = false
         }
     }
 
@@ -188,7 +187,6 @@ struct NoteDetailView: View {
         saveNow()
         model.perform {
             try model.library.restore(version, of: note.path)
-            viewingVersion = nil
             load()
         }
     }
@@ -457,7 +455,10 @@ struct NoteDetailView: View {
             Button("History", systemImage: "clock.arrow.circlepath") {
                 if showHistory { closeHistory() } else {
                     saveNow()
-                    withAnimation(.snappy) { showHistory = true }
+                    withAnimation(.snappy) {
+                        showHistory = true
+                        model.isViewingHistory = true
+                    }
                 }
             }
             .help("Version history")

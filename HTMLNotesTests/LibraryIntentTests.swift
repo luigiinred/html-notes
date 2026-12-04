@@ -74,6 +74,16 @@ struct LibraryIntentTests {
         #expect(paragraph.upperBound <= main.lowerBound)
     }
 
+    @Test func siriUpdateReplacesTheBodyButKeepsTheTitle() throws {
+        let page = AppendToNoteIntent.appending("Old line", to: PageBuilder.page(title: "Log", summary: ""), kind: .html)
+        let updated = NotesSchemaActions.replacingBody(of: page, with: "New line", kind: .html)
+        #expect(updated.contains("<h1 class=\"hn-title\">Log</h1>"))
+        #expect(updated.contains("hn-breadcrumb"))
+        #expect(updated.contains("<p>New line</p>"))
+        #expect(!updated.contains("Old line"))
+        #expect(NotesSchemaActions.replacingBody(of: "# Log\nOld", with: "# Log\nNew", kind: .markdown) == "# Log\nNew")
+    }
+
     @Test func moveNoteCreatesTheTargetFolder() throws {
         let library = try library()
         let note = try library.createNote(kind: .html, title: "Trip")

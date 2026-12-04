@@ -1,10 +1,10 @@
-# HTML Notes
+# Leaf Notes
 
 A notes app for Mac, iPhone and iPad where every note is a file you own: **HTML** pages with full JavaScript, charts and interactive widgets, and **Markdown** notes in the Apple Notes style. Agents can write pages straight into the library folder, and the app organizes them.
 
 **[Website and Docker setup guide →](https://luigiinred.github.io/html-notes/)** · **[Specs](docs/specs/README.md)**
 
-![HTML Notes on Mac](docs/screenshots/mac-library.png)
+![Leaf Notes on Mac](docs/screenshots/mac-library.png)
 
 | iPad | iPhone |
 |---|---|
@@ -74,12 +74,12 @@ Then in the app, open Settings › Sync Server and enter `http://<host>:8787` an
 
 ## Specs
 
-[docs/specs](docs/specs/README.md) describes what HTML Notes supports: the [library and note format](docs/specs/library-format.md), [interactive state](docs/specs/interactive-state.md), [templates, kit and themes](docs/specs/templates.md), [app features](docs/specs/app-features.md) and the [sync server, MCP and web view](docs/specs/server.md).
+[docs/specs](docs/specs/README.md) describes what Leaf Notes supports: the [library and note format](docs/specs/library-format.md), [interactive state](docs/specs/interactive-state.md), [templates, kit and themes](docs/specs/templates.md), [app features](docs/specs/app-features.md) and the [sync server, MCP and web view](docs/specs/server.md).
 
 ## For agents
 
 ```text
-Save notes as files in the HTML Notes library folder (Settings › Library shows the path).
+Save notes as files in the Leaf Notes library folder (Settings › Library shows the path).
 - .html for dashboards, .md for notes (.txt files open as Markdown). Subfolders become folders.
 - Title: <title> in HTML, or the first "# Heading" in Markdown.
 - Tags: <meta name="tags" content="metrics, weekly"> in HTML; "tags: [a, b]" front matter or #hashtags in Markdown.
@@ -120,4 +120,4 @@ swiftc "HTML Notes/Model/Templates.swift" build/rt/main.swift -o build/render-te
 
 ### Signing and widgets
 
-Builds are unsigned by default, and widgets share data through `~/Library/Application Support/HTML Notes Widgets`. To sign with your team and use an App Group, create `Config/Local.xcconfig` with the lines in `Config/Signing.xcconfig`.
+Builds are unsigned by default, and widgets share data through `~/Library/Application Support/HTML Notes Widgets`. To sign with your team and use an App Group, create `Config/Local.xcconfig` with the lines in `Config/Signing.xcconfig`. `HN_CLOUD_FLAG = HN_CLOUDKIT` turns on shared folders, which also need the CloudKit capability on the `iCloud.com.luigiinred.htmlnotes` container; deploy its schema to Production in the CloudKit console before a release build.

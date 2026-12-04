@@ -80,6 +80,18 @@ enum SidebarItem: Hashable, Codable, Sendable {
     case kind(NoteKind)
     case examples(ExampleSet)
     case openItems
+    case pinnedNote(String)
+    case recentNote(String)
+
+    /// The note this row opens, if it opens one.
+    @MainActor
+    func notePath(in library: Library) -> String? {
+        switch self {
+        case .note(let path), .pinnedNote(let path), .recentNote(let path): path
+        case .folder(let path): library.page(forFolder: path)?.path
+        default: nil
+        }
+    }
 }
 
 enum ExampleSet: String, Hashable, Codable, Sendable, CaseIterable {

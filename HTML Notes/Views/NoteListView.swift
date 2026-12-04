@@ -275,7 +275,7 @@ struct NoteActionsMenu: View {
 
 #if os(iOS)
 /// On iPhone the search bar sits at the bottom, leaving room on its right for the floating agent button.
-private struct ListSearch: ViewModifier {
+struct ListSearch: ViewModifier {
     @Environment(AppModel.self) private var model
     @Binding var query: String
     var focused: FocusState<Bool>.Binding

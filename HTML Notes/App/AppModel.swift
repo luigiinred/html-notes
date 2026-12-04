@@ -7,13 +7,18 @@ import SwiftUI
 final class AppModel {
     let location: LibraryLocation
     let sync = SyncService()
+    let cloud = CloudSharingService()
     let agent = AgentChat()
     private let widgets = WidgetPublisher()
     var showAgent = false
     var isSearchingList = false
+    var isViewingHistory = false
+    /// The sidebar's search text, typed in the iPhone dock.
+    var libraryQuery = ""
+    var dockShowsSearch = false
     var columns: NavigationSplitViewVisibility = .all
     private(set) var library: Library
-    var sidebarSelection: SidebarItem? = .all
+    var sidebarSelection: SidebarItem?
     var selectedNotePath: String?
     var selectedExample: String?
     var showQuickOpen = false
@@ -36,7 +41,13 @@ final class AppModel {
     }
 
     func toggleSidebar() {
-        columns = columns == .all ? .doubleColumn : .all
+        columns = columns == .all ? .detailOnly : .all
+    }
+
+    /// The sidebar row for a note: its folder when it's a page with subpages, otherwise the note.
+    func treeItem(for path: String) -> SidebarItem {
+        let folder = Library.subpageFolder(of: path)
+        return library.folders.contains(folder) ? .folder(folder) : .note(path)
     }
 
     func openNote(_ path: String) {
@@ -67,6 +78,7 @@ final class AppModel {
                 await library.refresh()
                 widgets.schedule(from: library)
                 await sync.sync(library)
+                await cloud.sync(library)
                 await indexer.update(from: library)
                 try? await Task.sleep(for: .seconds(3))
             }
@@ -77,6 +89,7 @@ final class AppModel {
     func refreshNow() async {
         await library.refresh()
         await sync.sync(library, force: true)
+        await cloud.sync(library, force: true)
         await library.refresh()
         widgets.schedule(from: library)
     }
@@ -103,7 +116,7 @@ final class AppModel {
     private func switchLibrary() {
         library = Library(root: location.url)
         selectedNotePath = nil
-        sidebarSelection = .all
+        sidebarSelection = nil
         startWatching()
     }
 

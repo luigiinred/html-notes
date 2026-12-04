@@ -150,7 +150,7 @@ const LOGIN = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · HTML Notes</title>
+<title>Sign in · Leaf Notes</title>
 <style>
   :root { color-scheme: light dark; --bg: #f5f5f7; --surface: #fff; --ink: #1d1d1f; --muted: #6e6e73; --line: rgb(0 0 0 / .12); --accent: #0a7cff; }
   @media (prefers-color-scheme: dark) { :root { --bg: #161618; --surface: #1c1c1e; --ink: #f2f2f4; --muted: #98989d; --line: rgb(255 255 255 / .12); --accent: #3b9cff; } }
@@ -167,7 +167,7 @@ const LOGIN = `<!doctype html>
 </head>
 <body>
 <form method="post" action="/login">
-  <div class="brand"><i></i>HTML Notes</div>
+  <div class="brand"><i></i>Leaf Notes</div>
   <p>Enter the web view password.</p>
   <input type="password" name="password" aria-label="Password" autocomplete="current-password" autofocus required>
   <button>Sign in</button>
@@ -181,7 +181,7 @@ const PAGE = String.raw`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HTML Notes</title>
+<title>Leaf Notes</title>
 <style>
   :root { color-scheme: light dark; --bg: #f5f5f7; --side: #ececf0; --surface: #fff; --ink: #1d1d1f; --muted: #6e6e73; --line: rgb(0 0 0 / .1); --accent: #0a7cff; --hover: rgb(0 0 0 / .05); }
   @media (prefers-color-scheme: dark) { :root { --bg: #161618; --side: #1e1e21; --surface: #1c1c1e; --ink: #f2f2f4; --muted: #98989d; --line: rgb(255 255 255 / .1); --accent: #3b9cff; --hover: rgb(255 255 255 / .06); } }
@@ -238,7 +238,7 @@ const PAGE = String.raw`<!doctype html>
 </head>
 <body>
 <aside>
-  <div class="brand"><i></i>HTML Notes</div>
+  <div class="brand"><i></i>Leaf Notes</div>
   <div class="search"><input type="search" placeholder="Search notes" aria-label="Search notes"></div>
   <nav aria-label="Notes"></nav>
 </aside>
@@ -377,7 +377,7 @@ async function show() {
     mainEl.insertAdjacentHTML("beforeend", '<div class="empty"><b>' + (path ? "Note not found" : "Pick a note") + "</b>Your library, read-only. Edit notes in the app.</div>");
     return;
   }
-  document.title = note.title + " · HTML Notes";
+  document.title = note.title + " · Leaf Notes";
   crumbs.innerHTML = trail(note);
   actions.innerHTML = '<a href="' + viewURL(note.path) + '" target="_blank" rel="noopener">Open</a>';
   for (let folder = note.folder; folder; folder = folder.includes("/") ? folder.slice(0, folder.lastIndexOf("/")) : "") {

@@ -93,7 +93,7 @@ enum AppleNotesBridge {
         if let error {
             let code = error[NSAppleScript.errorNumber] as? Int
             if code == -1743 {
-                throw BridgeError.message("HTML Notes isn't allowed to control Notes. Turn it on in System Settings › Privacy & Security › Automation.")
+                throw BridgeError.message("Leaf Notes isn't allowed to control Notes. Turn it on in System Settings › Privacy & Security › Automation.")
             }
             throw BridgeError.message(error[NSAppleScript.errorMessage] as? String ?? "Apple Notes didn't respond.")
         }

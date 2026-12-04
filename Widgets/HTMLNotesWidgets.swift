@@ -60,7 +60,7 @@ struct RecentNotesView: View {
 
     var body: some View {
         if entry.notes.isEmpty {
-            ContentUnavailableView("No Notes Yet", systemImage: "doc.richtext", description: Text("Open HTML Notes to fill this in."))
+            ContentUnavailableView("No Notes Yet", systemImage: "doc.richtext", description: Text("Open Leaf Notes to fill this in."))
         } else {
             VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 8) {
                 Label("Recent", systemImage: "clock")
@@ -200,7 +200,7 @@ struct NotePreviewView: View {
             }
             .widgetURL(note.openURL)
         } else {
-            ContentUnavailableView("No Notes Yet", systemImage: "doc.richtext", description: Text("Open HTML Notes to fill this in."))
+            ContentUnavailableView("No Notes Yet", systemImage: "doc.richtext", description: Text("Open Leaf Notes to fill this in."))
         }
     }
 }

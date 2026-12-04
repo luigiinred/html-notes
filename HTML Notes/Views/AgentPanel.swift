@@ -36,7 +36,7 @@ struct AgentPanel: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: HN.Space.s) {
             Text("Agent")
                 .font(.headline)
             Spacer()
@@ -46,8 +46,8 @@ struct AgentPanel: View {
                 .disabled(agent.items.isEmpty && !agent.isRunning)
                 .help("New chat")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.horizontal, HN.Space.l)
+        .padding(.vertical, HN.Space.s)
     }
 
     private func openSettings(_ pane: SettingsPane) {
@@ -67,7 +67,7 @@ struct AgentPanel: View {
     private var transcript: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 22) {
+                LazyVStack(alignment: .leading, spacing: HN.Space.l) {
                     if agent.items.isEmpty { emptyState }
                     ForEach(AgentTurn.turns(from: agent.items)) { turn in
                         AgentTurnView(
@@ -79,8 +79,8 @@ struct AgentPanel: View {
                     }
                     Color.clear.frame(height: 1).id("bottom")
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, HN.Space.l)
+                .padding(.vertical, HN.Space.m)
             }
             .defaultScrollAnchor(.bottom)
             .onChange(of: agent.items) {
@@ -90,7 +90,7 @@ struct AgentPanel: View {
     }
 
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: HN.Space.m) {
             Text(note.map { "Ask about “\($0.title)”, or anything in your library." } ?? "Ask about anything in your library.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -106,8 +106,8 @@ struct AgentPanel: View {
                     Text(suggestion)
                         .font(.callout)
                         .multilineTextAlignment(.leading)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.horizontal, HN.Space.m)
+                        .padding(.vertical, HN.Space.s)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
                 }
@@ -130,7 +130,7 @@ struct AgentPanel: View {
     #endif
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: HN.Space.s) {
             if attached != nil || !images.isEmpty {
                 attachmentStrip
             }
@@ -138,10 +138,8 @@ struct AgentPanel: View {
                 .textFieldStyle(.plain)
                 .font(.body)
                 .lineLimit(1...8)
-                .padding(.vertical, 6)
-                #if os(iOS)
-                .padding(.horizontal, 6)
-                #endif
+                .padding(.horizontal, HN.Space.xxs)
+                .padding(.vertical, HN.Space.xxs)
                 .focused($focused)
                 .onSubmit { send(draft) }
                 #if os(iOS)
@@ -153,12 +151,17 @@ struct AgentPanel: View {
                     }
                 }
                 #endif
-            HStack(spacing: 8) {
+            HStack(spacing: HN.Space.s) {
                 addMenu
                 enginePill
                 Spacer(minLength: 0)
                 sendButton
             }
+            #if os(iOS)
+            // The bottom corners follow the screen's curve, so round buttons need extra room to clear it evenly.
+            .padding(.horizontal, HN.Space.xs)
+            .padding(.bottom, HN.Space.xxs)
+            #endif
         }
         .photosPicker(isPresented: $pickingPhotos, selection: $photoItems, maxSelectionCount: 6, matching: .images)
         .fileImporter(isPresented: $pickingFiles, allowedContentTypes: [.image], allowsMultipleSelection: true) { result in
@@ -179,40 +182,31 @@ struct AgentPanel: View {
             }
         }
         #if os(iOS)
-        .padding(.horizontal, 22)
-        .padding(.top, 20)
-        .padding(.bottom, 16)
-        .background(.primary.opacity(0.05), in: Self.composerShape)
-        .overlay(Self.composerShape.stroke(.primary.opacity(0.1)))
-        .padding(8)
+        .hnPanel(in: Self.composerShape, padding: HN.Space.l)
+        .padding(HN.Space.s)
         #else
-        .padding(14)
-        .background(.primary.opacity(0.05), in: .rect(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(.primary.opacity(0.1)))
-        .padding(12)
+        .hnPanel(in: RoundedRectangle(cornerRadius: HN.Radius.concentric(inset: HN.Space.m)))
+        .padding(HN.Space.m)
         #endif
     }
 
-    private static let controlSize: CGFloat = 36
-
     private var attachmentStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
+            HStack(spacing: HN.Space.s) {
                 if let attached {
-                    AttachmentCard(remove: { detachedPath = attached.path }) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Image(systemName: attached.kind.symbol)
-                                .font(.title3)
-                                .foregroundStyle(.tint)
-                            Spacer(minLength: 0)
-                            Text(attached.title)
-                                .font(.caption.weight(.medium))
-                                .lineLimit(2)
-                        }
-                        .padding(10)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                        .background(Color.accentColor.opacity(0.12))
+                    HStack(spacing: HN.Space.xxs) {
+                        Image(systemName: attached.kind.symbol).foregroundStyle(.tint)
+                        Text(attached.title).lineLimit(1).frame(maxWidth: 180, alignment: .leading)
+                        Button("Remove “\(attached.title)”", systemImage: "xmark") { detachedPath = attached.path }
+                            .labelStyle(.iconOnly)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .buttonStyle(.plain)
                     }
+                    .font(.caption.weight(.medium))
+                    .padding(.horizontal, HN.Space.s)
+                    .frame(height: 24)
+                    .background(Color.accentColor.opacity(0.12), in: .capsule)
                 }
                 ForEach(Array(images.enumerated()), id: \.offset) { index, data in
                     AttachmentCard(remove: { images.remove(at: index) }) {
@@ -224,14 +218,14 @@ struct AgentPanel: View {
                     }
                 }
             }
-            .padding(.top, 6)
-            .padding(.trailing, 6)
+            .padding(.top, HN.Space.xs)
+            .padding(.trailing, HN.Space.xs)
         }
         .scrollClipDisabled()
     }
 
     private var addMenu: some View {
-        Menu {
+        HNIconMenu("Add", systemImage: "plus") {
             Button("Photos", systemImage: "photo.on.rectangle") { pickingPhotos = true }
             Button("Image Files", systemImage: "folder") { pickingFiles = true }
             if let note, attached == nil {
@@ -241,18 +235,7 @@ struct AgentPanel: View {
             Button("New Chat", systemImage: "square.and.pencil") { agent.reset() }
             Button("Agent Settings…", systemImage: "gearshape") { openSettings(.agent) }
             Button("Memory…", systemImage: "brain.head.profile") { openSettings(.memory) }
-        } label: {
-            Image(systemName: "plus")
-                .font(.body.weight(.medium))
-                .frame(width: Self.controlSize, height: Self.controlSize)
-                .background(.primary.opacity(0.08), in: .circle)
-                .contentShape(.circle)
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
-        .buttonStyle(.plain)
-        .fixedSize()
-        .accessibilityLabel("Add")
     }
 
     private var enginePill: some View {
@@ -269,19 +252,15 @@ struct AgentPanel: View {
                 }
             }
         } label: {
-            HStack(spacing: 5) {
-                Text(agent.engine.title)
-                    .foregroundStyle(.primary)
-                if let model = agent.engine.modelChoices.first(where: { $0.id == agent.model })?.title {
-                    Text(model).foregroundStyle(.secondary)
+            HNPill {
+                HStack(spacing: HN.Space.xxs) {
+                    Text(agent.engine.title)
+                        .foregroundStyle(.primary)
+                    if let model = agent.engine.modelChoices.first(where: { $0.id == agent.model })?.title {
+                        Text(model).foregroundStyle(.secondary)
+                    }
                 }
             }
-            .font(.callout)
-            .lineLimit(1)
-            .padding(.horizontal, 14)
-            .frame(height: Self.controlSize)
-            .background(.primary.opacity(0.08), in: .capsule)
-            .contentShape(.capsule)
         }
         .menuStyle(.button)
         .menuIndicator(.hidden)
@@ -293,27 +272,12 @@ struct AgentPanel: View {
     @ViewBuilder
     private var sendButton: some View {
         if agent.isRunning {
-            Button { agent.stop() } label: {
-                Image(systemName: "stop.fill")
-                    .font(.callout)
-                    .frame(width: Self.controlSize, height: Self.controlSize)
-                    .background(.primary.opacity(0.12), in: .circle)
-            }
-            .buttonStyle(.plain)
-            .help("Stop")
+            HNIconButton("Stop", systemImage: "stop.fill") { agent.stop() }
         } else {
             let empty = draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && images.isEmpty
-            Button { send(draft) } label: {
-                Image(systemName: "arrow.up")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(empty ? Color.secondary : Color.white)
-                    .frame(width: Self.controlSize, height: Self.controlSize)
-                    .background(empty ? Color.primary.opacity(0.1) : Color.accentColor, in: .circle)
-            }
-            .buttonStyle(.plain)
-            .disabled(empty)
-            .keyboardShortcut(.return, modifiers: .command)
-            .help("Send (⌘↩)")
+            HNIconButton("Send (⌘↩)", systemImage: "arrow.up", prominent: true) { send(draft) }
+                .disabled(empty)
+                .keyboardShortcut(.return, modifiers: .command)
         }
     }
 
@@ -363,7 +327,7 @@ struct AgentTurn: Identifiable {
     }
 }
 
-private struct AgentTurnView: View {
+struct AgentTurnView: View {
     @Environment(AppModel.self) private var model
     let turn: AgentTurn
     let finished: Date?
@@ -371,7 +335,7 @@ private struct AgentTurnView: View {
     @State private var expanded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: HN.Space.m) {
             if let user = turn.user { userMessage(user) }
             ForEach(turn.lead) { AgentMessageView(item: $0) }
             if !turn.work.isEmpty || running { workSummary }
@@ -382,9 +346,9 @@ private struct AgentTurnView: View {
     }
 
     private func userMessage(_ item: AgentChat.Item) -> some View {
-        VStack(alignment: .trailing, spacing: 6) {
+        VStack(alignment: .trailing, spacing: HN.Space.xs) {
             if !item.images.isEmpty {
-                HStack(spacing: 6) {
+                HStack(spacing: HN.Space.xs) {
                     ForEach(Array(item.images.enumerated()), id: \.offset) { _, data in
                         if let image = AgentImage.cgImage(data) {
                             Image(decorative: image, scale: 1)
@@ -398,11 +362,11 @@ private struct AgentTurnView: View {
             }
             Text(item.text)
                 .textSelection(.enabled)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(.quaternary.opacity(0.7), in: .rect(cornerRadius: 20))
-                .padding(.leading, 40)
-            HStack(spacing: 10) {
+                .padding(.horizontal, HN.Space.m)
+                .padding(.vertical, HN.Space.s)
+                .background(.quaternary.opacity(0.7), in: .rect(cornerRadius: HN.Radius.large))
+                .padding(.leading, HN.Space.xl)
+            HStack(spacing: HN.Space.s) {
                 if let context = item.context {
                     Text(context).lineLimit(1)
                     Text("·")
@@ -417,11 +381,11 @@ private struct AgentTurnView: View {
     }
 
     private var workSummary: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: HN.Space.s) {
             Button {
                 withAnimation(.snappy) { expanded.toggle() }
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: HN.Space.xs) {
                     if running && finished == nil {
                         ProgressView().controlSize(.small)
                         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -447,7 +411,7 @@ private struct AgentTurnView: View {
             let shown = expanded ? turn.work.filter { !$0.text.isEmpty }
                 : running && turn.tail.isEmpty ? Array(turn.work.filter { $0.kind == .tool && !$0.text.isEmpty }.suffix(1)) : []
             if !shown.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: HN.Space.xs) {
                     ForEach(shown) { item in
                         if item.kind == .tool {
                             Label(item.text, systemImage: Self.symbol(for: item.text))
@@ -465,7 +429,7 @@ private struct AgentTurnView: View {
     }
 
     private func footer(_ reply: String) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: HN.Space.m) {
             CopyButton(text: reply)
             if let finished { Text(finished, style: .time) }
         }
@@ -543,13 +507,13 @@ private struct NoteCard: View {
 
     var body: some View {
         Button { model.openNote(note.path) } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: HN.Space.m) {
                 Image(systemName: note.kind.symbol)
                     .font(.title3)
                     .foregroundStyle(Color.accentColor)
                     .frame(width: 52, height: 52)
                     .background(Color.accentColor.opacity(0.14), in: .rect(cornerRadius: 12))
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: HN.Space.xxs) {
                     Text(note.title).font(.headline).lineLimit(1)
                     Text(note.folder.isEmpty ? "Library" : note.folder)
                         .font(.caption)
@@ -558,7 +522,7 @@ private struct NoteCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(8)
+            .padding(HN.Space.s)
             .background(.quaternary.opacity(0.45), in: .rect(cornerRadius: 16))
             .contentShape(.rect(cornerRadius: 16))
         }
@@ -591,15 +555,15 @@ private struct AttachmentCard<Content: View>: View {
 
     var body: some View {
         content
-            .frame(width: 84, height: 84)
-            .clipShape(.rect(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.primary.opacity(0.1)))
+            .frame(width: 48, height: 48)
+            .clipShape(.rect(cornerRadius: HN.Radius.small))
+            .overlay(RoundedRectangle(cornerRadius: HN.Radius.small).strokeBorder(HN.stroke))
             .overlay(alignment: .topTrailing) {
                 Button(action: remove) {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.black)
-                        .frame(width: 22, height: 22)
+                        .frame(width: 18, height: 18)
                         .background(.white, in: .circle)
                         .shadow(radius: 2)
                 }

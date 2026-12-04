@@ -4,7 +4,9 @@
 //   HN_SIGNED = -signed
 //   HN_MAC_IDENTITY = Apple Development
 //   HN_GROUP_FLAG = HN_APP_GROUP
+//   HN_CLOUD_FLAG = HN_CLOUDKIT
 HN_SIGNED =
 HN_MAC_IDENTITY = -
 HN_GROUP_FLAG =
+HN_CLOUD_FLAG =
 #include? "Local.xcconfig"

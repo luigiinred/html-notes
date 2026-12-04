@@ -34,7 +34,7 @@ final class LibraryLocation {
         } else {
             let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
             #if os(macOS)
-            let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "HTML Notes"
+            let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "HTML Notes"
             directory = documents.appending(path: name, directoryHint: .isDirectory)
             #else
             directory = documents

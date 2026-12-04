@@ -4,7 +4,7 @@ import { METADATA_PATH, noteType } from "./notes.js";
 
 export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
-const INSTRUCTIONS = `This is the user's HTML Notes library: a folder of notes they read in the HTML Notes app on Mac and iPhone.
+const INSTRUCTIONS = `This is the user's Leaf Notes library: a folder of notes they read in the Leaf Notes app on Mac and iPhone.
 - Notes are .html (dashboards; full JavaScript and CDN scripts run), .md (Markdown notes), with .txt treated as Markdown. Folders are path prefixes.
 - Start with library_overview, then search_notes or list_notes to find context, and read_note for full content.
 - To publish a dashboard or note, call write_note. Give HTML a <title> and tags via <meta name="tags" content="a, b">; give Markdown a first "# Heading" and tags via #hashtags or "tags: [a, b]" front matter.
@@ -276,7 +276,7 @@ export async function handleMessage(message, context) {
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "html-notes", title: "HTML Notes", version: "1.0.0" },
+        serverInfo: { name: "html-notes", title: "Leaf Notes", version: "1.0.0" },
         instructions: INSTRUCTIONS,
       });
     }

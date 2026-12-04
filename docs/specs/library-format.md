@@ -6,9 +6,11 @@ A library is a plain folder. Anything that can edit files can edit notes; the ap
 
 | Choice | Folder |
 |---|---|
-| Default, iCloud available | The app's iCloud Drive container `iCloud.com.luigiinred.htmlnotes`, shown in iCloud Drive as **HTML Notes**. Needs a signed build (`Config/Local.xcconfig`) |
-| Default, no iCloud | `~/Documents/HTML Notes` on Mac (the app's display name), the app's Documents on iOS |
+| Default, iCloud available | The app's iCloud Drive container `iCloud.com.luigiinred.htmlnotes`, shown in iCloud Drive as **Leaf Notes**. Needs a signed build (`Config/Local.xcconfig`) |
+| Default, no iCloud | `~/Documents/HTML Notes` on Mac (kept from the app's old name), the app's Documents on iOS |
 | Chosen folder | Any folder, including iCloud Drive, Dropbox, Google Drive, OneDrive or Box, kept with a security-scoped bookmark |
+
+A shared folder is one CloudKit record zone with a zone-wide share: a `Notebook` record (title, and the owner's folder path) and one `File` record per file (relative path, SHA-256 hash, contents as an asset). Sync state lives in Application Support/Cloud Sharing. Folders shared with you are kept in `Shared with Me/<title>` in your library.
 
 **Go › Show Library in Finder** and Settings › Library show the folder in use.
 
@@ -78,4 +80,4 @@ Moving files outside the app leaves these keys on the old paths; moves inside th
 
 ## Version history
 
-Each device keeps its own history in a SQLite database outside the library (Application Support), keyed by note path. Up to 200 versions per note; your own edits within five minutes are merged into one version. Each version records its source: the note before your edits, you, an agent, a change from outside the app (including sync), or a restore.
+Each device keeps its own history in a SQLite database outside the library (Application Support), keyed by note path. Up to 200 versions per note; edits from one source (you, an agent, another app) within five minutes of each other are merged into one version, up to thirty minutes long. Each version records its source: the note before your edits, you, an agent, a change from outside the app (including sync), or a restore.

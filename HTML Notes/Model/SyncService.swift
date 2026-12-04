@@ -5,7 +5,7 @@ import Security
 import UIKit
 #endif
 
-/// Owns the connection to a self-hosted HTML Notes server and runs `SyncEngine` against the current library.
+/// Owns the connection to a self-hosted Leaf Notes server and runs `SyncEngine` against the current library.
 @MainActor
 @Observable
 final class SyncService {

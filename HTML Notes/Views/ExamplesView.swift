@@ -139,7 +139,7 @@ struct ExampleDetailView: View {
                 ToolbarItem {
                     Button("New Note from This", systemImage: "doc.badge.plus") {
                         if let note = try? model.createNote(from: template, values: template.sample, themeID: themeID ?? template.theme) {
-                            model.sidebarSelection = .all
+                            model.sidebarSelection = nil
                             model.selectedNotePath = note.path
                         }
                     }

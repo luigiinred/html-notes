@@ -225,7 +225,7 @@ private struct SyncSettings: View {
         } header: {
             Text("Sync Server")
         } footer: {
-            Text("Run the HTML Notes server on a Mac, NAS, or VPS to sync without a cloud provider. Every device keeps a full copy, so notes work offline and sync when the server is reachable.")
+            Text("Run the Leaf Notes server on a Mac, NAS, or VPS to sync without a cloud provider. Every device keeps a full copy, so notes work offline and sync when the server is reachable.")
         }
     }
 

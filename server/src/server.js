@@ -139,7 +139,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const web = process.env.WEB_UI !== "off";
   const webPassword = process.env.WEB_PASSWORD;
   createApp({ store, token, web, webPassword }).listen(port, host, () => {
-    console.log(`HTML Notes server on http://${host}:${port}, storing notes in ${dataDir}`);
+    console.log(`Leaf Notes server on http://${host}:${port}, storing notes in ${dataDir}`);
     if (web) console.log(`Web view at http://localhost:${port}/ (sign in with ${webPassword ? "WEB_PASSWORD" : "the token"})`);
     console.log(generated ? `Generated a token. Enter it in the app: ${token}` : `Token loaded from ${process.env.NOTES_TOKEN ? "NOTES_TOKEN" : path.join(dataDir, ".token")}`);
   });

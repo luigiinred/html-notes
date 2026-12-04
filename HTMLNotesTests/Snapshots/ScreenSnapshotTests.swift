@@ -34,7 +34,7 @@ struct ScreenSnapshotTests {
 
     @Test("sidebar")
     func sidebar() throws {
-        let model = try SnapshotFixture.model()
+        let model = try SnapshotFixture.model(selectedNote: "Dashboards/Garden Sensors.html")
         assertPageSnapshots(of: SidebarView(), model: model, inNavigationStack: true, coverage: .sheet)
     }
 
@@ -67,6 +67,34 @@ struct ScreenSnapshotTests {
             .init(kind: .assistant, text: "Added a callout under the moisture chart: “Water bed three tonight.”", date: start.addingTimeInterval(140)),
         ], turnEnds: [first.id: start.addingTimeInterval(8), second.id: start.addingTimeInterval(187)])
         assertPageSnapshots(of: AgentPanel(), model: model, coverage: .sheet, macSize: CGSize(width: 400, height: 680))
+    }
+
+    @Test("history scrubber")
+    func historyScrubber() throws {
+        let model = try SnapshotFixture.model(selectedNote: "Welcome.md")
+        let note = try #require(model.library.note(at: "Welcome.md"))
+        let original = model.library.content(of: note)
+        let start = SnapshotEnvironment.fileDate
+        model.library.history.record(original, path: note.path, source: .original, now: start)
+        model.library.history.record(original + "\nA line from you.", path: note.path, source: .you, now: start + 600)
+        model.library.history.record(original + "\nA line from you.\nAn agent's section.", path: note.path, source: .agent, now: start + 1800)
+        model.library.history.record(original + "\nAn agent's section.", path: note.path, source: .outside, now: start + 3600)
+        let scrubber = VStack {
+            Spacer()
+            VersionScrubber(note: note, stop: .constant(nil), highlight: .constant(true),
+                            summary: VersionDiff.Summary(added: 3, removed: 1), restore: { _ in }, close: {})
+        }
+        assertPageSnapshots(of: scrubber, model: model, coverage: .sheet, macSize: CGSize(width: 640, height: 240))
+    }
+
+    @Test("agent dock")
+    func agentDock() throws {
+        let model = try SnapshotFixture.model()
+        let dock = VStack {
+            Spacer()
+            AgentDock {}
+        }
+        assertPageSnapshots(of: dock, model: model, coverage: .sheet, macSize: CGSize(width: 520, height: 160))
     }
 
     @Test("markdown slash menu")

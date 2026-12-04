@@ -27,6 +27,7 @@ enum LibraryActions {
         // Siri's Notes domain, the same as Create Note and Add to Note.
         "CreateNoteSchemaIntent": "create_page",
         "AppendTextSchemaIntent": "add_section",
+        "UpdateNoteSchemaIntent": "write_note",
     ]
 
     static func cleanFolder(_ raw: String?) throws -> String {

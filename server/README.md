@@ -1,6 +1,6 @@
-# HTML Notes server
+# Leaf Notes server
 
-A small self-hosted alternative to iCloud Drive or Dropbox for HTML Notes. The app keeps a full copy of the library on each device, so notes still work offline, and syncs that copy with this server whenever it can reach it.
+A small self-hosted alternative to iCloud Drive or Dropbox for Leaf Notes. The app keeps a full copy of the library on each device, so notes still work offline, and syncs that copy with this server whenever it can reach it.
 
 It has no dependencies beyond Node 22 or later. Notes are stored as plain files under `DATA_DIR`, so you can back them up or edit them directly.
 

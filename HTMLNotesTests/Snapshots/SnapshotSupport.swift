@@ -69,7 +69,7 @@ enum SnapshotCoverage {
 /// A library built from the repo's `Samples` folder in a fresh temp directory, with fixed dates and one pinned note.
 @MainActor
 enum SnapshotFixture {
-    static func model(selection: SidebarItem = .all, selectedNote: String? = nil) throws -> AppModel {
+    static func model(selection: SidebarItem? = nil, selectedNote: String? = nil) throws -> AppModel {
         let samples = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Samples", directoryHint: .isDirectory)
         let root = FileManager.default.temporaryDirectory.appending(path: "HTMLNotesSnapshots-\(UUID().uuidString)", directoryHint: .isDirectory)

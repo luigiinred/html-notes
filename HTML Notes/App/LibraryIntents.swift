@@ -3,7 +3,7 @@ import Foundation
 
 struct ListNotesIntent: AppIntent {
     static let title: LocalizedStringResource = "List Notes"
-    static let description = IntentDescription("Lists the notes in HTML Notes, newest first: every note, or the notes in one folder.")
+    static let description = IntentDescription("Lists the notes in Leaf Notes, newest first: every note, or the notes in one folder.")
 
     @Parameter(title: "Folder", description: "A folder path. Leave empty for every note.")
     var folder: String?
@@ -30,7 +30,7 @@ struct ListNotesIntent: AppIntent {
 
 struct ListFoldersIntent: AppIntent {
     static let title: LocalizedStringResource = "List Folders"
-    static let description = IntentDescription("Lists every folder in HTML Notes as a path, like Trips/Japan.")
+    static let description = IntentDescription("Lists every folder in Leaf Notes as a path, like Trips/Japan.")
 
     @Dependency private var model: AppModel
 
@@ -43,7 +43,7 @@ struct ListFoldersIntent: AppIntent {
 
 struct CreateFolderIntent: AppIntent {
     static let title: LocalizedStringResource = "Create Folder"
-    static let description = IntentDescription("Creates a folder in HTML Notes. A path like Work/Reports creates each missing level.")
+    static let description = IntentDescription("Creates a folder in Leaf Notes. A path like Work/Reports creates each missing level.")
 
     @Parameter(title: "Folder", requestValueDialog: "What should the folder be called?")
     var path: String
@@ -61,7 +61,7 @@ struct CreateFolderIntent: AppIntent {
 
 struct MoveNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Move Note"
-    static let description = IntentDescription("Moves a note into a folder in HTML Notes, creating the folder if needed. Leave Folder empty to move it to the top level.")
+    static let description = IntentDescription("Moves a note into a folder in Leaf Notes, creating the folder if needed. Leave Folder empty to move it to the top level.")
 
     @Parameter(title: "Note")
     var note: NoteEntity
@@ -84,7 +84,7 @@ struct MoveNoteIntent: AppIntent {
 
 struct RenameNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Rename Note"
-    static let description = IntentDescription("Renames a note in HTML Notes, changing its title and file name.")
+    static let description = IntentDescription("Renames a note in Leaf Notes, changing its title and file name.")
 
     @Parameter(title: "Note")
     var note: NoteEntity
@@ -107,7 +107,7 @@ struct RenameNoteIntent: AppIntent {
 
 struct UpdateNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Replace Note Contents"
-    static let description = IntentDescription("Replaces a note's whole source in HTML Notes: a full HTML document for HTML pages, or Markdown text. The old version stays in History.")
+    static let description = IntentDescription("Replaces a note's whole source in Leaf Notes: a full HTML document for HTML pages, or Markdown text. The old version stays in History.")
 
     @Parameter(title: "Note")
     var note: NoteEntity
@@ -131,7 +131,7 @@ struct UpdateNoteIntent: AppIntent {
 
 struct CreateSubpageIntent: AppIntent {
     static let title: LocalizedStringResource = "Create Subpage"
-    static let description = IntentDescription("Creates an HTML subpage under a page in HTML Notes. Text can be a full HTML document or a body fragment.")
+    static let description = IntentDescription("Creates an HTML subpage under a page in Leaf Notes. Text can be a full HTML document or a body fragment.")
 
     @Parameter(title: "Parent Page")
     var parent: NoteEntity
@@ -156,7 +156,7 @@ struct CreateSubpageIntent: AppIntent {
 
 struct PinNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Pin Note"
-    static let description = IntentDescription("Pins or unpins a note in HTML Notes.")
+    static let description = IntentDescription("Pins or unpins a note in Leaf Notes.")
 
     @Parameter(title: "Note")
     var note: NoteEntity
@@ -178,7 +178,7 @@ struct PinNoteIntent: AppIntent {
 
 struct DeleteNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Delete Note"
-    static let description = IntentDescription("Deletes a note from HTML Notes after asking to confirm.")
+    static let description = IntentDescription("Deletes a note from Leaf Notes after asking to confirm.")
 
     @Parameter(title: "Note")
     var note: NoteEntity
@@ -200,7 +200,7 @@ struct DeleteNoteIntent: AppIntent {
 
 struct RenameFolderIntent: AppIntent {
     static let title: LocalizedStringResource = "Rename Folder"
-    static let description = IntentDescription("Renames a folder in HTML Notes. Notes inside move with it.")
+    static let description = IntentDescription("Renames a folder in Leaf Notes. Notes inside move with it.")
 
     @Parameter(title: "Folder")
     var folder: String
@@ -222,7 +222,7 @@ struct RenameFolderIntent: AppIntent {
 
 struct DeleteFolderIntent: AppIntent {
     static let title: LocalizedStringResource = "Delete Folder"
-    static let description = IntentDescription("Deletes a folder and every note in it from HTML Notes after asking to confirm.")
+    static let description = IntentDescription("Deletes a folder and every note in it from Leaf Notes after asking to confirm.")
 
     @Parameter(title: "Folder")
     var folder: String
@@ -245,7 +245,7 @@ struct DeleteFolderIntent: AppIntent {
 
 struct AddSectionIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Section to Page"
-    static let description = IntentDescription("Adds a section with a heading to an HTML page in HTML Notes, or replaces the section that already has that heading. Lines starting with - become a list.")
+    static let description = IntentDescription("Adds a section with a heading to an HTML page in Leaf Notes, or replaces the section that already has that heading. Lines starting with - become a list.")
 
     @Parameter(title: "Page")
     var page: NoteEntity
