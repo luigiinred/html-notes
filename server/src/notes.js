@@ -44,6 +44,42 @@ function frontmatter(markdown) {
   return { fields, body: lines.slice(end + 1).join("\n") };
 }
 
+const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i;
+const wikilinks = (text) => [...text.matchAll(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)].map((match) => ({ wiki: match[1].trim() }));
+
+/** Splits visible text into sections at each heading, so search and reads can work a section at a time. */
+function htmlSections(body) {
+  const sections = [];
+  let heading = "";
+  let last = 0;
+  const strip = (html) => collapse(decode(html.replace(/<[^>]+>/g, " ")));
+  for (const match of body.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)) {
+    const text = strip(body.slice(last, match.index));
+    if (text || heading) sections.push({ heading, text });
+    heading = strip(match[2]);
+    last = match.index + match[0].length;
+  }
+  const rest = strip(body.slice(last));
+  if (rest || heading) sections.push({ heading, text: rest });
+  return sections;
+}
+
+function markdownSections(body) {
+  const sections = [];
+  let current = { heading: "", lines: [] };
+  for (const line of body.split("\n")) {
+    const heading = line.match(/^#{1,6}\s+(.*?)\s*#*$/);
+    if (heading) {
+      if (current.heading || current.lines.some((l) => l.trim())) sections.push(current);
+      current = { heading: heading[1], lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  if (current.heading || current.lines.some((l) => l.trim())) sections.push(current);
+  return sections.map(({ heading, lines }) => ({ heading, text: collapse(lines.join(" ").replace(/[#>*_`~[\]|]|!\[|\]\([^)]*\)/g, " ")) }));
+}
+
 export function parseNote(path, source) {
   const type = noteType(path);
   const fileName = path.split("/").pop().replace(/\.[^.]+$/, "");
@@ -54,17 +90,19 @@ export function parseNote(path, source) {
       const content = tag.match(/content\s*=\s*["']([^"']*)["']/i)?.[1];
       return (name === "tags" || name === "keywords") && content ? splitTags(decode(content)) : [];
     });
-    const text = source
-      .replace(/<head[\s\S]*?<\/head>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, " ")
-      .replace(/<[^>]+>/g, " ");
-    return { type, title: collapse(decode(title ?? "")) || fileName, tags: unique(tags), text: collapse(decode(text)) };
+    const body = source.replace(/<head[\s\S]*?<\/head>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, " ");
+    const text = collapse(decode(body.replace(/<[^>]+>/g, " ")));
+    const hrefs = [...body.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']/gi)].map((match) => decode(match[1])).filter((href) => !EXTERNAL.test(href)).map((href) => ({ href }));
+    const wikiTargets = [...body.matchAll(/data-target="([^"]+)"/g)].map((match) => ({ wiki: decode(match[1]) }));
+    return { type, title: collapse(decode(title ?? "")) || fileName, tags: unique(tags), text, links: [...hrefs, ...wikiTargets, ...wikilinks(text)], sections: htmlSections(body) };
   }
   if (type === "markdown") {
     const { fields, body } = frontmatter(source);
     const heading = body.split("\n").find((line) => line.trim())?.trim();
     const title = fields.title || (heading?.startsWith("# ") ? heading.slice(2).replace(/#+$/, "").trim() : "") || fileName;
     const tags = unique([...(fields.tags ? splitTags(fields.tags) : []), ...hashtags(body)]);
-    return { type, title, tags, text: collapse(body.replace(/[#>*_`~[\]|]|!\[|\]\([^)]*\)/g, " ")) };
+    const hrefs = [...body.matchAll(/(?<!!)\[[^\]]*\]\(([^)\s]+)\)/g)].map((match) => match[1]).filter((href) => !EXTERNAL.test(href)).map((href) => ({ href }));
+    return { type, title, tags, text: collapse(body.replace(/[#>*_`~[\]|]|!\[|\]\([^)]*\)/g, " ")), links: [...hrefs, ...wikilinks(body)], sections: markdownSections(body) };
   }
 }
 
@@ -107,11 +145,78 @@ export class NoteIndex {
         modified: new Date(file.modified).toISOString(),
         size: file.size,
         text: parsed.text,
+        links: parsed.links,
+        sections: parsed.sections,
       });
     }
     return result;
   }
 
+  /** Resolves each note's links to library paths: `outgoing` and `backlinks` by path. */
+  graph(notes) {
+    const byPath = new Map(notes.map((note) => [note.path, note]));
+    const byName = new Map();
+    for (const note of notes) {
+      const file = note.path.split("/").pop().replace(/\.[^.]+$/, "").toLowerCase();
+      for (const key of new Set([note.title.toLowerCase(), file])) {
+        if (!byName.has(key)) byName.set(key, []);
+        byName.get(key).push(note);
+      }
+    }
+    const resolve = (note, link) => {
+      if (link.wiki) {
+        const wanted = link.wiki.toLowerCase().replace(/\.(html?|md|markdown|txt)$/, "");
+        const candidates = byName.get(wanted.split("/").pop()) ?? [];
+        return (candidates.find((c) => c.folder === note.folder) ?? candidates.find((c) => c.path.toLowerCase().replace(/\.[^.]+$/, "").endsWith(wanted)) ?? candidates[0])?.path;
+      }
+      let target;
+      try { target = decodeURIComponent(link.href.split(/[?#]/)[0]); } catch { return undefined; }
+      if (!target) return undefined;
+      const parts = (target.startsWith("/") ? [] : note.folder.split("/").filter(Boolean));
+      for (const part of target.split("/")) {
+        if (part === "..") parts.pop();
+        else if (part && part !== ".") parts.push(part);
+      }
+      const joined = parts.join("/");
+      return [joined, `${joined}.html`, `${joined}.md`].find((candidate) => byPath.has(candidate));
+    };
+    const outgoing = new Map();
+    const backlinks = new Map();
+    for (const note of notes) {
+      const targets = unique((note.links ?? []).map((link) => resolve(note, link)).filter((path) => path && path !== note.path));
+      outgoing.set(note.path, targets);
+      for (const target of targets) {
+        if (!backlinks.has(target)) backlinks.set(target, []);
+        backlinks.get(target).push(note.path);
+      }
+    }
+    return { outgoing, backlinks };
+  }
+
+  /** Notes that share links, backlinks or tags with this one, strongest first. */
+  related(path, notes, graph = this.graph(notes)) {
+    const note = notes.find((candidate) => candidate.path === path);
+    if (!note) return [];
+    const neighbors = new Set([...(graph.outgoing.get(path) ?? []), ...(graph.backlinks.get(path) ?? [])]);
+    const scores = new Map();
+    const add = (other, points, reason) => {
+      if (other === path) return;
+      const entry = scores.get(other) ?? { score: 0, reasons: new Set() };
+      entry.score += points;
+      entry.reasons.add(reason);
+      scores.set(other, entry);
+    };
+    for (const other of neighbors) add(other, 10, "linked");
+    for (const neighbor of neighbors) for (const second of [...(graph.outgoing.get(neighbor) ?? []), ...(graph.backlinks.get(neighbor) ?? [])]) add(second, 2, "linked through " + neighbor);
+    for (const other of notes) {
+      const shared = other.tags.filter((tag) => note.tags.includes(tag));
+      if (shared.length) add(other.path, 4 * shared.length, "tags " + shared.join(", "));
+      if (other.folder && other.folder === note.folder) add(other.path, 1, "same folder");
+    }
+    return [...scores.entries()].sort((a, b) => b[1].score - a[1].score).map(([other, { score, reasons }]) => ({ path: other, score, reasons: [...reasons].slice(0, 3) }));
+  }
+
+  /** Ranks with BM25 over note sections, plus boosts for title, tag and folder matches. */
   async search(query, notes) {
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
     const filters = { tags: [], folders: [], types: [] };
@@ -123,11 +228,26 @@ export class NoteIndex {
       else if (token.startsWith("type:")) filters.types.push(NOTE_TYPES[token.slice(5)] ?? token.slice(5));
       else terms.push(token);
     }
+    const candidates = (notes ?? (await this.notes())).filter((note) =>
+      !filters.tags.some((tag) => !note.tags.some((own) => own.startsWith(tag)))
+      && !filters.folders.some((name) => !note.folder.toLowerCase().includes(name))
+      && (!filters.types.length || filters.types.includes(note.type)));
+
+    const sections = candidates.flatMap((note) => (note.sections?.length ? note.sections : [{ heading: "", text: note.text }])
+      .map((section) => ({ note, heading: section.heading, text: section.text, lower: `${section.heading} ${section.text}`.toLowerCase() })));
+    const averageLength = sections.reduce((sum, section) => sum + section.lower.length, 0) / Math.max(1, sections.length);
+    const frequency = new Map(terms.map((term) => [term, sections.filter((section) => section.lower.includes(term)).length]));
+    const count = (text, term) => { let n = 0, at = -1; while ((at = text.indexOf(term, at + 1)) >= 0) n++; return n; };
+    const bm25 = (section) => terms.reduce((sum, term) => {
+      const tf = count(section.lower, term);
+      if (!tf) return sum;
+      const df = frequency.get(term);
+      const idf = Math.log(1 + (sections.length - df + 0.5) / (df + 0.5));
+      return sum + idf * (tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * section.lower.length / averageLength));
+    }, 0);
+
     const scored = [];
-    for (const note of notes ?? (await this.notes())) {
-      if (filters.tags.some((tag) => !note.tags.some((own) => own.startsWith(tag)))) continue;
-      if (filters.folders.some((name) => !note.folder.toLowerCase().includes(name))) continue;
-      if (filters.types.length && !filters.types.includes(note.type)) continue;
+    for (const note of candidates) {
       const title = note.title.toLowerCase();
       const body = note.text.toLowerCase();
       let score = 0;
@@ -141,9 +261,13 @@ export class NoteIndex {
         else { missed = true; break; }
       }
       if (missed) continue;
-      const at = terms.length ? body.indexOf(terms[0]) : -1;
-      const snippet = at >= 0 ? note.text.slice(Math.max(0, at - 60), at + 140) : note.text.slice(0, 200);
-      scored.push({ note, score: score + (note.pinned ? 5 : 0), snippet });
+      const own = sections.filter((section) => section.note === note).map((section) => ({ section, rank: bm25(section) }));
+      const best = own.sort((a, b) => b.rank - a.rank)[0];
+      const text = best?.rank ? best.section.text : note.text;
+      const lower = text.toLowerCase();
+      const start = terms.length ? terms.map((term) => lower.indexOf(term)).filter((i) => i >= 0).sort((a, b) => a - b)[0] ?? -1 : -1;
+      const snippet = start >= 0 ? text.slice(Math.max(0, start - 60), start + 140) : text.slice(0, 200);
+      scored.push({ note, score: score + 10 * (best?.rank ?? 0) + (note.pinned ? 5 : 0), snippet, section: best?.rank ? best.section.heading : "" });
     }
     return scored.sort((a, b) => b.score - a.score || b.note.modified.localeCompare(a.note.modified));
   }

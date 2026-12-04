@@ -7,6 +7,8 @@ import { handleMessage } from "./mcp.js";
 import { handleWeb, webAuth } from "./web.js";
 import { NoteIndex } from "./notes.js";
 import { MAX_FILE_BYTES, PathError, Store, cleanPath } from "./store.js";
+import { Shares } from "./shares.js";
+import { markdownPage } from "./pages.js";
 
 const TYPES = {
   html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", md: "text/markdown; charset=utf-8",
@@ -27,10 +29,37 @@ export async function loadToken(dataDir, fromEnv) {
   return { token, generated: true };
 }
 
-export function createApp({ store, token, web = true, webPassword }) {
+export function createApp({ store, token, web = true, webPassword, publicURL = process.env.PUBLIC_URL }) {
   const expected = Buffer.from(token);
   const auth = webAuth(webPassword || token);
   const index = new NoteIndex(store);
+  const shares = new Shares(store.root);
+  const baseURL = (request) => (publicURL || `${request.headers["x-forwarded-proto"] === "https" ? "https" : "http"}://${request.headers["x-forwarded-host"] ?? request.headers.host ?? "localhost"}`).replace(/\/+$/, "");
+
+  /** A shared note, and files in its folder's Attachments, for anyone with the link. */
+  const serveShare = async (request, response, url) => {
+    const [, , token = "", ...rest] = url.pathname.split("/");
+    const link = await shares.find(token);
+    if (!link || !(await store.current(link.path))) return send(response, 404, "This link isn't shared anymore.");
+    const headers = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" };
+    const folder = link.path.includes("/") ? link.path.slice(0, link.path.lastIndexOf("/") + 1) : "";
+    if (rest.length) {
+      const relative = cleanPath(folder + decodeURIComponent(rest.join("/")));
+      if (!relative.startsWith(folder + "Attachments/") || !(await store.current(relative))) return send(response, 404, "Not found");
+      const ext = relative.split(".").pop()?.toLowerCase() ?? "";
+      response.writeHead(200, { ...headers, "content-type": TYPES[ext] ?? "application/octet-stream", "content-security-policy": "sandbox", "x-content-type-options": "nosniff" });
+      return response.end(await store.read(relative));
+    }
+    const source = (await store.read(link.path)).toString("utf8");
+    const note = (await index.notes()).find((candidate) => candidate.path === link.path);
+    const base = `<base href="/s/${token}/">`;
+    const html = note?.type === "html"
+      ? (/<head\b[^>]*>/i.test(source) ? source.replace(/<head\b[^>]*>/i, (head) => `${head}${base}`) : base + source)
+      : markdownPage(note?.title ?? "Note", source).replace("<head>", `<head>${base}`);
+    // Shared pages run their own scripts in an opaque origin, away from the web view's session.
+    response.writeHead(200, { ...headers, "content-type": "text/html; charset=utf-8", "content-security-policy": "sandbox allow-scripts allow-popups allow-modals" });
+    return response.end(request.method === "HEAD" ? undefined : html);
+  };
 
   const authorized = (request) => {
     const header = request.headers.authorization ?? "";
@@ -70,6 +99,7 @@ export function createApp({ store, token, web = true, webPassword }) {
     try {
       const url = new URL(request.url ?? "/", "http://localhost");
       if (url.pathname === "/api/health") return send(response, 200, { ok: true, app: "html-notes-server", version: 1 });
+      if (url.pathname.startsWith("/s/") && (request.method === "GET" || request.method === "HEAD")) return await serveShare(request, response, url);
       if (web && !url.pathname.startsWith("/api/") && url.pathname !== "/mcp" && await handleWeb(request, response, url, { store, index, send, auth, readBody })) return;
       if (!authorized(request)) return send(response, 401, { error: "Missing or wrong token" }, { "www-authenticate": "Bearer" });
 
@@ -81,7 +111,7 @@ export function createApp({ store, token, web = true, webPassword }) {
         } catch {
           return send(response, 400, { jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
         }
-        const context = { store, index };
+        const context = { store, index, shares, publicBase: baseURL(request) };
         const replies = Array.isArray(body)
           ? (await Promise.all(body.map((message) => handleMessage(message, context)))).filter(Boolean)
           : [await handleMessage(body, context)].filter(Boolean);

@@ -34,15 +34,33 @@ Every `/api/*` route except `/api/health` needs `Authorization: Bearer <token>`.
 | Tool | |
 |---|---|
 | `library_overview` | Counts, folders, tags, collections, pinned and recent notes |
-| `search_notes` | Full-text search with `#tag`, `tag:x`, `in:folder`, `type:html\|md` |
+| `search_notes` | Ranked search (BM25 over each note's sections) with `#tag`, `tag:x`, `in:folder`, `type:html\|md`; each hit names its best section |
 | `list_notes` | Notes in a folder, with a tag, or of a type, newest first |
-| `read_note` | Source, title, tags and hash |
+| `read_note` | Source, title, tags, hash, section headings, links and backlinks; `section` returns one section's text |
 | `write_note` | Create or replace; `expected_hash` guards against overwriting other edits |
+| `create_page` | A page in the library's theme from Markdown (`##` headings become sections), with the kit copied from the newest page the app made |
+| `edit_note` | Exact find-and-replace edits; each `find` must appear once |
+| `set_section` | Add a section, or replace the one with that heading |
+| `capture` | Append a timestamped line to `Journal/YYYY-MM-DD.md` |
+| `note_links` | Links, backlinks and related notes (linked, two hops away, shared tags, same folder) |
+| `share_note`, `unshare_note`, `list_shares` | Read-only links anyone can open |
 | `delete_note` | Move to the trash |
 | `list_comments`, `add_comment`, `reply_to_comment`, `resolve_comment` | Comment threads |
 
+Links count both `[[Note Title]]` wikilinks (matched by title or file name, preferring the same folder) and relative `href`s. Share links are `GET /s/<token>`: the note with a sandboxing Content-Security-Policy and `noindex`, plus files in the note folder's `Attachments/`. Tokens live in the data folder's `.shares.json`, which is never synced. Set `PUBLIC_URL` (like `https://notes.example.com`) so links use your public address instead of the request's host.
+
 ```bash
 claude mcp add --transport http html-notes http://localhost:8787/mcp --header "Authorization: Bearer $NOTES_TOKEN"
+```
+
+Hermes takes the same URL and header in `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  leaf_notes:
+    url: http://localhost:8787/mcp
+    headers:
+      Authorization: Bearer <token>
 ```
 
 ## Web view

@@ -20,10 +20,16 @@ The token is in `DATA_DIR/.token` (`docker compose exec notes cat /data/.token`)
 | Tool | Use it to |
 |---|---|
 | `library_overview` | Start here: counts, folders, tags, collections, pinned and recent notes |
-| `search_notes` | Full-text search; filters `#tag`, `tag:x`, `in:folder`, `type:html` or `type:md` |
+| `search_notes` | Ranked search; filters `#tag`, `tag:x`, `in:folder`, `type:html` or `type:md`; each hit names its best section |
 | `list_notes` | Notes in a folder, with a tag, or of a type, newest first |
-| `read_note` | Source, title, tags and `hash` |
+| `read_note` | Source, title, tags, `hash`, links and backlinks; `section` returns one section |
 | `write_note` | Create or replace a note; pass `expected_hash` |
+| `create_page` | A themed page from Markdown; `##` headings become sections |
+| `edit_note` | Exact find-and-replace edits to part of a note |
+| `set_section` | Add or replace one section by heading |
+| `capture` | Append a line to today's `Journal/YYYY-MM-DD.md` |
+| `note_links` | Links, backlinks and related notes |
+| `share_note`, `unshare_note`, `list_shares` | Read-only links anyone can open; share only when asked |
 | `delete_note` | Move a note to the server's trash |
 | `list_comments` | Threads on one note, or all open threads |
 | `add_comment` | Start a thread on a quoted passage |
@@ -33,11 +39,12 @@ The token is in `DATA_DIR/.token` (`docker compose exec notes cat /data/.token`)
 ## How to work
 
 1. **Find before you write.** `library_overview`, then `search_notes` or `list_notes`. Paths are relative to the library root and end in `.html` or `.md`.
-2. **Read, change, write back with the hash.** `read_note` returns `hash`; send it as `expected_hash` to `write_note`. A conflict means the note changed on another device: read it again and redo the change on the new text. To create a note that must not exist yet, send `expected_hash: ""`.
-3. **Edit, don't regenerate.** Change only what was asked. Keep the `hn-theme` and `hn-kit` styles, the `hn-state` JSON block (the user's ticks and typed text) and the `hn-kit-js` script exactly as they are.
-4. **New pages use the kit.** Build HTML notes with `hn-*` components (see the html-notes-templates skill). Put a `<title>` and `<meta name="tags">` in the head.
-5. **Subpages and folders.** Subpages of `X/Name.html` go in `X/Name/`. Moving or renaming through the server does not update `.htmlnotes/library.json`; see the html-notes-restructure skill.
-6. **Comments.** When asked to address comments, `list_comments`, make the edit, `reply_to_comment` saying what changed, then `resolve_comment` only if the user asked you to.
+2. **Edit in place.** Prefer `edit_note` or `set_section` to rewriting a page; they keep the rest of the page and its theme.
+3. **Read, change, write back with the hash.** `read_note` returns `hash`; send it as `expected_hash` to `write_note`. A conflict means the note changed on another device: read it again and redo the change on the new text. To create a note that must not exist yet, send `expected_hash: ""`.
+4. **Edit, don't regenerate.** Change only what was asked. Keep the `hn-theme` and `hn-kit` styles, the `hn-state` JSON block (the user's ticks and typed text) and the `hn-kit-js` script exactly as they are.
+5. **New pages use the kit.** Build HTML notes with `hn-*` components (see the html-notes-templates skill). Put a `<title>` and `<meta name="tags">` in the head.
+6. **Subpages and folders.** Subpages of `X/Name.html` go in `X/Name/`. Moving or renaming through the server does not update `.htmlnotes/library.json`; see the html-notes-restructure skill.
+7. **Comments.** When asked to address comments, `list_comments`, make the edit, `reply_to_comment` saying what changed, then `resolve_comment` only if the user asked you to.
 
 ## Sync API
 

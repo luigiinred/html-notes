@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/p
 import path from "node:path";
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const INTERNAL = new Set([".trash", ".token", ".tmp"]);
+const INTERNAL = new Set([".trash", ".token", ".tmp", ".shares.json"]);
 
 export class PathError extends Error {}
 

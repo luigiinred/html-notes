@@ -71,24 +71,37 @@ curl -X PUT --data-binary @dashboard.html -H "Authorization: Bearer $NOTES_TOKEN
 
 | Tool | |
 |---|---|
-| `library_overview` | Counts, folders, tags, collections, pinned and recent notes. A good first call. |
-| `search_notes` | Full-text search with the app's filters: `#tag`, `tag:x`, `in:folder`, `type:html\|md`. |
-| `list_notes` | Notes in a folder, with a tag, or of a type, newest first. |
-| `read_note` | A note's source, title, tags, and hash. |
-| `write_note` | Creates or replaces a note. Pass `expected_hash` from `read_note` so it won't overwrite edits from another device. |
-| `delete_note` | Moves a note to the server's trash. |
-| `list_comments` | Comment threads on a note, or every open thread in the library. |
-| `add_comment` | Starts a thread on a quoted passage of a note. |
-| `reply_to_comment` | Replies in a thread. |
-| `resolve_comment` | Resolves or reopens a thread. |
+| `library_overview` | Counts, folders, tags, collections, pinned and recent notes |
+| `search_notes` | Ranked search (BM25 over each note's sections) with `#tag`, `tag:x`, `in:folder`, `type:html\|md`; each hit names its best section |
+| `list_notes` | Notes in a folder, with a tag, or of a type, newest first |
+| `read_note` | Source, title, tags, hash, section headings, links and backlinks; `section` returns one section's text |
+| `write_note` | Create or replace; `expected_hash` guards against overwriting other edits |
+| `create_page` | A page in the library's theme from Markdown (`##` headings become sections), with the kit copied from the newest page the app made |
+| `edit_note` | Exact find-and-replace edits; each `find` must appear once |
+| `set_section` | Add a section, or replace the one with that heading |
+| `capture` | Append a timestamped line to `Journal/YYYY-MM-DD.md` |
+| `note_links` | Links, backlinks and related notes (linked, two hops away, shared tags, same folder) |
+| `share_note`, `unshare_note`, `list_shares` | Read-only links anyone can open |
+| `delete_note` | Move to the trash |
+| `list_comments`, `add_comment`, `reply_to_comment`, `resolve_comment` | Comment threads |
 
-Add it to Claude Code:
+Links count both `[[Note Title]]` wikilinks (matched by title or file name, preferring the same folder) and relative `href`s. Share links are `GET /s/<token>`: the note with a sandboxing Content-Security-Policy and `noindex`, plus files in the note folder's `Attachments/`. Tokens live in the data folder's `.shares.json`, which is never synced. Set `PUBLIC_URL` (like `https://notes.example.com`) so links use your public address instead of the request's host.
 
 ```bash
 claude mcp add --transport http html-notes http://localhost:8787/mcp --header "Authorization: Bearer $NOTES_TOKEN"
 ```
 
-Other MCP clients take the same URL and header.
+Hermes takes the same URL and header in `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  leaf_notes:
+    url: http://localhost:8787/mcp
+    headers:
+      Authorization: Bearer <token>
+```
+
+Agents told to use the library as a second brain search it before answering, `capture` what they learn, and link notes with `[[wikilinks]]`; the server's MCP instructions say so.
 
 ## Test
 

@@ -105,7 +105,7 @@ export async function handleWeb(request, response, url, { store, index, send, au
   }
 
   if (url.pathname === "/web/notes.json") {
-    const notes = (await index.notes()).map(({ text, ...note }) => ({ ...note, excerpt: text.slice(0, 160) }));
+    const notes = (await index.notes()).map(({ text, links, sections, ...note }) => ({ ...note, excerpt: text.slice(0, 160) }));
     send(response, 200, { notes });
     return true;
   }

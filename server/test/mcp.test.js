@@ -50,7 +50,7 @@ test("initialize negotiates a version and lists tools", async () => {
   assert.equal((await post({ jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
 
   const { result: list } = await rpc("tools/list");
-  assert.deepEqual(list.tools.map((tool) => tool.name), ["library_overview", "search_notes", "list_notes", "read_note", "write_note", "delete_note", "list_comments", "add_comment", "reply_to_comment", "resolve_comment"]);
+  assert.deepEqual(list.tools.map((tool) => tool.name), ["library_overview", "search_notes", "list_notes", "read_note", "write_note", "create_page", "edit_note", "set_section", "capture", "note_links", "share_note", "unshare_note", "list_shares", "delete_note", "list_comments", "add_comment", "reply_to_comment", "resolve_comment"]);
 });
 
 test("overview, search, and list see app tags, pins, and collections", async () => {
@@ -117,4 +117,82 @@ test("comments can be added, answered, and resolved in the app's format", async 
 
   const { result } = await rpc("tools/call", { name: "read_note", arguments: { path: "Plans/Weekend.md" } });
   assert.equal(result.structuredContent.pinned, true, "existing metadata survives comment writes");
+});
+
+test("create_page uses the library's kit, and edits change part of it", async () => {
+  const kit = '<!doctype html><html><head><title>Themed</title><style id="hn-theme">:root{--accent:red}</style><style id="hn-kit">.hn-page{}</style></head><body><main class="hn-page"><h1>Themed</h1></main><script id="hn-kit-js">window.kit=1</script></body></html>';
+  assert.equal((await call("write_note", { path: "Themed.html", content: kit })).isError, false);
+  const created = (await call("create_page", { title: "Trip: Moab", folder: "Trips", content: "Intro line.\n\n## Packing\n- [ ] Tent\n- Water\n\nSee [[Garden Sensors]].", tags: ["travel"] })).structuredContent;
+  assert.equal(created.path, "Trips/Trip- Moab.html");
+  const page = (await call("read_note", { path: created.path })).structuredContent;
+  assert.match(page.content, /<style id="hn-theme">:root\{--accent:red\}<\/style>/);
+  assert.match(page.content, /<section class="hn-section" id="packing" data-nav="Packing">/);
+  assert.match(page.content, /<input type="checkbox" disabled> Tent/);
+  assert.match(page.content, /window\.kit=1/);
+  assert.deepEqual(page.tags, ["travel"]);
+  assert.deepEqual(page.links, ["Dashboards/Garden.html"]);
+  assert.deepEqual(page.sections.slice(1), ["Packing"]);
+  assert.equal((await call("read_note", { path: created.path, section: "packing" })).structuredContent.text, "Tent Water See Garden Sensors .");
+
+  const edited = await call("edit_note", { path: created.path, edits: [{ find: "Intro line.", replace: "Three days in the desert." }] });
+  assert.equal(edited.isError, false);
+  const missing = await call("edit_note", { path: created.path, edits: [{ find: "nowhere", replace: "x" }] });
+  assert.equal(missing.isError, true);
+  assert.match(missing.content[0].text, /couldn't find/);
+
+  await call("set_section", { path: created.path, heading: "Packing", content: "- Hat" });
+  await call("set_section", { path: created.path, heading: "Route", content: "Drive **I-70**." });
+  const after = (await call("read_note", { path: created.path })).structuredContent.content;
+  assert.match(after, /Three days in the desert/);
+  assert.ok(!after.includes("Tent"));
+  assert.ok(after.indexOf('id="route"') < after.lastIndexOf("</main>"));
+  assert.match(after, /<strong>I-70<\/strong>/);
+});
+
+test("links resolve both ways, and related notes follow them", async () => {
+  await call("write_note", { path: "Plans/Hub.md", content: "# Hub\nSee [[Weekend Plans]] and [garden](../Dashboards/Garden.html). #garden" });
+  const links = (await call("note_links", { path: "Plans/Hub.md" })).structuredContent;
+  assert.deepEqual(links.links.map((l) => l.path).sort(), ["Dashboards/Garden.html", "Plans/Weekend.md"]);
+  const garden = (await call("note_links", { path: "Dashboards/Garden.html" })).structuredContent;
+  assert.ok(garden.backlinks.some((l) => l.path === "Plans/Hub.md"));
+  assert.ok(garden.related.some((r) => r.path === "Plans/Hub.md" && r.reasons.includes("linked")));
+});
+
+test("search ranks by section and names the section", async () => {
+  await call("write_note", { path: "Notes/Soil.md", content: "# Soil\n## Compost\nCompost compost compost keeps beds healthy.\n## Water\nDrip lines." });
+  const { results } = (await call("search_notes", { query: "compost" })).structuredContent;
+  assert.equal(results[0].path, "Notes/Soil.md");
+  assert.equal(results[0].section, "Compost");
+});
+
+test("capture appends to today's journal", async () => {
+  await call("capture", { text: "Decided on drip irrigation.", date: "2026-12-04" });
+  await call("capture", { text: "Ordered parts.", date: "2026-12-04" });
+  const journal = (await call("read_note", { path: "Journal/2026-12-04.md" })).structuredContent;
+  assert.equal(journal.title, "2026-12-04");
+  assert.ok(journal.tags.includes("journal"));
+  assert.match(journal.content, /- \d\d:\d\d Decided on drip irrigation\.\n- \d\d:\d\d Ordered parts\.\n$/);
+});
+
+test("share links open read-only for anyone, serve only the note's attachments, and can be turned off", async () => {
+  const shared = (await call("share_note", { path: "Plans/Weekend.md" })).structuredContent;
+  assert.match(shared.url, /^http:\/\/127\.0\.0\.1:\d+\/s\/[\w-]{20,}$/);
+  assert.equal((await call("share_note", { path: "Plans/Weekend.md" })).structuredContent.url, shared.url);
+  const page = await fetch(shared.url);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get("content-security-policy"), /^sandbox/);
+  assert.equal(page.headers.get("x-robots-tag"), "noindex, nofollow");
+  assert.match(await page.text(), /<h1>Weekend Plans<\/h1>/);
+
+  await call("write_note", { path: "Plans/Attachments/map.txt", content: "map" });
+  const attachment = await fetch(shared.url + "/Attachments/map.txt");
+  assert.equal(attachment.status, 200);
+  assert.equal(await attachment.text(), "map");
+  assert.equal((await fetch(shared.url + "/../Dashboards/Garden.html")).status, 404);
+  assert.equal((await fetch(shared.url + "/Garden.html")).status, 404);
+  assert.equal((await fetch(`${base}/s/not-a-token`)).status, 404);
+  assert.equal((await call("list_shares")).structuredContent.shares.length, 1);
+
+  assert.equal((await call("unshare_note", { path: "Plans/Weekend.md" })).structuredContent.unshared, true);
+  assert.equal((await fetch(shared.url)).status, 404);
 });
